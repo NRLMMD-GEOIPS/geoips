@@ -46,3 +46,14 @@ def array_to_time(inarr, mask, epoch="seconds since 1990-01-01 00:00:00"):
     dt64_arr = np.full(inarr.shape, np.datetime64("nat"), dtype="datetime64[ns]")
     dt64_arr[~mask] = num2pydate(inarr[~mask], epoch)
     return dt64_arr
+
+
+def utcnow_naive() -> datetime:
+    """Return a timezone-naive version of the current UTC time.
+
+    Notes
+    -----
+    Intended as a replacement for the prior `datetime.utcnow()`, where timezone-naive
+    datetimes are still assumed and/or required.
+    """
+    return datetime.now(timezone.utc).replace(tzinfo=None)
