@@ -44,7 +44,6 @@ enhancement:
     - 'tests/unit_tests/pydantic_models/v2alpha1/test_bases.py'
     deleted:
     - 'geoips/utils/decorators.py'
-    moved:
   related-issue:
     number: null
     repo_url: ''
