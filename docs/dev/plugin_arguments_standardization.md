@@ -325,7 +325,7 @@ Output formatter arguments are defined in
 | | | | | |
 | | | | | |
 | `is_3d` | Interpret product data as a 3D array. | | `bool` | `False` |
-| `mpl_colors_info` | Matplotlib colormap config dict from `set_matplotlib_colors_standard`. | | `dict \| None` | `None` |
+| `mpl_colors_info` | Matplotlib colormap config dict from `set_matplotlib_colors_standard`. | deprecate and remove ?| `dict \| None` | `None` |
 | `output_dict` | Product spec overrides for coverage checking. | | `dict \| None` | `None` |
 | `output_fname_dict` | Mapping of output product keys to their generated file paths. | | `dict \| None` | `None` |
 | `working_directory` | Base output directory for generated files. | | `str` | plugin-provided |
