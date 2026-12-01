@@ -281,16 +281,21 @@ Output formatter arguments are defined in
 | `overwrite` | Skip writing if output file already exists when `False`. | overlaps with clobber | `bool` | `True` |
 | `remove_duplicate_minrange` | Passed to `save_image()` for duplicate removal. | currently a no-op | `Any \| None` | `None` |
 | | | | | |
+| | | | | |
 | `bg_data` | Background dataset assigned from the DataTree for rendering. | deprecate and remove | `Any \| None` | `None` |
 | `bg_datatype_title` | Background data type label. | deprecate and remove | `str \| None` | `None` |
 | `bg_mpl_colors_info` | Matplotlib colormap config for background dataset. | deprecate and remove | `dict \| None` | `None` |
 | `bg_product_name_title` | Title of background product. | deprecate and remove | `str \| None` | `None` |
 | `bg_xarray` | Background xarray dataset used to construct the platform title string. | deprecate and remove | `Any \| None` | `None` |
 | | | | | |
+| | | | | |
 | `cog` | Produce a Cloud-Optimized GeoTIFF. | GeoTIFF-based writer class | `bool` | `True` |
 | | | | | |
+| | | | | |
+| `existing_image` | File path for pre-rendered image to composite onto. | mvoe to base writers class | `str \| None` | `None` |
+| | | | | |
+| | | | | |
 | `clean_fname` | Output path for overlay-free image. | | `str \| None` | `None` |
-| `existing_image` | File path for pre-rendered image to composite onto. | | `str \| None` | `None` |
 | `pressure_range_dict` | Pressure range boundaries used for legend tick labels. | | `dict \| None` | `None` |
 | `product_datatype_title` | Display name for data type in figure title. | | `str \| None` | `None` |
 | `product_name_title` | Display name for product in figure titles. | | `str \| None` | `None` |
@@ -299,8 +304,10 @@ Output formatter arguments are defined in
 | `x_size` | Pixel width of the projected area. | | `int` | `None` |
 | `y_size` | Pixel height of the projected area. | | `int` | `None` |
 | | | | | |
+| | | | | |
 | `area_def` | Domain over which to read data. | | `AreaDefinition \| None` | `None` |
 | `basedir` | Base path used for relative metadata paths. | | `str` | plugin-provided |
+| | | | | |
 | | | | | |
 | `hist_colorbar` | Display histogram-enhanced colorbar. | | `bool` | plugin-provided |
 | `is_3d` | Interpret product data as a 3D array. | | `bool` | `False` |
