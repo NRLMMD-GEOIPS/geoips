@@ -309,15 +309,7 @@ Output formatter arguments are defined in
 | `mpl_colors_info` | Matplotlib colormap config dict from `set_matplotlib_colors_standard`. | | `dict \| None` | `None` |
 | `output_dict` | Product spec overrides for coverage checking. | | `dict \| None` | `None` |
 | `output_fname_dict` | Mapping of output product keys to their generated file paths. | | `dict \| None` | `None` |
-| `pressure_range_dict` | Pressure range boundaries used for legend tick labels. | | `dict \| None` | `None` |
-| `product_datatype_title` | Display name for data type in figure title. | | `str \| None` | `None` |
-| `product_name_title` | Display name for product in figure titles. | | `str \| None` | `None` |
-| `savefig_kwargs` | Extra kwargs for matplotlib `savefig()`. | | `dict \| None` | `None` |
-| `title_copyright` | Copyright string for figure title. | | `str \| None` | `None` |
-| `title_formatter` | Title format string. | | `str \| None` | `None` |
 | `working_directory` | Base output directory for generated files. | | `str` | plugin-provided |
-| `x_size` | Pixel width of the projected area. | | `int` | `None` |
-| `y_size` | Pixel height of the projected area. | | `int` | `None` |
 
 
 
