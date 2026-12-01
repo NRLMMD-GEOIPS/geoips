@@ -318,9 +318,13 @@ Output formatter arguments are defined in
 | | | | | |
 | | | | | |
 | `hist_colorbar` | Display histogram-enhanced colorbar. | Moves to Colormappers + assign JS | `bool` | plugin-provided |
+| | | | | |
+| | | | | |
+| `metadata_dir` | Subdirectory name for metadata output. | move to metadata writers | `str` | `"metadata"` |
+| `metadata_fname_dict` | Filename metadata for TC metadata YAML output. | move to metadata writers | `dict \| None` | `None` |
+| | | | | |
+| | | | | |
 | `is_3d` | Interpret product data as a 3D array. | | `bool` | `False` |
-| `metadata_dir` | Subdirectory name for metadata output. | | `str` | `"metadata"` |
-| `metadata_fname_dict` | Filename metadata for TC metadata YAML output. | | `dict \| None` | `None` |
 | `mpl_colors_info` | Matplotlib colormap config dict from `set_matplotlib_colors_standard`. | | `dict \| None` | `None` |
 | `output_dict` | Product spec overrides for coverage checking. | | `dict \| None` | `None` |
 | `output_fname_dict` | Mapping of output product keys to their generated file paths. | | `dict \| None` | `None` |
