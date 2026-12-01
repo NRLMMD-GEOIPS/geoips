@@ -284,7 +284,8 @@ Output formatter arguments are defined in
 | `bg_xarray` | `Any \| None` | `None` | Background xarray dataset used to construct the platform title string. | |
 | `cog` | `bool` | `True` | Produce a Cloud-Optimized GeoTIFF. | |
 | `clean_fname` | `str \| None` | `None` | Output path for overlay-free image. | |
-| `clobber` | `bool` | `False` | Overwrite output file even if it exists. | |
+| `clobber` | `bool` | `False` | Overwrite output file even if it exists. | overlaps with overwrite  |
+| `overwrite` | `bool` | `True` | Skip writing if output file already exists when `False`. | overlap with overwrite |
 | `existing_image` | `str \| None` | `None` | File path for pre-rendered image to composite onto. | |
 | `hist_colorbar` | `bool` | plugin-provided | Display histogram-enhanced colorbar. | |
 | `is_3d` | `bool` | `False` | Interpret product data as a 3D array. | |
@@ -293,7 +294,6 @@ Output formatter arguments are defined in
 | `mpl_colors_info` | `dict \| None` | `None` | Matplotlib colormap config dict from `set_matplotlib_colors_standard`. | |
 | `output_dict` | `dict \| None` | `None` | Product spec overrides for coverage checking. | |
 | `output_fname_dict` | `dict \| None` | `None` | Mapping of output product keys to their generated file paths. | |
-| `overwrite` | `bool` | `True` | Skip writing if output file already exists when `False`. | |
 | `pressure_range_dict` | `dict \| None` | `None` | Pressure range boundaries used for legend tick labels. | |
 | `product_datatype_title` | `str \| None` | `None` | Display name for data type in figure title. | |
 | `product_name_title` | `str \| None` | `None` | Display name for product in figure titles. | |
