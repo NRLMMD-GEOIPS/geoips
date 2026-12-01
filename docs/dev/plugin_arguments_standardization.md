@@ -275,8 +275,11 @@ Output formatter arguments are defined in
 | Argument | Description | Decision | Type | Default |
 |---|---|---|---|---|
 | `append` | Open output file in append mode. | move to text-based output formatter class | `bool` | `False` |
+| `use_compression` | Apply zlib compression when writing netCDF output. |move to text-based output formatter class | `bool` | `False` |
+| `var_name` | Variable name to extract from xarray for plotting. | move to text-based output formatter class | `str \| None` | `None` |
 | `clobber` | Overwrite output file even if it exists. | overlaps with overwrite | `bool` | `False` |
 | `overwrite` | Skip writing if output file already exists when `False`. | overlaps with clobber | `bool` | `True` |
+| `remove_duplicate_minrange` | Passed to `save_image()` for duplicate removal. | currently a no-op | `Any \| None` | `None` |
 | `area_def` | Domain over which to read data. | | `AreaDefinition \| None` | `None` |
 | `basedir` | Base path used for relative metadata paths. | | `str` | plugin-provided |
 | `bg_data` | Background dataset assigned from the DataTree for rendering. | | `Any \| None` | `None` |
@@ -297,12 +300,11 @@ Output formatter arguments are defined in
 | `pressure_range_dict` | Pressure range boundaries used for legend tick labels. | | `dict \| None` | `None` |
 | `product_datatype_title` | Display name for data type in figure title. | | `str \| None` | `None` |
 | `product_name_title` | Display name for product in figure titles. | | `str \| None` | `None` |
-| `remove_duplicate_minrange` | Passed to `save_image()` for duplicate removal; currently a no-op. | | `Any \| None` | `None` |
 | `savefig_kwargs` | Extra kwargs for matplotlib `savefig()`. | | `dict \| None` | `None` |
 | `title_copyright` | Copyright string for figure title. | | `str \| None` | `None` |
 | `title_formatter` | Title format string. | | `str \| None` | `None` |
-| `use_compression` | Apply zlib compression when writing netCDF output. | | `bool` | `False` |
-| `var_name` | Variable name to extract from xarray for plotting. | | `str \| None` | `None` |
+
+
 | `working_directory` | Base output directory for generated files. | | `str` | plugin-provided |
 | `x_size` | Pixel width of the projected area. | | `int` | `None` |
 | `y_size` | Pixel height of the projected area. | | `int` | `None` |
