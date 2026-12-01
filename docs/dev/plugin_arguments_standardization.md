@@ -272,40 +272,40 @@ Output formatter arguments are defined in
 
 ### Current
 
-| Argument | Type | Default | Description |
-|---|---|---|---|
-| `append` | `bool` | `False` | Open output file in append mode. |
-| `area_def` | `AreaDefinition \| None` | `None` | Domain over which to read data. |
-| `basedir` | `str` | plugin-provided | Base path used for relative metadata paths. |
-| `bg_data` | `Any \| None` | `None` | Background dataset assigned from the DataTree for rendering. |
-| `bg_datatype_title` | `str \| None` | `None` | Background data type label. |
-| `bg_mpl_colors_info` | `dict \| None` | `None` | Matplotlib colormap config for background dataset. |
-| `bg_product_name_title` | `str \| None` | `None` | Title of background product. |
-| `bg_xarray` | `Any \| None` | `None` | Background xarray dataset used to construct the platform title string. |
-| `cog` | `bool` | `True` | Produce a Cloud-Optimized GeoTIFF. |
-| `clean_fname` | `str \| None` | `None` | Output path for overlay-free image. |
-| `clobber` | `bool` | `False` | Overwrite output file even if it exists. |
-| `existing_image` | `str \| None` | `None` | File path for pre-rendered image to composite onto. |
-| `hist_colorbar` | `bool` | plugin-provided | Display histogram-enhanced colorbar. |
-| `is_3d` | `bool` | `False` | Interpret product data as a 3D array. |
-| `metadata_dir` | `str` | `"metadata"` | Subdirectory name for metadata output. |
-| `metadata_fname_dict` | `dict \| None` | `None` | Filename metadata for TC metadata YAML output. |
-| `mpl_colors_info` | `dict \| None` | `None` | Matplotlib colormap config dict from `set_matplotlib_colors_standard`. |
-| `output_dict` | `dict \| None` | `None` | Product spec overrides for coverage checking. |
-| `output_fname_dict` | `dict \| None` | `None` | Mapping of output product keys to their generated file paths. |
-| `overwrite` | `bool` | `True` | Skip writing if output file already exists when `False`. |
-| `pressure_range_dict` | `dict \| None` | `None` | Pressure range boundaries used for legend tick labels. |
-| `product_datatype_title` | `str \| None` | `None` | Display name for data type in figure title. |
-| `product_name_title` | `str \| None` | `None` | Display name for product in figure titles. |
-| `remove_duplicate_minrange` | `Any \| None` | `None` | Passed to `save_image()` for duplicate removal; currently a no-op. |
-| `savefig_kwargs` | `dict \| None` | `None` | Extra kwargs for matplotlib `savefig()`. |
-| `title_copyright` | `str \| None` | `None` | Copyright string for figure title. |
-| `title_formatter` | `str \| None` | `None` | Title format string. |
-| `use_compression` | `bool` | `False` | Apply zlib compression when writing netCDF output. |
-| `var_name` | `str \| None` | `None` | Variable name to extract from xarray for plotting. |
-| `working_directory` | `str` | plugin-provided | Base output directory for generated files. |
-| `x_size` | `int` | `None` | Pixel width of the projected area. |
-| `y_size` | `int` | `None` | Pixel height of the projected area. |
+| Argument | Type | Default | Description | Decision |
+|---|---|---|---|---|
+| `append` | `bool` | `False` | Open output file in append mode. | |
+| `area_def` | `AreaDefinition \| None` | `None` | Domain over which to read data. | |
+| `basedir` | `str` | plugin-provided | Base path used for relative metadata paths. | |
+| `bg_data` | `Any \| None` | `None` | Background dataset assigned from the DataTree for rendering. | |
+| `bg_datatype_title` | `str \| None` | `None` | Background data type label. | |
+| `bg_mpl_colors_info` | `dict \| None` | `None` | Matplotlib colormap config for background dataset. | |
+| `bg_product_name_title` | `str \| None` | `None` | Title of background product. | |
+| `bg_xarray` | `Any \| None` | `None` | Background xarray dataset used to construct the platform title string. | |
+| `cog` | `bool` | `True` | Produce a Cloud-Optimized GeoTIFF. | |
+| `clean_fname` | `str \| None` | `None` | Output path for overlay-free image. | |
+| `clobber` | `bool` | `False` | Overwrite output file even if it exists. | |
+| `existing_image` | `str \| None` | `None` | File path for pre-rendered image to composite onto. | |
+| `hist_colorbar` | `bool` | plugin-provided | Display histogram-enhanced colorbar. | |
+| `is_3d` | `bool` | `False` | Interpret product data as a 3D array. | |
+| `metadata_dir` | `str` | `"metadata"` | Subdirectory name for metadata output. | |
+| `metadata_fname_dict` | `dict \| None` | `None` | Filename metadata for TC metadata YAML output. | |
+| `mpl_colors_info` | `dict \| None` | `None` | Matplotlib colormap config dict from `set_matplotlib_colors_standard`. | |
+| `output_dict` | `dict \| None` | `None` | Product spec overrides for coverage checking. | |
+| `output_fname_dict` | `dict \| None` | `None` | Mapping of output product keys to their generated file paths. | |
+| `overwrite` | `bool` | `True` | Skip writing if output file already exists when `False`. | |
+| `pressure_range_dict` | `dict \| None` | `None` | Pressure range boundaries used for legend tick labels. | |
+| `product_datatype_title` | `str \| None` | `None` | Display name for data type in figure title. | |
+| `product_name_title` | `str \| None` | `None` | Display name for product in figure titles. | |
+| `remove_duplicate_minrange` | `Any \| None` | `None` | Passed to `save_image()` for duplicate removal; currently a no-op. | |
+| `savefig_kwargs` | `dict \| None` | `None` | Extra kwargs for matplotlib `savefig()`. | |
+| `title_copyright` | `str \| None` | `None` | Copyright string for figure title. | |
+| `title_formatter` | `str \| None` | `None` | Title format string. | |
+| `use_compression` | `bool` | `False` | Apply zlib compression when writing netCDF output. | |
+| `var_name` | `str \| None` | `None` | Variable name to extract from xarray for plotting. | |
+| `working_directory` | `str` | plugin-provided | Base output directory for generated files. | |
+| `x_size` | `int` | `None` | Pixel width of the projected area. | |
+| `y_size` | `int` | `None` | Pixel height of the projected area. | |
 
 
 
