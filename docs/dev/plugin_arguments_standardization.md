@@ -297,7 +297,7 @@ Output formatter arguments are defined in
 | `pressure_range_dict` | Pressure range boundaries used for legend tick labels. | | `dict \| None` | `None` |
 | `product_datatype_title` | Display name for data type in figure title. | | `str \| None` | `None` |
 | `product_name_title` | Display name for product in figure titles. | | `str \| None` | `None` |
-| `remove_duplicate_minrange` | Passed to `save_image()` for duplicate removal; currently a no-op. | | `Any \| None` | `None` |
+| `remove_duplicate_minrange` | Passed to `save_image()` for duplicate removal; |currently a no-op| `Any \| None` | `None` |
 | `savefig_kwargs` | Extra kwargs for matplotlib `savefig()`. | | `dict \| None` | `None` |
 | `title_copyright` | Copyright string for figure title. | | `str \| None` | `None` |
 | `title_formatter` | Title format string. | | `str \| None` | `None` |
