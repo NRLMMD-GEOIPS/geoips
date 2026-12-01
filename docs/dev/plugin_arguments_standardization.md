@@ -274,7 +274,7 @@ Output formatter arguments are defined in
 
 | Argument | Type | Default | Description | Decision |
 |---|---|---|---|---|
-| `append` | `bool` | `False` | Open output file in append mode. | |
+| `append` | `bool` | `False` | Open output file in append mode. | move to text-based output formatter class |
 | `area_def` | `AreaDefinition \| None` | `None` | Domain over which to read data. | |
 | `basedir` | `str` | plugin-provided | Base path used for relative metadata paths. | |
 | `bg_data` | `Any \| None` | `None` | Background dataset assigned from the DataTree for rendering. | |
