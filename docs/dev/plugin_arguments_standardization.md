@@ -272,40 +272,40 @@ Output formatter arguments are defined in
 
 ### Current
 
-| Argument | Type | Default | Description | Decision |
+| Argument | Description | Decision | Type | Default |
 |---|---|---|---|---|
-| `append` | `bool` | `False` | Open output file in append mode. | move to text-based output formatter class |
-| `area_def` | `AreaDefinition \| None` | `None` | Domain over which to read data. | |
-| `basedir` | `str` | plugin-provided | Base path used for relative metadata paths. | |
-| `bg_data` | `Any \| None` | `None` | Background dataset assigned from the DataTree for rendering. | |
-| `bg_datatype_title` | `str \| None` | `None` | Background data type label. | |
-| `bg_mpl_colors_info` | `dict \| None` | `None` | Matplotlib colormap config for background dataset. | |
-| `bg_product_name_title` | `str \| None` | `None` | Title of background product. | |
-| `bg_xarray` | `Any \| None` | `None` | Background xarray dataset used to construct the platform title string. | |
-| `cog` | `bool` | `True` | Produce a Cloud-Optimized GeoTIFF. | |
-| `clean_fname` | `str \| None` | `None` | Output path for overlay-free image. | |
-| `clobber` | `bool` | `False` | Overwrite output file even if it exists. | overlaps with overwrite  |
-| `overwrite` | `bool` | `True` | Skip writing if output file already exists when `False`. | overlap with overwrite |
-| `existing_image` | `str \| None` | `None` | File path for pre-rendered image to composite onto. | |
-| `hist_colorbar` | `bool` | plugin-provided | Display histogram-enhanced colorbar. | |
-| `is_3d` | `bool` | `False` | Interpret product data as a 3D array. | |
-| `metadata_dir` | `str` | `"metadata"` | Subdirectory name for metadata output. | |
-| `metadata_fname_dict` | `dict \| None` | `None` | Filename metadata for TC metadata YAML output. | |
-| `mpl_colors_info` | `dict \| None` | `None` | Matplotlib colormap config dict from `set_matplotlib_colors_standard`. | |
-| `output_dict` | `dict \| None` | `None` | Product spec overrides for coverage checking. | |
-| `output_fname_dict` | `dict \| None` | `None` | Mapping of output product keys to their generated file paths. | |
-| `pressure_range_dict` | `dict \| None` | `None` | Pressure range boundaries used for legend tick labels. | |
-| `product_datatype_title` | `str \| None` | `None` | Display name for data type in figure title. | |
-| `product_name_title` | `str \| None` | `None` | Display name for product in figure titles. | |
-| `remove_duplicate_minrange` | `Any \| None` | `None` | Passed to `save_image()` for duplicate removal; currently a no-op. | |
-| `savefig_kwargs` | `dict \| None` | `None` | Extra kwargs for matplotlib `savefig()`. | |
-| `title_copyright` | `str \| None` | `None` | Copyright string for figure title. | |
-| `title_formatter` | `str \| None` | `None` | Title format string. | |
-| `use_compression` | `bool` | `False` | Apply zlib compression when writing netCDF output. | |
-| `var_name` | `str \| None` | `None` | Variable name to extract from xarray for plotting. | |
-| `working_directory` | `str` | plugin-provided | Base output directory for generated files. | |
-| `x_size` | `int` | `None` | Pixel width of the projected area. | |
-| `y_size` | `int` | `None` | Pixel height of the projected area. | |
+| `append` | Open output file in append mode. | move to text-based output formatter class | `bool` | `False` |
+| `area_def` | Domain over which to read data. | | `AreaDefinition \| None` | `None` |
+| `basedir` | Base path used for relative metadata paths. | | `str` | plugin-provided |
+| `bg_data` | Background dataset assigned from the DataTree for rendering. | | `Any \| None` | `None` |
+| `bg_datatype_title` | Background data type label. | | `str \| None` | `None` |
+| `bg_mpl_colors_info` | Matplotlib colormap config for background dataset. | | `dict \| None` | `None` |
+| `bg_product_name_title` | Title of background product. | | `str \| None` | `None` |
+| `bg_xarray` | Background xarray dataset used to construct the platform title string. | | `Any \| None` | `None` |
+| `cog` | Produce a Cloud-Optimized GeoTIFF. | | `bool` | `True` |
+| `clean_fname` | Output path for overlay-free image. | | `str \| None` | `None` |
+| `clobber` | Overwrite output file even if it exists. | overlaps with overwrite | `bool` | `False` |
+| `overwrite` | Skip writing if output file already exists when `False`. | overlaps with clobber | `bool` | `True` |
+| `existing_image` | File path for pre-rendered image to composite onto. | | `str \| None` | `None` |
+| `hist_colorbar` | Display histogram-enhanced colorbar. | | `bool` | plugin-provided |
+| `is_3d` | Interpret product data as a 3D array. | | `bool` | `False` |
+| `metadata_dir` | Subdirectory name for metadata output. | | `str` | `"metadata"` |
+| `metadata_fname_dict` | Filename metadata for TC metadata YAML output. | | `dict \| None` | `None` |
+| `mpl_colors_info` | Matplotlib colormap config dict from `set_matplotlib_colors_standard`. | | `dict \| None` | `None` |
+| `output_dict` | Product spec overrides for coverage checking. | | `dict \| None` | `None` |
+| `output_fname_dict` | Mapping of output product keys to their generated file paths. | | `dict \| None` | `None` |
+| `pressure_range_dict` | Pressure range boundaries used for legend tick labels. | | `dict \| None` | `None` |
+| `product_datatype_title` | Display name for data type in figure title. | | `str \| None` | `None` |
+| `product_name_title` | Display name for product in figure titles. | | `str \| None` | `None` |
+| `remove_duplicate_minrange` | Passed to `save_image()` for duplicate removal; currently a no-op. | | `Any \| None` | `None` |
+| `savefig_kwargs` | Extra kwargs for matplotlib `savefig()`. | | `dict \| None` | `None` |
+| `title_copyright` | Copyright string for figure title. | | `str \| None` | `None` |
+| `title_formatter` | Title format string. | | `str \| None` | `None` |
+| `use_compression` | Apply zlib compression when writing netCDF output. | | `bool` | `False` |
+| `var_name` | Variable name to extract from xarray for plotting. | | `str \| None` | `None` |
+| `working_directory` | Base output directory for generated files. | | `str` | plugin-provided |
+| `x_size` | Pixel width of the projected area. | | `int` | `None` |
+| `y_size` | Pixel height of the projected area. | | `int` | `None` |
 
 
 
