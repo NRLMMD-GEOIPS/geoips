@@ -287,11 +287,21 @@ Output formatter arguments are defined in
 | `bg_product_name_title` | Title of background product. | deprecate and remove | `str \| None` | `None` |
 | `bg_xarray` | Background xarray dataset used to construct the platform title string. | deprecate and remove | `Any \| None` | `None` |
 | | | | | |
-| `area_def` | Domain over which to read data. | | `AreaDefinition \| None` | `None` |
-| `basedir` | Base path used for relative metadata paths. | | `str` | plugin-provided |
-| `cog` | Produce a Cloud-Optimized GeoTIFF. | | `bool` | `True` |
+| `cog` | Produce a Cloud-Optimized GeoTIFF. | GeoTIFF-based writer class | `bool` | `True` |
+| | | | | |
 | `clean_fname` | Output path for overlay-free image. | | `str \| None` | `None` |
 | `existing_image` | File path for pre-rendered image to composite onto. | | `str \| None` | `None` |
+| `pressure_range_dict` | Pressure range boundaries used for legend tick labels. | | `dict \| None` | `None` |
+| `product_datatype_title` | Display name for data type in figure title. | | `str \| None` | `None` |
+| `product_name_title` | Display name for product in figure titles. | | `str \| None` | `None` |
+| `title_copyright` | Copyright string for figure title. | | `str \| None` | `None` |
+| `title_formatter` | Title format string. | | `str \| None` | `None` |
+| `x_size` | Pixel width of the projected area. | | `int` | `None` |
+| `y_size` | Pixel height of the projected area. | | `int` | `None` |
+| | | | | |
+| `area_def` | Domain over which to read data. | | `AreaDefinition \| None` | `None` |
+| `basedir` | Base path used for relative metadata paths. | | `str` | plugin-provided |
+| | | | | |
 | `hist_colorbar` | Display histogram-enhanced colorbar. | | `bool` | plugin-provided |
 | `is_3d` | Interpret product data as a 3D array. | | `bool` | `False` |
 | `metadata_dir` | Subdirectory name for metadata output. | | `str` | `"metadata"` |
