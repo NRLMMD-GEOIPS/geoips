@@ -281,6 +281,8 @@ Output formatter arguments are defined in
 | | | | | |
 | `clobber` | Overwrite output file even if it exists. | overlaps with overwrite | `bool` | `False` |
 | `overwrite` | Skip writing if output file already exists when `False`. | overlaps with clobber | `bool` | `True` |
+| | | | | |
+| | | | | |
 | `remove_duplicate_minrange` | Passed to `save_image()` for duplicate removal. | currently a no-op | `Any \| None` | `None` |
 | | | | | |
 | | | | | |
