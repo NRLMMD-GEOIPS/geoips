@@ -277,6 +277,8 @@ Output formatter arguments are defined in
 | `append` | Open output file in append mode. | move to text-based output formatter class | `bool` | `False` |
 | `use_compression` | Apply zlib compression when writing netCDF output. |move to text-based output formatter class | `bool` | `False` |
 | `var_name` | Variable name to extract from xarray for plotting. | move to text-based output formatter class | `str \| None` | `None` |
+| | | | | |
+| | | | | |
 | `clobber` | Overwrite output file even if it exists. | overlaps with overwrite | `bool` | `False` |
 | `overwrite` | Skip writing if output file already exists when `False`. | overlaps with clobber | `bool` | `True` |
 | `remove_duplicate_minrange` | Passed to `save_image()` for duplicate removal. | currently a no-op | `Any \| None` | `None` |
