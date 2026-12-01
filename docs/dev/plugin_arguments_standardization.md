@@ -299,12 +299,16 @@ Output formatter arguments are defined in
 | `existing_image` | File path for pre-rendered image to composite onto. | mvoe to base writers class | `str \| None` | `None` |
 | | | | | |
 | | | | | |
-| `clean_fname` | Output path for overlay-free image. | | `str \| None` | `None` |
+| `clean_fname` | Output path for overlay-free image. | deprecate and remove | `str \| None` | `None` |
 | `pressure_range_dict` | Pressure range boundaries used for legend tick labels. | | `dict \| None` | `None` |
 | `product_datatype_title` | Display name for data type in figure title. | | `str \| None` | `None` |
 | `product_name_title` | Display name for product in figure titles. | | `str \| None` | `None` |
-| `title_copyright` | Copyright string for figure title. | | `str \| None` | `None` |
-| `title_formatter` | Title format string. | | `str \| None` | `None` |
+| | | | | |
+| | | | | |
+| `title_copyright` | Copyright string for figure title. | move to title formatters | `str \| None` | `None` |
+| `title_formatter` | Title format string. |  move to title formatters | `str \| None` | `None` |
+| | | | | |
+| | | | | |
 | `x_size` | Pixel width of the projected area. | | `int` | `None` |
 | `y_size` | Pixel height of the projected area. | | `int` | `None` |
 | | | | | |
@@ -313,7 +317,7 @@ Output formatter arguments are defined in
 | `basedir` | Base path used for relative metadata paths. | | `str` | plugin-provided |
 | | | | | |
 | | | | | |
-| `hist_colorbar` | Display histogram-enhanced colorbar. | | `bool` | plugin-provided |
+| `hist_colorbar` | Display histogram-enhanced colorbar. | Moves to Colormappers + assign JS | `bool` | plugin-provided |
 | `is_3d` | Interpret product data as a 3D array. | | `bool` | `False` |
 | `metadata_dir` | Subdirectory name for metadata output. | | `str` | `"metadata"` |
 | `metadata_fname_dict` | Filename metadata for TC metadata YAML output. | | `dict \| None` | `None` |
