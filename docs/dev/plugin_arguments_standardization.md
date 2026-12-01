@@ -289,7 +289,6 @@ Output formatter arguments are defined in
 | | | | | |
 | `area_def` | Domain over which to read data. | | `AreaDefinition \| None` | `None` |
 | `basedir` | Base path used for relative metadata paths. | | `str` | plugin-provided |
-
 | `cog` | Produce a Cloud-Optimized GeoTIFF. | | `bool` | `True` |
 | `clean_fname` | Output path for overlay-free image. | | `str \| None` | `None` |
 | `existing_image` | File path for pre-rendered image to composite onto. | | `str \| None` | `None` |
@@ -306,8 +305,6 @@ Output formatter arguments are defined in
 | `savefig_kwargs` | Extra kwargs for matplotlib `savefig()`. | | `dict \| None` | `None` |
 | `title_copyright` | Copyright string for figure title. | | `str \| None` | `None` |
 | `title_formatter` | Title format string. | | `str \| None` | `None` |
-
-
 | `working_directory` | Base output directory for generated files. | | `str` | plugin-provided |
 | `x_size` | Pixel width of the projected area. | | `int` | `None` |
 | `y_size` | Pixel height of the projected area. | | `int` | `None` |
