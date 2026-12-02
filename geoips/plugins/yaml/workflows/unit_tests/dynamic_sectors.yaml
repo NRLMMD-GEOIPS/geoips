@@ -24,7 +24,8 @@ spec:
       kind: sector
       name: tc_web
       arguments:
-        trackfiles: !ENV $GEOIPS_PACKAGES_DIR/geoips/tests/sectors/tc_bdecks/bio022021.dat
+        trackfiles:
+          - !ENV $GEOIPS_PACKAGES_DIR/geoips/tests/sectors/tc_bdecks/bio022021.dat
         trackfile_parser: bdeck_parser
         tc_spec_template: tc_web
     interpolator:

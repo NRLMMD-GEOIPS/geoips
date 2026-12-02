@@ -1026,7 +1026,7 @@ class WorkflowSpecModel(FrozenModel):
                 expanded_steps[f"split{split_count}"]["spec"] = {}
                 expanded_steps[f"split{split_count}"]["spec"]["area_defs"] = (
                     get_trackfile_area_defs(
-                        trackfiles=[step.get("arguments", {}).get("trackfiles")],
+                        trackfiles=step.get("arguments", {}).get("trackfiles"),
                         trackfile_parser=step.get("arguments", {}).get(
                             "trackfile_parser"
                         ),
