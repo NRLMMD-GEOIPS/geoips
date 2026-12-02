@@ -43,6 +43,7 @@ from geoips.errors import (
     DependencyCycleError,
     PluginResolutionError,
 )
+from geoips.interfaces import sectors
 from geoips.pydantic_models.v1.bases import (
     PluginModel,
     FrozenModel,
@@ -955,6 +956,8 @@ class WorkflowSpecModel(FrozenModel):
         validation occurs. This way workflows can support nested workflows, of which all
         of the mentioned types produce.
         """
+        from geoips.sector_utils.utils import get_trackfile_area_defs
+
         if data is None:
             return data
 
@@ -963,6 +966,7 @@ class WorkflowSpecModel(FrozenModel):
 
         steps = data.pop("steps", {})
         expanded_steps = {}
+        split_count = 0
 
         _inputs = None
 
@@ -1013,6 +1017,26 @@ class WorkflowSpecModel(FrozenModel):
                 # expanded_steps = cls.extend_dict(
                 #     expanded_steps, cls.expand_step(step, info, _inputs)
                 # )
+            elif (
+                step.get("kind") == "sector"
+                and sectors.get_plugin(step.get("name")).family == "generated"
+            ):
+                # Add a split operator for dynamic sectors
+                expanded_steps[f"split{split_count}"] = {}
+                expanded_steps[f"split{split_count}"]["spec"] = {}
+                expanded_steps[f"split{split_count}"]["spec"]["area_defs"] = (
+                    get_trackfile_area_defs(
+                        trackfiles=[step.get("arguments", {}).get("trackfiles")],
+                        trackfile_parser=step.get("arguments", {}).get(
+                            "trackfile_parser"
+                        ),
+                        tc_spec_template=step.get("arguments", {}).get(
+                            "tc_spec_template", step.get("name")
+                        ),
+                    )
+                )
+                expanded_steps[f"split{split_count}"]["kind"] = "split"
+                split_count += 1
             else:
                 # Not a workflow or product-based plugin, just keep the step as it is
                 expanded_steps[name] = step
