@@ -833,6 +833,7 @@ class WorkflowSpecModel(FrozenModel):
                 steps["coverage_checker"]["kind"] = "coverage_checker"
                 steps["coverage_checker"]["depends_on"] = last_data_step
         else:
+            idx = 0
             for key, value in spec.items():
                 if key in ["mtif_type", "variables"]:
                     continue
@@ -843,8 +844,18 @@ class WorkflowSpecModel(FrozenModel):
 
                 steps[key] = value.get("plugin")
                 steps[key]["kind"] = kind
+
+                if (
+                    idx == 0
+                    and _inputs
+                    and kind not in ("colormapper", "output_formatter")
+                ):
+                    steps[key]["depends_on"] = ["_input"]
+                    last_data_step = [key]
+
                 if kind not in ("colormapper", "output_formatter"):
                     last_data_step = [key]
+                idx += 1
 
         if "coverage_checker" not in list(steps.keys()):
             # Add default coverage checker step if one doesn't already exist
