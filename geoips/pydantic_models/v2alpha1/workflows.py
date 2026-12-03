@@ -129,7 +129,7 @@ class ReaderArgumentsModel(PermissiveFrozenModel):
     variables: List[str] = Field(None, description="List of channels to process")
     chans: List[str] = Field(
         None,
-        description="List of channels to process",
+        description="List of channels to process (legacy)",
         deprecated=deprecated("""
             Entity/Behavior: "`chans` argument in Readers"
             Component: Readers
