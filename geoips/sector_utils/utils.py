@@ -5,7 +5,7 @@
 
 import logging
 
-from pyresample import load_area
+from pyresample import load_area, utils
 
 from geoips.errors import PluginError
 from geoips.sector_utils.tc_tracks import set_tc_area_def
@@ -857,3 +857,183 @@ def is_dynamic_sector(area_def):
     if area_def.sector_start_datetime is not None:
         return True
     return False
+
+
+def get_lat_lon_points(checklat, checklon, diff, sect_xarray, varname, drop=False):
+    """Pull values from xarray Datasets in specified geographic location.
+
+    Return points a given distance around a specified lat/lon location,
+    from xarray Datasets.
+
+    Parameters
+    ----------
+    checklat : float
+        latitude of interest
+    checklon : float
+        longitude of interest
+    diff : float
+        check +- diff of latitude and longitude
+    sect_xarray : Dataset
+        xarray dataset containing 'latitude' 'longitude' and varname variables
+    varname : str
+        variable name of data array to use for returning data values
+
+    Returns
+    -------
+    float, float, int
+        * min value in range
+        * max value in range
+        * and number of points in range
+    """
+    xinds = (
+        (sect_xarray["longitude"] > checklon - diff)
+        & (sect_xarray["longitude"] < checklon + diff)
+        & (sect_xarray["latitude"] > checklat - diff)
+        & (sect_xarray["latitude"] < checklat + diff)
+    )
+    import numpy
+
+    if drop is True:
+        retval = sect_xarray[varname].where(xinds, drop=drop).size
+    else:
+        retval = numpy.ma.count(sect_xarray[varname].where(xinds).to_masked_array())
+    return (
+        sect_xarray[varname].where(xinds).min(),
+        sect_xarray[varname].where(xinds).max(),
+        retval,
+    )
+
+
+def get_lat_lon_points_numpy(
+    checklat, checklon, diff, lat_array, lon_array, data_array
+):
+    """Pull values from numpy arrays in specified geographic location.
+
+    Return points a given distance around a specified lat/lon location,
+    from numpy arrays.
+
+    Parameters
+    ----------
+    checklat : float
+        latitude of interest
+    checklon : float
+        longitude of interest
+    diff : float
+        check +- diff of latitude and longitude
+    lat_array : ndarray
+        numpy ndarray of latitude locations - same shape as lon_array and data_array
+    lon_array : ndarray
+        numpy ndarray of longitude locations - same shape as lat_array and data_array
+    data_array : ndarray
+        numpy ndarray data values - same shape as lat_array and lon_array
+
+    Returns
+    -------
+    float, float, int
+        * min value in range
+        * max value in range
+        * and number of points in range
+    """
+    import numpy
+
+    inds = numpy.logical_and(
+        lat_array > checklat - diff, lat_array < checklat + diff
+    ) & numpy.logical_and(lon_array > checklon - diff, lon_array < checklon + diff)
+
+    return (
+        data_array[inds].min(),
+        data_array[inds].max(),
+        numpy.ma.count(data_array[inds]),
+    )
+
+
+def get_minmax_latlon_from_area_def(area_def, lon_pad, lat_pad):
+    """Retrieve the Min/Max Lat/Lon from the provided area_def.
+
+    Given a PyResample AreaDefinition Object, retrieve the minimum and maximum
+    latitude and longitude values that should be used to sector the xarray efficiently.
+
+    If the provided area def encapsulates either of the poles, set the min/max latitude
+    value to -90/90 degrees accordingly, and match the other latitude value to what was
+    provided in the area_def bounds.
+
+    For longitudes, if the sector doesn't contain a pole, wrap them to ensure they exist
+    in the 0-360 range, otherwise set to -180, 180.
+
+    Parameters
+    ----------
+    area_def: PyResample AreaDefinition()
+        - The area_definition that defines the bounds of the data we will be sectoring.
+    lon_pad: float
+        - The amount (in degrees) of padding to be added to the longitude bounds.
+    lat_pad: float
+        - The amount (in degrees) of padding to be added to the latitude bounds.
+
+    Returns
+    -------
+    min_lon, min_lat, max_lon, max_lat: float
+        - These degree (float) values will be returned in the order listed above.
+    """
+    extent_lonlat = list(
+        area_def.area_extent_ll
+    )  # [min_lon, min_lat, max_lon, max_lat]
+    min_lon, max_lon = -180, 180
+
+    # Check if the area_def includes either North or South Pole. If it does, we have to
+    # manually adjust the lat_lon extent to reflect the correct extent for both lat/lon.
+    # Otherwise go about business as usual.
+    LOG.info("Checking if area_def includes the North Pole.")
+    if point_in_area_def(area_def, 0, 90):
+        LOG.info("North Pole exists within area_def.")
+        min_lat = extent_lonlat[1] - lat_pad
+        max_lat = 90
+        return min_lon, min_lat, max_lon, max_lat
+
+    LOG.info("North Pole not in area_def, checking South Pole.")
+    if point_in_area_def(area_def, 0, -90):
+        LOG.info("South Pole exists within area_def.")
+        min_lat = -90
+        max_lat = extent_lonlat[3] + lat_pad
+        return min_lon, min_lat, max_lon, max_lat
+
+    LOG.info(
+        "Neither North or South Pole are in area def, using custom bounds.",
+    )
+    # Area Definition doesn't include a pole, get the natural bounds from the area_def.
+    # convert extent longitude to be within [-180, 180] range
+    min_lon = utils.wrap_longitudes(extent_lonlat[0]) - lon_pad
+    max_lon = utils.wrap_longitudes(extent_lonlat[2]) + lon_pad
+    if min_lon > max_lon and max_lon < 0:
+        max_lon = max_lon + 360
+    min_lat = extent_lonlat[1] - lat_pad
+    max_lat = extent_lonlat[3] + lat_pad
+    # Make sure we don't extend latitudes beyond -90 / +90
+    if min_lat < -90.0:
+        min_lat = -90.0
+    if max_lat > 90.0:
+        max_lat = 90.0
+    return min_lon, min_lat, max_lon, max_lat
+
+
+def point_in_area_def(area_def, lon, lat):
+    """Determine whether or not the provided point (in degrees) is within area_def.
+
+    Parameters
+    ----------
+    area_def: PyResample AreaDefinition()
+        - The area_definition that defines the bounds of the data we will be sectoring.
+    lon: float
+        - The longitude value in degrees.
+    lat: float
+        - The latitude value in degrees.
+
+    Returns
+    -------
+    bool:
+        - Whether or not the point is contained in the area definition.
+    """
+    try:
+        area_def.get_array_indices_from_lonlat(lon, lat)
+        return True
+    except ValueError:
+        return False

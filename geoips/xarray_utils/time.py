@@ -3,13 +3,23 @@
 
 """Utils to handle time stamp information within xarray objects."""
 
-import calendar
 from typing_extensions import deprecated
 
 from geoips import deprecation
 import geoips.utils.time
 
 
+@deprecation.deprecate_callable()
+@deprecated(
+    """
+    Component: xarray utilities
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
+    Replacement: Use geoips.utils.time.get_posix_from_datatime() instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=None,
+)
 def get_posix_from_datetime(dt):
     """Return the POSIX timestamp in seconds.
 
@@ -17,13 +27,12 @@ def get_posix_from_datetime(dt):
     ----------
     dt : datetime.datetime
         datetime object to convert to posix timestamp
-
     Returns
     -------
     long
         representing seconds since 1 January 1970 at 00Z (epoch seconds)
     """
-    return calendar.timegm(dt.timetuple())
+    return geoips.utils.time.get_posix_from_datetime(dt=dt)
 
 
 @deprecation.deprecate_callable()

@@ -2,3 +2,16 @@
 # # # https://github.com/NRLMMD-GEOIPS.
 
 """Geoips xarray utils init file."""
+
+from geoips import deprecation
+
+deprecation.deprecate_module(
+    """
+    Component: xarray utilities
+    Reference Issue: TODO-ACCESSOR-CLEANUP
+    Replacement: Use the utilities in geoips.utils instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    __name__,
+)

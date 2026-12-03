@@ -3,7 +3,7 @@
 
 """User-facing helpers for scripting with GeoIPS plugins."""
 
-from geoips.utils.types.script_datatree import (
+from geoips.utils.types.retention_policies import (
     RETENTION_POLICIES,
     RetentionPolicy,
     add_data_step,

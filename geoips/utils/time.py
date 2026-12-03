@@ -3,10 +3,27 @@
 
 """GeoIPS datetime helpers."""
 
+import calendar
 from datetime import datetime, timezone
 
 import numpy as np
 from cftime import num2pydate
+
+
+def get_posix_from_datetime(dt):
+    """Return the POSIX timestamp in seconds.
+
+    Parameters
+    ----------
+    dt : datetime.datetime
+        datetime object to convert to posix timestamp
+
+    Returns
+    -------
+    long
+        representing seconds since 1 January 1970 at 00Z (epoch seconds)
+    """
+    return calendar.timegm(dt.timetuple())
 
 
 def get_datetime_from_datetime64(dt64):

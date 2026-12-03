@@ -30,7 +30,7 @@ def load_testfiles():
 
 
 def test_xarray_to_datatree(load_testfiles):
-    """Test conversion a xarray dictionary to a datatree.
+    """Test (deprecated) conversion a xarray dictionary to a datatree.
 
     Parameters
     ----------
@@ -42,6 +42,7 @@ def test_xarray_to_datatree(load_testfiles):
     None
     """
     metadata_copy = load_testfiles["METADATA"].copy()
-    xarray_datatree = xr_to_dtree.xarray_to_datatree(load_testfiles)
+    with pytest.warns(deprecation.GeoipsDeprecationWarning):
+        xarray_datatree = xr_to_dtree.xarray_to_datatree(load_testfiles)
     assert xarray_datatree.attrs == metadata_copy.attrs
     assert xarray_datatree.keys() == load_testfiles.keys()
