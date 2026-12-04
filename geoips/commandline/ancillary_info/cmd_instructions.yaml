@@ -164,6 +164,7 @@ instructions:
   geoips_describe_sector-metadata-generators: *geoips-describe-artifact
   geoips_describe_sector-spec-generators: *geoips-describe-artifact
   geoips_describe_title-formatters: *geoips-describe-artifact
+  geoips_describe_dynamic-sectors: *geoips-describe-artifact
   geoips_describe_feature-annotators: *geoips-describe-artifact
   geoips_describe_gridline-annotators: *geoips-describe-artifact
   geoips_describe_product-defaults: *geoips-describe-artifact
@@ -301,6 +302,7 @@ instructions:
   geoips_list_sector-metadata-generators: *list-single-interface
   geoips_list_sector-spec-generators: *list-single-interface
   geoips_list_title-formatters: *list-single-interface
+  geoips_list_dynamic-sectors: *list-single-interface
   geoips_list_feature-annotators: *list-single-interface
   geoips_list_gridline-annotators: *list-single-interface
   geoips_list_product-defaults: *list-single-interface

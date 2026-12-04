@@ -252,7 +252,6 @@ class GeoipsTestWorkflow(GeoipsWorkflowCommand):
         )
         LOG.debug("Workflow test input files: %s", fnames)
         workflow = workflows._override_expanded_workflow(workflow)
-
         obp = procflows.get_plugin("order_based")
 
         # TODO: Add additional logic here for other parameters included in a workflow

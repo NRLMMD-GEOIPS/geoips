@@ -45,11 +45,15 @@ class BaseInterpolatorPlugin(BaseClassPlugin, abstract=True):
         """Populate legacy interpolator call kwargs from OBP inputs."""
         input_xarray = kwargs.pop("xarray_obj", None)
         area_def_found = kwargs.get("area_def") is not None
+        area_def = None
 
         if input_xarray is None or not area_def_found:
-            input_xarray, area_def_found = self._collect_interpolator_inputs(
+            input_xarray, area_def_found, area_def = self._collect_interpolator_inputs(
                 data, input_xarray, area_def_found
             )
+
+        if kwargs.get("area_def") is None and area_def:
+            kwargs["area_def"] = area_def
 
         if input_xarray is None:
             raise RuntimeError(
@@ -81,19 +85,22 @@ class BaseInterpolatorPlugin(BaseClassPlugin, abstract=True):
     @staticmethod
     def _collect_interpolator_inputs(data, input_xarray=None, area_def_found=False):
         """Find interpolation input data and sector-derived area definitions."""
+        area_def = None
         if not isinstance(data, xr.DataTree):
-            return input_xarray, area_def_found
+            return input_xarray, area_def_found, area_def
 
         for group in data.groups:
             ds = data[group]
             if not hasattr(ds, "attrs") or not ds.attrs:
                 continue
-            if ds.attrs.get("plugin_kind") == "sector":
+            if ds.attrs.get("plugin_kind") in ["sector", "dynamic_sector"]:
                 area_def_found = True
+                if ds.attrs.get("area_definition"):
+                    area_def = ds.area_definition
             elif input_xarray is None:
                 input_xarray = ds.to_dataset()
 
-        return input_xarray, area_def_found
+        return input_xarray, area_def_found, area_def
 
 
 class InterpolatorsInterface(BaseClassInterface):

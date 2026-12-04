@@ -6,6 +6,7 @@
 from datetime import datetime
 import logging
 
+from geoips.errors import PluginError
 from geoips.interfaces import (
     sector_metadata_generators,
     sector_spec_generators,
@@ -219,7 +220,14 @@ def set_tc_area_def(
     if tc_spec_template is None:
         tc_spec_template = "tc_web"
 
-    tc_template_plugin = sectors.get_plugin(tc_spec_template)
+    try:
+        tc_template_plugin = sectors.get_plugin(
+            tc_spec_template, rebuild_registries=False
+        )
+    except PluginError:
+        from geoips.interfaces import dynamic_sectors
+
+        tc_template_plugin = dynamic_sectors.get_plugin(tc_spec_template)
 
     # I think this is probably what we will want.
     template_func_name = tc_template_plugin["spec"]["sector_spec_generator"]["name"]

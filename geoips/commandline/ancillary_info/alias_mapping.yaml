@@ -54,6 +54,10 @@ title-formatters:
   - tfmt
   - tfmts
   - title-formatter
+dynamic-sectors:
+  - dsec
+  - dsecs
+  - dynamic-sector
 feature-annotators:
   - fann
   - fanns

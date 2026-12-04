@@ -1,0 +1,60 @@
+apiVersion: geoips/v1
+interface: workflows
+family: order_based
+name: dynamic_sectors
+docstring: |
+  This is a dummy workflow plugin intended to test the functionality of dynamic sector
+  steps in workflow plugins.
+test:
+  fnames:
+    - !ENV $GEOIPS_TESTDATA_DIR/test_data_viirs/data/jpss/20210525/191200/VJ102DNB.A2021145.1912.002.2021146004551.nc
+    - !ENV $GEOIPS_TESTDATA_DIR/test_data_viirs/data/jpss/20210525/191200/VJ102IMG.A2021145.1912.002.2021146004551.nc
+    - !ENV $GEOIPS_TESTDATA_DIR/test_data_viirs/data/jpss/20210525/191200/VJ102MOD.A2021145.1912.002.2021146004551.nc
+    - !ENV $GEOIPS_TESTDATA_DIR/test_data_viirs/data/jpss/20210525/191200/VJ103DNB.A2021145.1912.002.2021146002749.nc
+    - !ENV $GEOIPS_TESTDATA_DIR/test_data_viirs/data/jpss/20210525/191200/VJ103IMG.A2021145.1912.002.2021146002749.nc
+    - !ENV $GEOIPS_TESTDATA_DIR/test_data_viirs/data/jpss/20210525/191200/VJ103MOD.A2021145.1912.002.2021146002749.nc
+spec:
+  steps:
+    reader:
+      kind: reader
+      name: viirs_netcdf
+      arguments:
+        chans: ["DNBRad", "DNB:solar_zenith_angle"]
+    dynamic_sector:
+      kind: dynamic_sector
+      name: tc_web
+      depends_on: [reader]
+      arguments:
+        smg: bdeck_parser
+        trackfiles:
+          - !ENV $GEOIPS_PACKAGES_DIR/geoips/tests/sectors/tc_bdecks/bio022021.dat
+        closest_available: True
+    interpolator:
+      kind: interpolator
+      name: interp_nearest
+      depends_on: [reader, dynamic_sector]
+      arguments:
+        varlist: ["DNBRad", "solar_zenith_angle"]
+    algorithm:
+      kind: algorithm
+      name: Night_Vis_GeoIPS1
+      arguments:
+        min_outbounds: crop # Mask lower bounds will prevent black images
+        max_outbounds: crop
+        max_night_zen: 90
+    colormapper:
+      kind: colormapper
+      name: matplotlib_linear_norm
+      arguments:
+        data_range: [0.0, 1.0] # Normalized algorithm
+        cmap_name: Greys_r
+        cbar_label: Normalized Radiance
+    filename_formatter:
+      kind: filename_formatter
+      name: tc_clean_fname
+      arguments: {}
+    output_formatter:
+      kind: output_formatter
+      name: imagery_clean
+      arguments: {}
+      depends_on: [filename_formatter, dynamic_sector, colormapper, algorithm]

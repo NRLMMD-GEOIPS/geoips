@@ -315,6 +315,7 @@ def get_trackfile_area_defs(
     aid_type=None,
     start_datetime=None,
     end_datetime=None,
+    closest_available=False,
 ):
     """Get all TC area definitions for the current xarray object, and requested sectors.
 
@@ -330,6 +331,11 @@ def get_trackfile_area_defs(
     aid_type : str, default=None
         If specified, string to look for in "aid_type" TC deck file field for
         inclusion
+    closest_available : bool, default=False
+        If True, grab the area definition that is associated with the lowest time
+        difference between start and end datetime. If False, only grab the area
+        definitions that are active during start to end datetime. Only applies if both
+        start and end datetime are set.
 
     Returns
     -------
@@ -375,12 +381,27 @@ def get_trackfile_area_defs(
     ret_area_defs = final_area_defs
     if start_datetime is not None and end_datetime is not None:
         ret_area_defs = []
-        for area_def in final_area_defs:
-            if (
-                area_def.sector_start_datetime > start_datetime
-                and area_def.sector_start_datetime < end_datetime
-            ):
-                ret_area_defs += [area_def]
+        if not closest_available:
+            for area_def in final_area_defs:
+                if (
+                    area_def.sector_start_datetime > start_datetime
+                    and area_def.sector_end_datetime < end_datetime
+                ):
+                    ret_area_defs += [area_def]
+        else:
+
+            def get_closest_area_def(area_defs, start_datetime, end_datetime):
+                return min(
+                    area_defs,
+                    key=lambda area_def: (
+                        abs(area_def.sector_start_datetime - start_datetime)
+                        + abs(area_def.sector_end_datetime - end_datetime)
+                    ),
+                )
+
+            ret_area_defs += [
+                get_closest_area_def(area_defs, start_datetime, end_datetime)
+            ]
 
     # Make sure there are no duplicates
     ret_area_defs = remove_duplicate_storm_positions_and_unsupported_aid_types(
