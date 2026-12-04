@@ -21,18 +21,20 @@ spec:
       arguments:
         chans: ["DNBRad", "DNB:solar_zenith_angle"]
     dynamic_sector:
-      kind: sector
+      kind: dynamic_sector
       name: tc_web
+      depends_on: [reader]
       arguments:
+        smg: bdeck_parser
         trackfiles:
           - !ENV $GEOIPS_PACKAGES_DIR/geoips/tests/sectors/tc_bdecks/bio022021.dat
-        trackfile_parser: bdeck_parser
-        tc_spec_template: tc_web
+        closest_available: True
     interpolator:
       kind: interpolator
       name: interp_nearest
-      arguments: {}
-      depends_on: [dynamic_sector, reader]
+      depends_on: [reader, dynamic_sector]
+      arguments:
+        varlist: ["DNBRad", "solar_zenith_angle"]
     algorithm:
       kind: algorithm
       name: Night_Vis_GeoIPS1

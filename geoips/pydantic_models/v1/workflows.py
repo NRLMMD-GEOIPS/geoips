@@ -43,7 +43,6 @@ from geoips.errors import (
     DependencyCycleError,
     PluginResolutionError,
 )
-from geoips.interfaces import sectors
 from geoips.pydantic_models.v1.bases import (
     PluginModel,
     FrozenModel,
@@ -53,12 +52,14 @@ from geoips.pydantic_models.v1.bases import (
 )
 from geoips.pydantic_models.v1.algorithms import AlgorithmArgumentsModel
 from geoips.pydantic_models.v1.coverage_checkers import CoverageCheckerArgumentsModel
+from geoips.pydantic_models.v1.dynamic_sectors import DynamicSectorArgumentsModel
 from geoips.pydantic_models.v1.filename_formatters import (
     FilenameFormatterArgumentsModel,
 )
 from geoips.pydantic_models.v1.interpolators import InterpolatorArgumentsModel
 from geoips.pydantic_models.v1.output_checkers import OutputCheckerArgumentsModel
 from geoips.pydantic_models.v1.readers import ReaderArgumentsModel
+from geoips.pydantic_models.v1.scaffolds import JoinSpecModel, SplitSpecModel  # NOQA
 from geoips.pydantic_models.v1.title_formatters import TitleFormatterArgumentsModel
 from geoips.utils.types.partial_lexeme import Lexeme
 
@@ -253,6 +254,7 @@ _PLUGIN_ARGUMENTS_MODELS: dict[str, type] = {
     "AlgorithmArgumentsModel": AlgorithmArgumentsModel,
     "ColormapperArgumentsModel": ColormapperArgumentsModel,
     "CoverageCheckerArgumentsModel": CoverageCheckerArgumentsModel,
+    "DynamicSectorArgumentsModel": DynamicSectorArgumentsModel,
     "FeatureAnnotatorArgumentsModel": FeatureAnnotatorArgumentsModel,
     "FilenameFormatterArgumentsModel": FilenameFormatterArgumentsModel,
     "GridlineAnnotatorArgumentsModel": GridlineAnnotatorArgumentsModel,
@@ -364,7 +366,7 @@ class WorkflowStepDefinitionModel(FrozenModel):
             "``kind: workflow`` that supply an inline ``spec``."
         ),
     )
-    spec: WorkflowSpecModel | None = Field(
+    spec: Union[WorkflowSpecModel, SplitSpecModel] | None = Field(
         None, description="The workflow specification"
     )
     arguments: Dict[str, Any] | None = Field(
@@ -956,7 +958,7 @@ class WorkflowSpecModel(FrozenModel):
         validation occurs. This way workflows can support nested workflows, of which all
         of the mentioned types produce.
         """
-        from geoips.sector_utils.utils import get_trackfile_area_defs
+        # from geoips.sector_utils.utils import get_trackfile_area_defs
 
         if data is None:
             return data
@@ -966,7 +968,7 @@ class WorkflowSpecModel(FrozenModel):
 
         steps = data.pop("steps", {})
         expanded_steps = {}
-        split_count = 0
+        # split_count = 0
 
         _inputs = None
 
@@ -1017,26 +1019,23 @@ class WorkflowSpecModel(FrozenModel):
                 # expanded_steps = cls.extend_dict(
                 #     expanded_steps, cls.expand_step(step, info, _inputs)
                 # )
-            elif (
-                step.get("kind") == "sector"
-                and sectors.get_plugin(step.get("name")).family == "generated"
-            ):
-                # Add a split operator for dynamic sectors
-                expanded_steps[f"split{split_count}"] = {}
-                expanded_steps[f"split{split_count}"]["spec"] = {}
-                expanded_steps[f"split{split_count}"]["spec"]["area_defs"] = (
-                    get_trackfile_area_defs(
-                        trackfiles=step.get("arguments", {}).get("trackfiles"),
-                        trackfile_parser=step.get("arguments", {}).get(
-                            "trackfile_parser"
-                        ),
-                        tc_spec_template=step.get("arguments", {}).get(
-                            "tc_spec_template", step.get("name")
-                        ),
-                    )
-                )
-                expanded_steps[f"split{split_count}"]["kind"] = "split"
-                split_count += 1
+            # elif (
+            #     step.get("kind") == "sector"
+            #     and interfaces.sectors.get_plugin(step.get("name")).family
+            #     == "generated"
+            # ):
+            #     # Add a split operator for dynamic sectors
+            #     expanded_steps[name] = {}
+            #     expanded_steps[name]["spec"] = {}
+            #     expanded_steps[name]["spec"]["over"] = get_trackfile_area_defs(
+            #         trackfiles=step.get("arguments", {}).get("trackfiles"),
+            #         trackfile_parser=step.get("arguments", {}).get("trackfile_parser"),
+            #         tc_spec_template=step.get("arguments", {}).get(
+            #             "tc_spec_template", step.get("name")
+            #         ),
+            #     )
+            #     expanded_steps[name]["kind"] = "split"
+            #     split_count += 1
             else:
                 # Not a workflow or product-based plugin, just keep the step as it is
                 expanded_steps[name] = step

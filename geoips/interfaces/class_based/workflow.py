@@ -25,6 +25,7 @@ from collections import deque
 from datetime import datetime, timezone
 from typing import Any
 
+from pyresample import AreaDefinition
 import xarray as xr
 
 from geoips.commandline.log_setup import setup_logging
@@ -681,6 +682,12 @@ class Workflow:
                     f"could be resolved from globals.sector_list"
                 )
             return branches
+        # elif isinstance(step_def.spec.over, list) and isinstance(
+        #     step_def.spec.over[0], AreaDefinition
+        # ):
+        #     return [
+        #         (str(area_def.area_id), area_def) for area_def in step_def.spec.over
+        #     ]
         raise PluginResolutionError(
             f"split step '{sid}' must define arguments with either 'scopes' "
             f"(explicit branch keys) or 'over: sector_list'"
