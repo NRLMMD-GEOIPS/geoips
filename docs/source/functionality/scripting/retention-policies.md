@@ -7,6 +7,11 @@
 
 # Retention policies
 
+:::{important}
+This section is at least partially out-of-date, given ongoing refactors
+during the full implementation of OBP and DataTree-native plugins.
+:::
+
 Retention policies control how much previously produced data remains in the accumulated
 {ref}`script tree <scripting-guide>` after each plugin call. Retention is applied
 automatically whenever a plugin result is attached.

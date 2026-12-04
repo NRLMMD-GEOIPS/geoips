@@ -24,6 +24,7 @@ def path_exists(path: str | Path) -> bool:
     """
     return Path(path).exists()
 
+
 def order_paths_from_least_to_most_specific(paths):
     """
     Orders a list of filesystem paths from least to most specific.
@@ -186,6 +187,7 @@ def replace_geoips_paths(
     # Internal import to only raise deprecation when used
     # TODO: if this function is needed going forward, refactor to new config approach
     from geoips.filenames.base_paths import PATHS as geoips_paths
+
     # Allow multiple sets of base_path replacements
 
     # These are the environment variables that are specified in base_paths.py.

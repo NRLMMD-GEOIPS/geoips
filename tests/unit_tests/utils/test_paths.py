@@ -1,9 +1,9 @@
 # # # This source code is subject to the license referenced at
 # # # https://github.com/NRLMMD-GEOIPS.
 
-"""pytest test-suite for `geoips.utils.file_utils.py`."""
+"""pytest test-suite for `geoips.utils.paths.py`."""
 
-from geoips.utils.file_utils import path_exists
+from geoips.utils.paths import path_exists
 
 
 def test_path_exists_returns_true_for_existing_file(tmp_path):

@@ -1,7 +1,7 @@
 # # # This source code is subject to the license referenced at
 # # # https://github.com/NRLMMD-GEOIPS.
 
-"""TODO docstring."""
+"""Background helpers for xarray sectoring."""
 
 import logging
 

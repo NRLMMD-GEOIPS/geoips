@@ -7,6 +7,11 @@
 
 # Scripting with GeoIPS plugins
 
+:::{important}
+This document is at least partially out-of-date, given ongoing refactors
+during the full implementation of OBP and DataTree-native plugins.
+:::
+
 GeoIPS plugins can be called directly from Python using the same DataTree-based data model
 that {ref}`Order-Based Processing <order-based-processing>` uses internally. This is the
 recommended way to explore data interactively, prototype new processing, and drive GeoIPS

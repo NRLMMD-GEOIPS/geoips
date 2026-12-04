@@ -25,6 +25,8 @@ to use for the forward and reverse transformations.
 These mappings are imported by the interface-level base classes
 (``BaseAlgorithmPlugin``, ``BaseOutputFormatterPlugin``, …) via
 their ``_family_conversion_map`` class attribute.
+
+TODO: This functionality will be replaced in the forthcoming invocations refactor.
 """
 
 from __future__ import annotations

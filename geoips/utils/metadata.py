@@ -1,7 +1,8 @@
 # # # This source code is subject to the license referenced at
 # # # https://github.com/NRLMMD-GEOIPS.
 
-"""TODO docstring."""
+"""Metadata, particularly for xarray, helpers for GeoIPS."""
+
 
 def copy_standard_metadata(orig_xarray, dest_xarray, extra_attrs=None, force=True):
     """Copy standard metadata from orig_xarray to dest_xarray.

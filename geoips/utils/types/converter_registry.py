@@ -7,8 +7,9 @@
 ``(source_type, target_type)`` tuples and dispatches with
 priority-matching (exact type, then ``isinstance`` MRO-ordered).
 
-It is independent of ``DataTreeDitto`` so that both the tree-storage
-layer and the plugin-lifecycle hooks can share the same converters.
+Leveraged quasi-independently by ``DataTreeDitto`` (for fully DataTree
+compatible wrapping of various data types) and the accessor-enabled
+invocations (for plugin inputs and outputs).
 """
 
 from __future__ import annotations

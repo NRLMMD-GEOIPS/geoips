@@ -4,6 +4,13 @@ Extends ``xarray.DataTree`` so that non-xarray objects (numpy arrays, dicts,
 etc.) assigned into the tree are converted to ``Dataset`` objects on the way in
 and recovered to their original type on the way out, using the shared
 ``converter_registry``.
+
+TODO: The handling of converters here is anticipated to be modified with the upcoming
+accessor/invocation refactor. Conversion *from* a DataTreeDitto is expected to moved to
+the accessor (to provide equivalent interface between regular DataTrees and
+DataTreeDittos) and conversion *to* a DataTreeDitto will still be handled here, but
+made uni-directional (given type -> Ditto), and very likely wrapped as classmethods on
+the accessor.
 """
 
 from functools import wraps

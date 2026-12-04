@@ -1,12 +1,11 @@
 # # # This source code is subject to the license referenced at
 # # # https://github.com/NRLMMD-GEOIPS.
 
-"""Converter registration for the shared type-converter registry.
+"""Converter registration for the type-converter registry.
 
 Registers converters for ``dict``, ``xr.DataArray``, ``np.ndarray``,
 ``np.ma.MaskedArray``, and ``list`` on the shared ``TypeConverterRegistry``
-singleton -- the live dispatch path used by the plugin-lifecycle hooks and by
-``DataTreeDitto`` conversions.
+singleton for use by DataTree accessor and ``DataTreeDitto`` conversions.
 
 This module contains *only wiring* -- every converter function lives in the
 single canonical module ``geoips.utils.types.converters``. This module

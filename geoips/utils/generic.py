@@ -1,9 +1,10 @@
 # # # This source code is subject to the license referenced at
 # # # https://github.com/NRLMMD-GEOIPS.
 
-"""TODO docstring."""
+"""Generic core Python object helpers for GeoIPS."""
 
 from copy import deepcopy
+
 
 def merge_nested_dicts(dest, src, in_place=True, replace=False):
     """Perform an in-place merge of src into dest.

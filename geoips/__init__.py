@@ -17,16 +17,25 @@ Homepage: https://github.com/NRLMMD-GEOIPS/geoips
 .. |unireg|    unicode:: U+000AE .. REGISTERED SIGN
 """
 
+import warnings
+
 # Importing netCDF4 here so that it is always imported before
 # xarray. Because if xarray is imported first, xarrays
 # own netCDF4 functions conflict and cause segfaults
 import netCDF4  # noqa
 from matplotlib import rcParams
+from geoips import deprecation
 from geoips import errors
 from geoips import filenames
 from geoips import interfaces
 from geoips import utils
-from geoips import xarray_utils
+
+with warnings.catch_warnings():
+    # wrap xarray_utils import, as it is now deprecated, but removing from top-level
+    # all may be considered a breaking change, yet we don't want every import from
+    # geoips to raise the deprecation warning
+    warnings.simplefilter("ignore", category=deprecation.GeoipsDeprecationWarning)
+    from geoips import xarray_utils
 from ._version import __version__, __version_tuple__
 
 import logging  # noqa

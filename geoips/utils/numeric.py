@@ -1,9 +1,10 @@
 # # # This source code is subject to the license referenced at
 # # # https://github.com/NRLMMD-GEOIPS.
 
-"""TODO docstring."""
+"""Numerical, particularly involving NumPy, helpers for GeoIPS."""
 
 import numpy as np
+
 
 def get_numpy_seeded_random_generator():
     """

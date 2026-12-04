@@ -1,7 +1,7 @@
 # # # This source code is subject to the license referenced at
 # # # https://github.com/NRLMMD-GEOIPS.
 
-"""TODO docstring."""
+"""Subprocess/CMD helpers for GeoIPS."""
 
 import logging
 import os
@@ -9,6 +9,7 @@ import select
 import subprocess
 
 LOG = logging.getLogger(__name__)
+
 
 def print_cmd_output(
     stdout,

@@ -1,7 +1,7 @@
 # # # This source code is subject to the license referenced at
 # # # https://github.com/NRLMMD-GEOIPS.
 
-"""Unit test module for testing functionality of geoips/xarray_utils/data.py."""
+"""Unit tests for xarray sectoring and related utilities in sector_utils"""
 
 from importlib import resources
 import logging
@@ -9,7 +9,8 @@ import pytest
 from pyresample import load_area
 
 from geoips.interfaces import sectors
-from geoips.xarray_utils.data import get_minmax_latlon_from_area_def, point_in_area_def
+from geoips.sector_utils.xarray_sectoring import get_minmax_latlon_from_area_def
+from geoips.sector_utils.utils import point_in_area_def
 
 LOG = logging.getLogger(__name__)
 

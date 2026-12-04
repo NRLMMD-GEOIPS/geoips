@@ -17,7 +17,7 @@ MIN_POINTS = deprecation.deprecate_instance(
     geoips.sector_utils.xarray_sectoring.MIN_POINTS,
     """
     Component: xarray sector utilities
-    Reference Issue: TODO-ACCESSOR-CLEANUP
+    Reference Issue: http://geoips.link#TODO-ACCESSOR-CLEANUP
     Deprecated In: 2.0.0
     Removal In: 2.2.0
     """,
@@ -27,7 +27,7 @@ MIN_POINTS = deprecation.deprecate_instance(
 @deprecated(
     """
     Component: xarray sector utilities
-    Reference Issue: TODO-ACCESSOR-CLEANUP
+    Reference Issue: http://geoips.link#TODO-ACCESSOR-CLEANUP
     Replacement: Use geoips.sector_utils.utils.get_lat_lon_points instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -73,7 +73,7 @@ def get_lat_lon_points(checklat, checklon, diff, sect_xarray, varname, drop=Fals
 @deprecated(
     """
     Component: xarray sector utilities
-    Reference Issue: TODO-ACCESSOR-CLEANUP
+    Reference Issue: http://geoips.link#TODO-ACCESSOR-CLEANUP
     Replacement: Use geoips.sector_utils.utils.get_lat_lon_points_numpy instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -123,7 +123,7 @@ def get_lat_lon_points_numpy(
 @deprecated(
     """
     Component: xarray sector utilities
-    Reference Issue: TODO-ACCESSOR-CLEANUP
+    Reference Issue: http://geoips.link#TODO-ACCESSOR-CLEANUP
     Replacement: Use geoips.sector_utils.xarray_sectoring.sector_xarray_temporal instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -169,7 +169,7 @@ def sector_xarray_temporal(
 @deprecated(
     """
     Component: xarray sector utilities
-    Reference Issue: TODO-ACCESSOR-CLEANUP
+    Reference Issue: http://geoips.link#TODO-ACCESSOR-CLEANUP
     Replacement: Use geoips.sector_utils.xarray_sectoring.sector_xarray_spatial instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -219,7 +219,7 @@ def sector_xarray_spatial(
 @deprecated(
     """
     Component: xarray sector utilities
-    Reference Issue: TODO-ACCESSOR-CLEANUP
+    Reference Issue: http://geoips.link#TODO-ACCESSOR-CLEANUP
     Replacement: Use geoips.sector_utils.utils.get_minmax_latlon_from_area_def instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -261,7 +261,7 @@ def get_minmax_latlon_from_area_def(area_def, lon_pad, lat_pad):
 @deprecated(
     """
     Component: xarray sector utilities
-    Reference Issue: TODO-ACCESSOR-CLEANUP
+    Reference Issue: http://geoips.link#TODO-ACCESSOR-CLEANUP
     Replacement: Use geoips.sector_utils.utils.point_in_area_def instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -293,7 +293,7 @@ def point_in_area_def(area_def, lon, lat):
 @deprecated(
     """
     Component: xarray sector utilities
-    Reference Issue: TODO-ACCESSOR-CLEANUP
+    Reference Issue: http://geoips.link#TODO-ACCESSOR-CLEANUP
     Replacement: Use geoips.sector_utils.xarray_sectoring.sector_xarray_dataset instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -373,7 +373,7 @@ def sector_xarray_dataset(
 @deprecated(
     """
     Component: xarray utilities
-    Reference Issue: TODO-ACCESSOR-CLEANUP
+    Reference Issue: http://geoips.link#TODO-ACCESSOR-CLEANUP
     Replacement: Use geoips.sector_utils.backgrounds.get_vis_ir_bg instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -388,7 +388,7 @@ def get_vis_ir_bg(sect_xarray):
 @deprecated(
     """
     Component: xarray sector utilities
-    Reference Issue: TODO-ACCESSOR-CLEANUP
+    Reference Issue: http://geoips.link#TODO-ACCESSOR-CLEANUP
     Replacement: Use geoips.sector_utils.xarray_sectoring.sector_xarrays instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -474,7 +474,7 @@ def sector_xarrays(
 @deprecated(
     """
     Component: xarray sector utilities
-    Reference Issue: TODO-ACCESSOR-CLEANUP
+    Reference Issue: http://geoips.link#TODO-ACCESSOR-CLEANUP
     Replacement: Use geoips.sector_utils.xarray_sectoring.get_sectored_xarrays instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -501,7 +501,7 @@ def get_sectored_xarrays(
 @deprecated(
     """
     Component: Config-Based
-    Reference Issue: TODO-ACCESSOR-CLEANUP
+    Reference Issue: http://geoips.link#TODO-ACCESSOR-CLEANUP
     Replacement: Use OBP Join operators instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0

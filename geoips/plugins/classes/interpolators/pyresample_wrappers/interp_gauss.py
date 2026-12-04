@@ -14,7 +14,9 @@ from geoips.plugins.classes.interpolators.utils.interp_pyresample import (
     get_data_box_definition,
 )
 from geoips.utils.metadata import copy_standard_metadata
-from geoips.utils.signatures import _legacy_remove_unsupported_kwargs as remove_unsupported_kwargs
+from geoips.utils.signatures import (
+    _legacy_remove_unsupported_kwargs as remove_unsupported_kwargs,
+)
 
 LOG = logging.getLogger(__name__)
 

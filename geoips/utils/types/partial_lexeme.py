@@ -26,6 +26,8 @@ True
 from __future__ import annotations
 from typing import Any, Dict
 
+from geoips import deprecation
+
 __all__ = ["Lexeme"]
 
 # Irregular nouns – plural ↔ singular
@@ -259,3 +261,15 @@ class Lexeme(str):
                 lambda v: str(v)
             ),
         )
+
+
+deprecation.deprecate_module(
+    """
+    Component: Utilities
+    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Replacement: Use Lexeme from lexeme-type instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    __name__,
+)

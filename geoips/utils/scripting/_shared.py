@@ -21,7 +21,7 @@ from geoips.utils.types.retention_policies import (
     normalize_retention_policy,
 )
 
-##### START old geoips/scripting.py #####
+# ---- START old geoips/scripting.py ---- #
 SCRIPT_EXECUTION_MODE = "script"
 _RESERVED_ROOT_ATTRS = frozenset(
     ("execution_mode", "retention_policy", "start_time", "end_time")
@@ -148,6 +148,11 @@ def initialize_script_tree(name, retention_policy, **attrs):
     ...     filenames=fnames,
     ...     step_id="read_data",
     ... )
+
+    Notes
+    -----
+    TODO: This function is anticipated to be replaced by a context-enabling class in
+    the upcoming accessor/scripting/invocation refactor.
     """
     retention_policy = normalize_retention_policy(retention_policy)
 
@@ -254,6 +259,10 @@ def get_output_products(tree, step_id=None):
     >>> output_products = get_output_products(tree)
     >>> output_products
     ["/path/to/output.png"]
+
+    Notes
+    -----
+    TODO: This function is anticipated to be replaced in the accessor refactor.
     """
     _require_script_tree(tree)
 
@@ -603,4 +612,4 @@ def attach_script_result(
     )
 
 
-##### END old geoips/scripting.py #####
+# ---- END old geoips/scripting.py ---- #

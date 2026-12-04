@@ -1,7 +1,11 @@
 # # # This source code is subject to the license referenced at
 # # # https://github.com/NRLMMD-GEOIPS.
 
-"""pytest test‑suite for ``lexeme.py``."""
+"""pytest test‑suite for ``partial_lexeme.py``.
+
+Note: This file is to be removed when the deprecated geoips.utils.types.partial_lexeme
+is removed.
+"""
 
 from __future__ import annotations
 

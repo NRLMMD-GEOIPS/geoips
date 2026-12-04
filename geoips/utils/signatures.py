@@ -1,7 +1,11 @@
 # # # This source code is subject to the license referenced at
 # # # https://github.com/NRLMMD-GEOIPS.
 
-"""TODO docstring."""
+"""Function signature utilities for GeoIPS.
+
+TODO: This will be expanded *substantially* with the upcoming Invocations
+refactor/Conduits replacement
+"""
 
 import inspect
 import logging
