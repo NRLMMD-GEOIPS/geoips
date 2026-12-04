@@ -3,10 +3,23 @@
 
 """Filesystem path helpers used across GeoIPS."""
 
-# Python Standard Libraries
 from pathlib import Path
+from typing_extensions import deprecated
+
+from geoips.utils.paths import path_exists as _path_exists
+from geoips.deprecation import GeoipsDeprecationWarning
 
 
+@deprecated(
+    """
+    Component: Utilities
+    Reference Issue: TODO-ACCESSOR-CLEANUP
+    Replacement: Use geoips.utils.paths.path_exists instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=GeoipsDeprecationWarning
+)
 def path_exists(path: str | Path) -> bool:
     """Return True if a filesystem path exists.
 
@@ -21,4 +34,4 @@ def path_exists(path: str | Path) -> bool:
     bool
         True if `path` exists on the filesystem, otherwise False.
     """
-    return Path(path).exists()
+    return _path_exists(path)

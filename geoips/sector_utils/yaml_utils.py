@@ -97,7 +97,7 @@ def write_yamldict(yamldict, out_fname, force=False, replace_geoips_paths=False)
         Path to output file if successfully produced
     """
     from geoips.filenames.base_paths import make_dirs
-    from geoips.geoips_utils import replace_geoips_paths_in_dict
+    from geoips.utils.paths import replace_geoips_paths_in_dict
     from os.path import dirname, exists
 
     if replace_geoips_paths:

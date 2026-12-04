@@ -7,7 +7,7 @@ import logging
 
 from jsonschema.exceptions import ValidationError
 
-from geoips.geoips_utils import merge_nested_dicts
+from geoips.utils.generic import merge_nested_dicts
 from geoips.interfaces.base import YamlPluginValidator, BaseYamlInterface
 from geoips.interfaces.yaml_based.product_defaults import product_defaults
 from geoips.filenames.base_paths import PATHS as gpaths

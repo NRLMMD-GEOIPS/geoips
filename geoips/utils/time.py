@@ -86,3 +86,52 @@ def safe_format_timestamp(timestamp, field_name):
             f"Got {type(timestamp).__module__}.{type(timestamp).__name__}."
         )
     return timestamp.isoformat()
+
+
+def output_process_times(log, process_datetimes, num_jobs=None, job_str="GeoIPS 2"):
+    """Calculate and print the process times from the process_datetimes dictionary.
+
+    Parameters
+    ----------
+    log : logging.Logger
+        Logging instance to use
+    process_datetimes : dict
+        dictionary formatted as follows:
+
+        * ``process_datetimes['overall_start']`` - overall start datetime of
+          the entire script
+        * ``process_datetimes['overall_end']`` - overall end datetime of the
+          entire script
+        * ``process_datetimes[process_name]['start']`` - start time of an
+          individual process
+        * ``process_datetimes[process_name]['end']`` - end time of an
+          individual process
+    """
+    if "overall_end" in process_datetimes and "overall_start" in process_datetimes:
+        log.info(
+            "Total Time %s: %s Num jobs: %s",
+            process_datetimes["overall_end"] - process_datetimes["overall_start"],
+            num_jobs,
+            job_str,
+        )
+    for process_name in process_datetimes.keys():
+        if process_name in ["overall_start", "overall_end"]:
+            continue
+        if "end" in process_datetimes[process_name]:
+            log.info(
+                "    SUCCESS Process Time %s: %-20s: %s",
+                job_str,
+                process_name,
+                process_datetimes[process_name]["end"]
+                - process_datetimes[process_name]["start"],
+            )
+        elif "fail" in process_datetimes[process_name]:
+            log.info(
+                "    FAILED  Process Time %s: %-20s: %s",
+                job_str,
+                process_name,
+                process_datetimes[process_name]["fail"]
+                - process_datetimes[process_name]["start"],
+            )
+        else:
+            log.info("    MISSING Process Time %s: %s", job_str, process_name)

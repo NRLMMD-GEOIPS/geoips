@@ -18,7 +18,7 @@ import shlex
 import pytest
 
 # GeoIPS Libraries
-from geoips.geoips_utils import call_cmd
+from geoips.utils.cmd import call_cmd
 from geoips.interfaces import workflows
 
 ami_workflow_names = [

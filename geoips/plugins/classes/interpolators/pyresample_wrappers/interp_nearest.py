@@ -14,7 +14,8 @@ from geoips.plugins.classes.interpolators.utils.interp_pyresample import (
     get_data_box_definition,
 )
 from geoips.data_manipulations.info import percent_unmasked
-from geoips.geoips_utils import copy_standard_metadata, remove_unsupported_kwargs
+from geoips.utils.metadata import copy_standard_metadata
+from geoips.utils.signatures import _legacy_remove_unsupported_kwargs as remove_unsupported_kwargs
 
 LOG = logging.getLogger(__name__)
 

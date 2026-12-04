@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 
 from geoips.filenames.base_paths import PATHS as gpaths
-from geoips.geoips_utils import call_cmd
+from geoips.utils.cmd import call_cmd
 from geoips.utils.time import utcnow_naive
 
 tmpdir = tempfile.mkdtemp()
@@ -471,7 +471,7 @@ def run_script_with_bash(
     # And appears to not include a newline after printing the script.
     # Unset all supported specific output path env vars to ensure consistent test
     # output locations.  These are all defaulted to GEOIPS_OUTDIRS locations in
-    # geoips_utils replace paths - we want to ensure they are not set so all paths
+    # geoips utils replace paths - we want to ensure they are not set so all paths
     # are updated with the GEOIPS_OUTDIRS relative paths for test consistency across
     # installs. GEOIPS_REPLACE_OUTPUT_PATHS is set within geoips/filenames/base_paths.py
     # to a default set of supported environment variables, overridden to the

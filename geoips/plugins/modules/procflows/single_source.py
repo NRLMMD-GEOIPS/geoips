@@ -15,11 +15,13 @@ from geoips.errors import PluginError
 from geoips.errors import OutputFormatterDatelineError
 from geoips.errors import OutputFormatterInvalidProjectionError
 from geoips.filenames.duplicate_files import remove_duplicates
-from geoips.geoips_utils import copy_standard_metadata, output_process_times
+from geoips.utils.metadata import copy_standard_metadata,
+from geoips.utils.time import output_process_times
+from geoips.utils.paths import replace_geoips_paths
 from geoips.utils.memusg.memusg_tracker import PidLog
+from geoips.utils.signatures import _legacy_remove_unsupported_kwargs as remove_unsupported_kwargs
 from geoips.xarray_utils.data import sector_xarrays
 from geoips.sector_utils.utils import filter_area_defs_actual_time, is_dynamic_sector
-from geoips.geoips_utils import replace_geoips_paths
 
 # Old interfaces (YAML, not updated to classes yet!)
 from geoips.dev.product import (
@@ -822,17 +824,6 @@ def select_variables_to_interp(
                 final_interp_vars += [varname]
     interp_args["varlist"] = final_interp_vars
     return interp_args, interp_xarray
-
-
-def remove_unsupported_kwargs(module, requested_kwargs):
-    """Remove unsupported keyword arguments."""
-    module_args = set(inspect.signature(module).parameters.keys())
-    unsupported = list(set(requested_kwargs.keys()).difference(module_args))
-    if "kwargs" not in module_args:
-        for key in unsupported:
-            LOG.warning("REMOVING UNSUPPORTED %s key %s", module, key)
-            requested_kwargs.pop(key)
-    return requested_kwargs
 
 
 def add_filename_extra_field(xarray_obj, field_name, field_value):

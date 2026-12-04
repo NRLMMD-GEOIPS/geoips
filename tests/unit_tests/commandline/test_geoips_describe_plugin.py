@@ -10,7 +10,7 @@ import pytest
 
 from geoips import interfaces
 from tests.unit_tests.commandline.cli_top_level_tester import BaseCliTest
-from geoips.geoips_utils import get_numpy_seeded_random_generator
+from geoips.utils.numeric import get_numpy_seeded_random_generator
 
 
 class TestGeoipsDescribePlugin(BaseCliTest):

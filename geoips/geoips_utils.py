@@ -3,30 +3,32 @@
 
 """General high level utilities for geoips processing."""
 
-import argparse
-import inspect
-import os
-from copy import deepcopy
-from shutil import get_terminal_size
-import json
-from pathlib import Path
 import logging
-from importlib import metadata, resources, import_module
-import subprocess
-import select
 from typing_extensions import deprecated
 
-from tabulate import tabulate
-import numpy as np
-from pluginify.errors import PluginRegistryError
-
 from geoips import deprecation
-from geoips.errors import PluginPackageNotFoundError
-from geoips.filenames.base_paths import PATHS as geoips_paths
+import geoips.utils.cmd
+import geoips.utils.generic
+import geoips.utils.metadata
+import geoips.utils.numeric
+import geoips.utils.packages
+import geoips.utils.paths
+import geoips.utils.signatures
+import geoips.utils.time
 
 LOG = logging.getLogger(__name__)
 
 
+@deprecated(
+    """
+    Component: Utilities
+    Reference Issue: TODO-UTILS-CLEANUP
+    Replacement: Use geoips.utils.cmd.print_cmd_output instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=deprecation.GeoipsDeprecationWarning,
+)
 def print_cmd_output(
     stdout,
     stderr,
@@ -37,35 +39,27 @@ def print_cmd_output(
     prefix=True,
 ):
     """Print the command output from subprocess."""
-    if stdout:
-        if stdout_newline_replace_val is not None:
-            if use_print:
-                print(stdout.replace("\n", "; "))
-            if use_logging:
-                LOG.info(stdout.replace("\n", "; "))
-        else:
-            if use_print:
-                print(stdout)
-            if use_logging:
-                LOG.info(stdout)
-        if output_log_fname is not None:
-            with open(output_log_fname, "a") as fobj:
-                if prefix:
-                    fobj.write("\n\nSTDOUT:\n")
-                fobj.writelines(stdout)
-    if stderr:
-        if use_print:
-            print(stderr)
-        if use_logging:
-            LOG.info(stderr)
-        if output_log_fname is not None:
-            with open(output_log_fname, "a") as fobj:
-                if prefix:
-                    fobj.write("\nSTDERR:\n")
-                fobj.writelines(stderr)
-    return 0
+    return geoips.utils.cmd.print_cmd_output(
+        stdout=stdout,
+        stderr=stderr,
+        output_log_fname=output_log_fname,
+        stdout_newline_replace_val=stdout_newline_replace_val,
+        use_logging=use_logging,
+        use_print=use_print,
+        prefix=prefix
+    )
 
 
+@deprecated(
+    """
+    Component: Utilities
+    Reference Issue: TODO-UTILS-CLEANUP
+    Replacement: Use geoips.utils.cmd.call_cmd instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=deprecation.GeoipsDeprecationWarning,
+)
 def call_cmd(
     cmd,
     output_log_fname=None,
@@ -76,42 +70,27 @@ def call_cmd(
     cwd=None,
 ):
     """Call command using subprocess.run, and log to specified log file if requested."""
-    if output_log_fname and not os.path.exists(os.path.dirname(output_log_fname)):
-        os.makedirs(os.path.dirname(output_log_fname), exist_ok=True)
-    if use_logging:
-        LOG.info("    Calling: '%s'", " ".join(cmd))
-    if use_print:
-        print("    Calling: '%s'", " ".join(cmd))
-    if output_log_fname is not None:
-        if use_logging:
-            LOG.info(f"    Log filename: {output_log_fname}")
-        if use_print:
-            print(f"    Log filename: {output_log_fname}")
-    if not pipe:
-        ret = subprocess.run(cmd, capture_output=True)
-        retval = ret.returncode
-        stdout = log_friendly_subprocess_stdouterr(ret, "stdout")
-        stderr = log_friendly_subprocess_stdouterr(ret, "stderr")
-        print_cmd_output(
-            stdout,
-            stderr,
-            output_log_fname=output_log_fname,
-            stdout_newline_replace_val=stdout_newline_replace_val,
-            use_logging=use_logging,
-            use_print=use_print,
-        )
-    else:
-        retval, stdout, stderr = call_cmd_pipe(
-            cmd,
-            output_log_fname=output_log_fname,
-            stdout_newline_replace_val=stdout_newline_replace_val,
-            use_logging=use_logging,
-            use_print=use_print,
-            cwd=cwd,
-        )
-    return retval, stdout, stderr
+    return geoips.utils.cmd.call_cmd(
+        cmd=cmd,
+        output_log_fname=output_log_fname,
+        stdout_newline_replace_val=stdout_newline_replace_val,
+        use_logging=use_logging,
+        use_print=use_print,
+        pipe=pipe,
+        cwd=cwd
+    )
 
 
+@deprecated(
+    """
+    Component: Utilities
+    Reference Issue: TODO-UTILS-CLEANUP
+    Replacement: Use geoips.utils.cmd.call_cmd_pipe instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=deprecation.GeoipsDeprecationWarning,
+)
 def call_cmd_pipe(
     cmd,
     output_log_fname=None,
@@ -121,83 +100,40 @@ def call_cmd_pipe(
     cwd=None,
 ):
     """Call command using Popen, and log to specified log file if requested."""
-    p = subprocess.Popen(
-        cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, cwd=cwd
-    )
-    stdout = []
-    stderr = []
-
-    # Make the file descriptors non-blocking
-    os.set_blocking(p.stdout.fileno(), False)
-    os.set_blocking(p.stderr.fileno(), False)
-
-    while True:
-        reads = [p.stdout.fileno(), p.stderr.fileno()]
-        ret = select.select(reads, [], [], 0.1)
-
-        read_stderr = None
-        read_stdout = None
-        for fd in ret[0]:
-            if fd == p.stdout.fileno():
-                read_stdout = p.stdout.read()
-                # for the return
-                stdout.append(read_stdout)
-            if fd == p.stderr.fileno():
-                read_stderr = p.stderr.read()
-                # for the return
-                stderr.append(read_stderr)
-        print_cmd_output(
-            read_stdout,
-            read_stderr,
-            output_log_fname=output_log_fname,
-            stdout_newline_replace_val=stdout_newline_replace_val,
-            use_logging=use_logging,
-            use_print=use_print,
-            prefix=False,
-        )
-
-        if p.poll() is not None:
-            break
-
-    remaining_stdout = p.stdout.read()
-    remaining_stderr = p.stderr.read()
-    # For the return
-    stdout.append(remaining_stdout)
-    stderr.append(remaining_stderr)
-
-    # LOG.info("Printing remaining output")
-    print_cmd_output(
-        remaining_stdout,
-        remaining_stderr,
+    return geoips.utils.cmd.call_cmd_pipe(
+        cmd=cmd,
         output_log_fname=output_log_fname,
         stdout_newline_replace_val=stdout_newline_replace_val,
         use_logging=use_logging,
         use_print=use_print,
-        prefix=False,
+        cwd=cwd
     )
 
-    p.stdout.close()
-    p.stderr.close()
-    returncode = p.wait()
-    return returncode, stdout, stderr
 
-
+@deprecated(
+    """
+    Component: Utilities
+    Reference Issue: TODO-UTILS-CLEANUP
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=deprecation.GeoipsDeprecationWarning,
+)
 def remove_empty_lines(lines, std_type):
     """Remove empty lines from stdout and stderr."""
-    clean_lines = [f"> {x}" for x in lines.split("\n") if x != ""]
-
-    # If std_type was passed in, pre-pend the output with std_type
-    if std_type:
-        ret_str = f"{std_type}:\n" + "\n".join(clean_lines)
-    # If there is no output, return empty string
-    elif not clean_lines:
-        ret_str = ""
-    # Otherwise, just print the output itself
-    else:
-        ret_str = "\n".join(clean_lines)
-    return ret_str
+    return geoips.utils.cmd._remove_empty_lines(lines=lines, std_type=std_type)
 
 
+@deprecated(
+    """
+    Component: Utilities
+    Reference Issue: TODO-UTILS-CLEANUP
+    Replacement: Use geoips.utils.cmd.log_friendly_subprocess_stdouterr instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=deprecation.GeoipsDeprecationWarning,
+)
 def log_friendly_subprocess_stdouterr(subprocess_output, std_type):
     """Make a log friendly string for either stdout or stderr.
 
@@ -213,14 +149,22 @@ def log_friendly_subprocess_stdouterr(subprocess_output, std_type):
     str
         Log friendly string of stdout/stderr
     """
-    if std_type == "stdout":
-        std = subprocess_output.stdout
-    else:
-        std = subprocess_output.stderr
-    decoded = std.decode("utf-8")
-    return remove_empty_lines(decoded, std_type)
+    return geoips.utils.cmd.log_friendly_subprocess_stdouterr(
+        subprocess_output=subprocess_output,
+        std_type=std_type
+    )
 
 
+@deprecated(
+    """
+    Component: Utilities
+    Reference Issue: TODO-UTILS-CLEANUP
+    Replacement: Use geoips.utils.packages.get_interface_module instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=deprecation.GeoipsDeprecationWarning,
+)
 def get_interface_module(namespace):
     """Retrieve the interface module from a given namespace.
 
@@ -241,91 +185,94 @@ def get_interface_module(namespace):
         - The namespace containg the requested interface module. I.e.
           'geoips.plugin_packages'.
     """
-    package_name = namespace.split(".")[0]
-    return import_module(package_name).interfaces
+    return geoips.utils.packages.get_interface_module(namespace=namespace)
 
 
+@deprecated(
+    """
+    Component: Utilities
+    Reference Issue: TODO-UTILS-CLEANUP
+    Replacement: Use new invocations API instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=deprecation.GeoipsDeprecationWarning,
+)
 def remove_unsupported_kwargs(module, requested_kwargs):
     """Remove unsupported keyword arguments."""
-    module_args = set(inspect.signature(module).parameters.keys())
-    unsupported = list(set(requested_kwargs.keys()).difference(module_args))
-    if "kwargs" not in module_args:
-        for key in unsupported:
-            LOG.warning("REMOVING UNSUPPORTED %s key %s", module, key)
-            requested_kwargs.pop(key)
-    return requested_kwargs
+    return geoips.utils.signatures._legacy_remove_unsupported_kwargs(
+        module=module,
+        requested_kwargs=requested_kwargs
+    )
 
 
+@deprecated(
+    """
+    Component: Utilities
+    Reference Issue: TODO-UTILS-CLEANUP
+    Replacement: Use geoips.utils.packages.find_ascii_palette instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=deprecation.GeoipsDeprecationWarning,
+)
 def find_ascii_palette(name):
     """Find ASCII palette named "name".
 
     Search the plugins/txt/ascii_palettes directory for ASCII palettes to use
     as colormaps.
     """
-    all_plugins = find_all_txt_plugins("txt/ascii_palettes")
-
-    for plugin in all_plugins:
-        if name == os.path.splitext(os.path.basename(plugin))[0]:
-            return plugin
-    raise ValueError(f"Non-existent txt plugin: {name}")
+    return geoips.utils.packages.find_ascii_palette(name=name)
 
 
+@deprecated(
+    """
+    Component: Utilities
+    Reference Issue: TODO-UTILS-CLEANUP
+    Replacement: Use geoips.utils.packages.find_all_txt_plugins instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=deprecation.GeoipsDeprecationWarning,
+)
 def find_all_txt_plugins(subdir=""):
     """Find all txt plugins in registered plugin packages.
 
     Search the ``plugins`` directory of each registered plugin package for files ending
     in ``.txt``. Return list of files
     """
-    # Load all entry points for plugin packages
-    plugin_packages = metadata.entry_points(group="geoips.plugin_packages")
-
-    # Loop over the plugin packages and load all of their yaml plugins
-    txt_files = []
-    for pkg in plugin_packages:
-        pkg_plugin_path = resources.files(pkg.value) / "plugins" / subdir
-        txt_files += pkg_plugin_path.rglob("*.txt")
-
-    return txt_files
+    return geoips.utils.packages.find_all_txt_plugins(subdir=subdir)
 
 
+@deprecated(
+    """
+    Component: Utilities
+    Reference Issue: TODO-UTILS-CLEANUP
+    Replacement: Use geoips.utils.packages.load_all_yaml_plugins instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=deprecation.GeoipsDeprecationWarning,
+)
 def load_all_yaml_plugins():
     """Find all YAML plugins in registered plugin packages.
 
     Search the ``plugins`` directory of each registered plugin package for files ending
     in ``.yaml``. Read each plugin file
     """
-    # Load all entry points for plugin packages
-    import json
-
-    plugin_packages = metadata.entry_points(group="geoips.plugin_packages")
-    yaml_plugins = {}
-    for pkg in plugin_packages:
-        pkg_plug_path = str(resources.files(pkg.value) / "registered_plugins")
-        if not os.path.exists(pkg_plug_path):
-            raise PluginRegistryError(
-                f"Plugin registry {pkg_plug_path} did not exist, "
-                "please run 'create_plugin_registries'"
-            )
-        # This will include all plugins, including schemas, yaml_based,
-        # and module_based plugins.
-        registered_plugins = json.load(open(pkg_plug_path, "r"))
-        # Only pull the "yaml_based" plugins here.
-        try:
-            for interface in registered_plugins["yaml_based"]:
-                if interface not in yaml_plugins:
-                    yaml_plugins[interface] = registered_plugins["yaml_based"][
-                        interface
-                    ]
-                else:
-                    merge_nested_dicts(
-                        yaml_plugins[interface],
-                        registered_plugins["yaml_based"][interface],
-                    )
-        except TypeError:
-            raise PluginRegistryError(f"Failed reading {pkg_plug_path}.")
-    return yaml_plugins
+    return geoips.utils.packages.load_all_yaml_plugins()
 
 
+@deprecated(
+    """
+    Component: Utilities
+    Reference Issue: TODO-UTILS-CLEANUP
+    Replacement: Use geoips.utils.metadata.copy_standard_metadata instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=deprecation.GeoipsDeprecationWarning,
+)
 def copy_standard_metadata(orig_xarray, dest_xarray, extra_attrs=None, force=True):
     """Copy standard metadata from orig_xarray to dest_xarray.
 
@@ -348,38 +295,24 @@ def copy_standard_metadata(orig_xarray, dest_xarray, extra_attrs=None, force=Tru
     xarray.Dataset
         dest_xarray with standard metadata copied in place from orig_xarray.
     """
-    attrs = [
-        "source_name",
-        "platform_name",
-        "data_provider",
-        "start_datetime",
-        "end_datetime",
-        "interpolation_radius_of_influence",
-        "data_attribution",
-        "source_file_names",
-        "source_file_attributes",
-        "source_file_datetimes",
-        "area_definition",
-        "registered_dataset",
-        "minimum_coverage",
-        "sample_distance_km",
-        "longitude_of_projection_origin",
-        "granule_minutes",
-    ]
-    if extra_attrs is not None:
-        attrs += extra_attrs
-
-    for attr in attrs:
-        if force and attr in orig_xarray.attrs.keys():
-            dest_xarray.attrs[attr] = orig_xarray.attrs[attr]
-        elif (
-            not force
-            and attr in orig_xarray.attrs.keys()
-            and attr not in dest_xarray.attrs.keys()
-        ):
-            dest_xarray.attrs[attr] = orig_xarray.attrs[attr]
+    return geoips.utils.metadata.copy_standard_metadata(
+        orig_xarray=orig_xarray,
+        dest_xarray=dest_xarray,
+        extra_attrs=extra_attrs,
+        force=force
+    )
 
 
+@deprecated(
+    """
+    Component: Utilities
+    Reference Issue: TODO-UTILS-CLEANUP
+    Replacement: Use geoips.utils.time.output_process_times instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=deprecation.GeoipsDeprecationWarning,
+)
 def output_process_times(process_datetimes, num_jobs=None, job_str="GeoIPS 2"):
     """Calculate and print the process times from the process_datetimes dictionary.
 
@@ -397,36 +330,19 @@ def output_process_times(process_datetimes, num_jobs=None, job_str="GeoIPS 2"):
         * ``process_datetimes[process_name]['end']`` - end time of an
           individual process
     """
-    if "overall_end" in process_datetimes and "overall_start" in process_datetimes:
-        LOG.info(
-            "Total Time %s: %s Num jobs: %s",
-            process_datetimes["overall_end"] - process_datetimes["overall_start"],
-            num_jobs,
-            job_str,
-        )
-    for process_name in process_datetimes.keys():
-        if process_name in ["overall_start", "overall_end"]:
-            continue
-        if "end" in process_datetimes[process_name]:
-            LOG.info(
-                "    SUCCESS Process Time %s: %-20s: %s",
-                job_str,
-                process_name,
-                process_datetimes[process_name]["end"]
-                - process_datetimes[process_name]["start"],
-            )
-        elif "fail" in process_datetimes[process_name]:
-            LOG.info(
-                "    FAILED  Process Time %s: %-20s: %s",
-                job_str,
-                process_name,
-                process_datetimes[process_name]["fail"]
-                - process_datetimes[process_name]["start"],
-            )
-        else:
-            LOG.info("    MISSING Process Time %s: %s", job_str, process_name)
+    return geoips.utils.time.output_process_times(LOG, process_datetimes, num_jobs=num_jobs, job_str=job_str)
 
 
+@deprecated(
+    """
+    Component: Utilities
+    Reference Issue: TODO-UTILS-CLEANUP
+    Replacement: Use geoips.utils.paths.order_paths_from_least_to_most_specific instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=deprecation.GeoipsDeprecationWarning,
+)
 def order_paths_from_least_to_most_specific(paths):
     """
     Orders a list of filesystem paths from least to most specific.
@@ -462,22 +378,19 @@ def order_paths_from_least_to_most_specific(paths):
      PosixPath('/home/user/images/photo.jpg')]
 
     """
-    if not paths:
-        return []
-    ordered_paths = []
-    unordered_paths = []
-    paths = [Path(os.path.expandvars(p)) for p in paths]
-    for i, path in enumerate(paths):
-        other_paths = paths[:i] + paths[i + 1 :]
-        if all([path not in other_path.parents for other_path in other_paths]):
-            # path not in other paths, least specific already
-            ordered_paths.append(path)
-        else:
-            # path in other path, needs more sorting
-            unordered_paths.append(path)
-    return ordered_paths + order_paths_from_least_to_most_specific(unordered_paths)
+    return geoips.utils.paths.order_paths_from_least_to_most_specific(paths=paths)
 
 
+@deprecated(
+    """
+    Component: Utilities
+    Reference Issue: TODO-UTILS-CLEANUP
+    Replacement: Use geoips.utils.paths.replace_geoips_paths_in_list instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=deprecation.GeoipsDeprecationWarning,
+)
 def replace_geoips_paths_in_list(replace_list, curly_braces=False):
     """
     Replace GeoIPS paths with geoips settings in elements of a list.
@@ -511,39 +424,40 @@ def replace_geoips_paths_in_list(replace_list, curly_braces=False):
     --------
     replace_geoips_paths : Function used to replace GeoIPS paths in individual elements.
     """
-    new_list = []
-    # Go through each element in the list
-    for val in replace_list:
-        try:
-            new_list.append(
-                replace_geoips_paths(
-                    val,
-                    curly_braces=curly_braces,
-                )
-            )
-        except TypeError:
-            # Otherwise, just put the current element back
-            new_list.append(val)
-            continue
-    return new_list
+    return geoips.utils.paths.replace_geoips_paths_in_list(
+        replace_list=replace_list,
+        curly_braces=curly_braces
+    )
 
 
+@deprecated(
+    """
+    Component: Utilities
+    Reference Issue: TODO-UTILS-CLEANUP
+    Replacement: Use geoips.utils.paths.replace_geoips_paths_in_dict instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=deprecation.GeoipsDeprecationWarning,
+)
 def replace_geoips_paths_in_dict(replace_dict, curly_braces=False):
     """Replace geoips paths in every path-based element within a dictionary."""
-    dump_dict = replace_dict.copy()
-    for key in replace_dict:
-        # If this is a string, and it contains "/", replace the geoips paths.
-        if isinstance(replace_dict[key], str) and "/" in replace_dict[key]:
-            dump_dict[key] = replace_geoips_paths(replace_dict[key])
-        # If this is a list, go through each element and replace geoips paths if
-        # applicable.
-        if isinstance(replace_dict[key], list):
-            dump_dict[key] = replace_geoips_paths_in_list(
-                replace_dict[key], curly_braces
-            )
-    return dump_dict
+    return geoips.utils.paths.replace_geoips_paths_in_dict(
+        replace_dict=replace_dict,
+        curly_braces=curly_braces
+    )
 
 
+@deprecated(
+    """
+    Component: Utilities
+    Reference Issue: TODO-UTILS-CLEANUP
+    Replacement: Use geoips.utils.paths.replace_geoips_paths instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=deprecation.GeoipsDeprecationWarning,
+)
 def replace_geoips_paths(
     path,
     curly_braces=False,
@@ -586,55 +500,18 @@ def replace_geoips_paths(
     >>> replace_geoips_paths(path)
     '$GEOIPS_PACKAGES_DIR/module/file.py'
     """
-    # Allow multiple sets of base_path replacements
-
-    # These are the environment variables that are specified in base_paths.py.
-    # Eventually we will want to pull these directly from the environment config,
-    # for now explicitly list env vars here.
-
-    # Replace all specified output paths to ensure test consistency.  This ensures
-    # any test outputs contain only the GEOIPS_OUTDIRS environment variable and
-    # no custom environment specific env vars.
-    # See geoips/geoips/filenames/base_paths.py for more information on
-    # GEOIPS_REPLACE_OUTPUT_PATHS
-    # Append $ to each env var
-    replace_paths = [
-        f"${gpath}" for gpath in geoips_paths["GEOIPS_REPLACE_OUTPUT_PATHS"]
-    ]
-    # Now replace non-output-path based environment vars.
-    # This must match the ordering in the list in tests/utils/check_output_file_list.sh
-    replace_paths += [
-        "$GEOIPS_OUTDIRS",
-        "$GEOIPS_PACKAGES_DIR",
-        "$GEOIPS_TESTDATA_DIR",
-        "$GEOIPS_DEPENDENCIES_DIR",
-        "$GEOIPS_BASEDIR",
-    ]
-
-    paths_to_be_replaced = [Path(os.path.expandvars(p)) for p in replace_paths]
-    ordered_path_envvar_dict = {
-        replace_paths[paths_to_be_replaced.index(replace_path)]: replace_path
-        for replace_path in order_paths_from_least_to_most_specific(
-            paths_to_be_replaced
-        )
-    }
-
-    path = Path(os.path.expandvars(path))
-
-    # Replace full paths with environment variables
-    for env_var, replace_path in ordered_path_envvar_dict.items():
-        if replace_path in path.parents:
-            env_var = env_var.replace("$", "")
-            return str(path).replace(
-                str(replace_path),
-                f"${{{env_var}}}" if curly_braces else f"${env_var}",
-            )
-    return str(path)
+    return geoips.utils.paths.replace_geoips_paths(path=path, curly_braces=curly_braces)
 
 
 @deprecated(
-    "Reference Issue: http://geoips.link/#existing-deprecation",
-    category=deprecation.GeoipsDeprecationWarning,
+    """
+    Component: xarray utilities
+    Reference Issue: TODO-ACCESSOR-CLEANUP
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    Replacement: Use xarray accessor utilities instead
+    """,
+    category=deprecation.GeoipsDeprecationWarning
 )
 def get_required_geoips_xarray_attrs():
     """Interface deprecated v2.0."""
@@ -648,51 +525,40 @@ def get_required_geoips_xarray_attrs():
     return required_xarray_attrs
 
 
+@deprecated(
+    """
+    Component: Utilities
+    Reference Issue: TODO-UTILS-CLEANUP
+    Replacement: Use geoips.utils.generic.merge_nested_dicts instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=deprecation.GeoipsDeprecationWarning,
+)
 def merge_nested_dicts(dest, src, in_place=True, replace=False):
     """Perform an in-place merge of src into dest.
 
     Performs an in-place merge of src into dest while preserving any values that already
     exist in dest.
     """
-    if not in_place:
-        final_dest = deepcopy(dest)
-    else:
-        final_dest = dest
-
-    # NOTE: this is a top-level field, where if you set
-    # product_spec_override:
-    #   replace: true
-    # It will automatically replace ALL fields found in
-    # the original product spec and also found in the
-    # override with what is specified in the override
-    # in its entirety, without merging.  This is not
-    # terribly useful overall - we probably want this
-    # sort of capability in the end, but more flexible
-    # and able to be applied to only specific fields,
-    # etc.  This is a brute force method to at least
-    # allow overriding entire fields.
-    if replace:
-        for key in final_dest:
-            if key in src:
-                final_dest[key] = src[key]
-        return final_dest
-
-    try:
-        final_dest.update(src | final_dest)
-    except (AttributeError, TypeError):
-        return
-    try:
-        for key, val in final_dest.items():
-            try:
-                merge_nested_dicts(final_dest[key], src[key])
-            except KeyError:
-                pass
-    except AttributeError:
-        raise
-    if not in_place:
-        return final_dest
+    return geoips.utils.generic.merge_nested_dicts(
+        dest=dest,
+        src=src,
+        in_place=in_place,
+        replace=replace
+    )
 
 
+@deprecated(
+    """
+    Component: Utilities
+    Reference Issue: TODO-UTILS-CLEANUP
+    Replacement: Use geoips.utils.packages.expose_geoips_commands instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=deprecation.GeoipsDeprecationWarning,
+)
 def expose_geoips_commands(pkg_name=None, _test_log=None, column_width=None):
     """Expose a list of commands that operate in the GeoIPS environment.
 
@@ -712,98 +578,39 @@ def expose_geoips_commands(pkg_name=None, _test_log=None, column_width=None):
         - If provided, use explicit column width for table.  By default, use
           get_terminal_size().columns // 2
     """
-    pkg_name, log = _get_pkg_name_and_logger(pkg_name, _test_log)
-    # Get a list of console_script entrypoints specific to the provided package
-    eps = list(
-        filter(
-            lambda ep: pkg_name in ep.value,
-            metadata.entry_points().select(group="console_scripts"),
-        )
+    return geoips.utils.packages.expose_geoips_commands(
+        pkg_name=pkg_name,
+        _test_log=_test_log,
+        column_width=column_width
     )
-    log.interactive("-" * len(f"Available {pkg_name.title()} Commands"))
-    log.interactive(f"Available {pkg_name.title()} Commands")
-    log.interactive("-" * len(f"Available {pkg_name.title()} Commands"))
-    # Default to terminal size divided by 2
-    maxcolwidths = get_terminal_size().columns // 2
-    # If specified, use passed in column_width (used for testing to ensure console
-    # script names do not wrap when checking the output for each console script).
-    if column_width:
-        maxcolwidths = column_width
-    if eps:
-        table_data = [[ep.name, ep.value] for ep in eps]
-        # Log the commands found in a tabular fashion
-        log.interactive(
-            tabulate(
-                table_data,
-                headers=["Command Name", "Command Path"],
-                tablefmt="rounded_grid",
-                maxcolwidths=maxcolwidths,
-            )
-        )
-        # Otherwise let the user know that there were not commands found for this
-        # package.
-    else:
-        log.interactive(f"No '{pkg_name.title()}' Commands were found.")
 
 
-def _get_pkg_name_and_logger(pkg_name, provided_log):
-    """Return the corresponding package name and logger for exposing package commands.
-
-    If pkg_name is None, retrieve pkg_name from the commandline arguments
-    (either -p <package_name> or default 'geoips'). If log is None, set log to the LOG
-    attribute found in this module.
-
-    If either variable isn't None, use what's provided instead. This is used for
-    unit testing primarily.
-
-    Parameters
-    ----------
-    pkg_name: str
-        - The name of the GeoIPS Plugin Package whose command's will be exposed.
-        - If None, assume this was called via the commandline and retrieve package_name
-          via that manner. Otherwise use the supplied package_name.
-        - If supplied, pkg_name must be one of pip installed 'geoips.plugin_packages'.
-          ie. 'recenter_tc', 'geoips_clavrx', 'data_fusion', <your_custom_pkg>, ...
-    provided_log: logging.Logger
-        - If None, retrieve the LOG attribute from this module, otherwise use the
-          provided logger so we can check the output of this function for unit tests.
-
-    Returns
-    -------
-    pkg_name, log: str, logging.Logger
-        - The name of the package to retrieve commands from and the logger used to
-          output it.
+@deprecated(
     """
-    plugin_packages = [
-        str(ep.value) for ep in metadata.entry_points(group="geoips.plugin_packages")
-    ]
-    if provided_log:
-        log = provided_log
-    else:
-        log = LOG
-    if pkg_name is None:
-        # This function was called via the command line or None was passed.
-        argparser = argparse.ArgumentParser("expose command")
-        argparser.add_argument(
-            "--package_name",
-            "-p",
-            type=str.lower,
-            default="geoips",
-            choices=plugin_packages,
-            help="GeoIPS Plugin package to expose.",
-        )
-        ARGS = argparser.parse_args()
-        pkg_name = ARGS.package_name
-    else:
-        # This function was called via python
-        if pkg_name not in plugin_packages:
-            raise PluginPackageNotFoundError(
-                f"No such package named '{pkg_name}' found. Make sure that package is "
-                "installed with a package manager such as pip."
-            )
-    return pkg_name, log
+    Component: Utilities
+    Reference Issue: TODO-UTILS-CLEANUP
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=deprecation.GeoipsDeprecationWarning,
+)
+def _get_pkg_name_and_logger(pkg_name, provided_log):
+    return geoips.utils.packages._get_pkg_name_and_logger(
+        pkg_name=pkg_name,
+        provided_log=provided_log
+    )
 
 
+@deprecated(
+    """
+    Component: Utilities
+    Reference Issue: TODO-UTILS-CLEANUP
+    Replacement: Use geoips.utils.packages.is_editable instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=deprecation.GeoipsDeprecationWarning,
+)
 def is_editable(package_name):
     """Return whether or not 'package_name' has been installed in editable mode.
 
@@ -823,33 +630,19 @@ def is_editable(package_name):
         - The truth value as to whether or not the package was installed in editable
           mode.
     """
-    plugin_package_names = [
-        ep.value for ep in metadata.entry_points(group="geoips.plugin_packages")
-    ]
-    if package_name not in plugin_package_names:
-        raise ValueError(
-            f"Package '{package_name}' is not an installed package. Please install it "
-            "before running this command; ie via 'pip install <path_to_package_name>' "
-            "optionally with the '-e' flag. You can also use another package manager."
-        )
-    dist_info = metadata.distribution(package_name).read_text("direct_url.json")
-    # If dist_info is None, package was not installed from source and it was installed
-    # from a pre-built wheel. Therefore it is not in editable mode.
-    if dist_info:
-        # If dist_info is not None, that means we retrieved metadata about the installed
-        # package. Check to see if it's in editable mode or not.
-        json_dist = json.loads(dist_info)
-        if (
-            "dir_info" in json_dist.keys()
-            and "editable" in json_dist["dir_info"].keys()
-            and json_dist["dir_info"]["editable"]
-        ):
-            # If the 'editable' key exists and is True
-            return True
-    # Package is installed in non-editable mode
-    return False
+    return geoips.utils.packages.is_editable(package_name=package_name)
 
 
+@deprecated(
+    """
+    Component: Utilities
+    Reference Issue: TODO-UTILS-CLEANUP
+    Replacement: Use geoips.utils.numeric.get_numpy_seeded_random_generator instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=deprecation.GeoipsDeprecationWarning,
+)
 def get_numpy_seeded_random_generator():
     """
     Get a NumPy random generator seeded with a fixed value.
@@ -875,4 +668,16 @@ def get_numpy_seeded_random_generator():
     array([6, 3, 7, 4, 6])  # Example output, will be the same every time
 
     """
-    return np.random.default_rng(seed=42)
+    return geoips.utils.numeric.get_numpy_seeded_random_generator()
+
+
+deprecation.deprecate_module(
+    """
+    Component: Utilities
+    Reference Issue: TODO-UTILS-CLEANUP
+    Replacement: Use geoips.utils instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    __name__
+)

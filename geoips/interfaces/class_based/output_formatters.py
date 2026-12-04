@@ -18,7 +18,7 @@ import xarray as xr
 from geoips import deprecation
 from geoips.filenames.base_paths import make_dirs
 from geoips.errors import BoundaryIOError
-from geoips.geoips_utils import replace_geoips_paths
+from geoips.utils.paths import replace_geoips_paths
 from geoips.interfaces.class_based_plugin import BaseClassPlugin
 from geoips.interfaces.base import BaseClassInterface
 from geoips.utils.types.family_conversions import OUTPUT_FORMATTER_FAMILY_CONVERSIONS

@@ -32,7 +32,7 @@ from geoips.plugins.classes.readers.utils.geostationary_geolocation import (
     get_geolocation_cache_filename,
     get_geolocation,
 )
-from geoips.geoips_utils import output_process_times
+from geoips.utils.time import output_process_times
 
 LOG = logging.getLogger(__name__)
 

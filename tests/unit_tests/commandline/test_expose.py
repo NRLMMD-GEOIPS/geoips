@@ -8,7 +8,7 @@ import logging
 import pytest
 
 from geoips.errors import PluginPackageNotFoundError
-from geoips.geoips_utils import expose_geoips_commands
+from geoips.utils.packages import expose_geoips_commands
 
 LOG = logging.getLogger(__name__)
 

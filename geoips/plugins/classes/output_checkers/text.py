@@ -16,7 +16,7 @@ from dataclasses import dataclass
 
 from geoips.interfaces.class_based.output_checkers import BaseOutputCheckerPlugin
 from geoips.commandline.log_setup import log_with_emphasis
-from geoips.geoips_utils import get_numpy_seeded_random_generator
+from geoips.utils.numeric import get_numpy_seeded_random_generator
 from geoips.filenames.base_paths import PATHS
 
 USE_RICH = PATHS["GEOIPS_RICH_CONSOLE_OUTPUT"]

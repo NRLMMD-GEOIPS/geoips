@@ -13,7 +13,7 @@ import numpy as np
 
 try:
     from geoips.image_utils.colormap_utils import from_ascii
-    from geoips.geoips_utils import find_ascii_palette
+    from geoips.utils.packages import find_ascii_palette
     from geoips.interfaces import colormappers
 except ModuleNotFoundError:
     pass

@@ -8,7 +8,7 @@ from geoips.interfaces.class_based.output_formatters import BaseOutputFormatterP
 import logging
 
 from geoips.filenames.base_paths import PATHS as gpaths
-from geoips.geoips_utils import replace_geoips_paths
+from geoips.utils.paths import replace_geoips_paths
 from geoips.sector_utils.yaml_utils import write_yamldict
 from geoips.interfaces import products
 

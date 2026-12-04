@@ -22,7 +22,7 @@ from geoips.commandline.geoips_command import (
     GeoipsCommand,
     GeoipsExecutableCommand,
 )
-from geoips.geoips_utils import is_editable
+from geoips.utils.packages import is_editable
 from geoips import interfaces
 
 

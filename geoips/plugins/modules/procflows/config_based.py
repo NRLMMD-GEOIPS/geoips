@@ -15,9 +15,7 @@ from geoips.commandline.args import check_command_line_args
 from geoips.errors import PluginError
 from geoips.filenames.base_paths import PATHS as gpaths
 from geoips.utils.memusg.memusg_tracker import PidLog
-from geoips.utils.time import utcnow_naive
-
-from geoips.geoips_utils import output_process_times
+from geoips.utils.time import utcnow_naive, output_process_times
 from geoips.dev.product import (
     get_covg_from_product,
     get_covg_args_from_product,
@@ -28,7 +26,7 @@ from geoips.xarray_utils.data import (
     combine_preproc_xarrays_with_alg_xarray,
 )
 from geoips.filenames.duplicate_files import remove_duplicates
-from geoips.geoips_utils import replace_geoips_paths
+from geoips.utils.paths import replace_geoips_paths
 from geoips.utils.context_managers import import_optional_dependencies
 
 with import_optional_dependencies(loglevel="info"):
