@@ -9,7 +9,7 @@ deprecation.deprecate_module(
     """
     Component: xarray utilities
     Reference Issue: TODO-ACCESSOR-CLEANUP
-    Replacement: Use the utilities in geoips.utils instead
+    Replacement: Use the corresponding utilities in geoips.utils instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
     """,

@@ -1,24 +1,20 @@
 # # # This source code is subject to the license referenced at
 # # # https://github.com/NRLMMD-GEOIPS.
 
-"""User-facing helpers for scripting with GeoIPS plugins."""
+"""User-facing API for scripting with GeoIPS plugins."""
 
-from geoips.utils.types.retention_policies import (
-    RETENTION_POLICIES,
-    RetentionPolicy,
-    add_data_step,
-    attach_plugin_result,
-    get_current_data,
-    get_output_products,
-    initialize_script_tree,
+from geoips.utils import xarray_accessors  # noqa: F401
+from geoips.utils.types.retention_policies import RETENTION_POLICIES, RetentionPolicy
+from geoips.utils.scripting import (
+    create_script_tree,
+    get_default_script_tree,
+    set_default_script_tree,
 )
 
 __all__ = [
     "RETENTION_POLICIES",
     "RetentionPolicy",
-    "add_data_step",
-    "attach_plugin_result",
-    "get_current_data",
-    "get_output_products",
-    "initialize_script_tree",
+    "create_script_tree",
+    "get_default_script_tree",
+    "set_default_script_tree",
 ]

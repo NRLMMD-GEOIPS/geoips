@@ -74,3 +74,15 @@ def utcnow_naive() -> datetime:
     datetimes are still assumed and/or required.
     """
     return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+def safe_format_timestamp(timestamp, field_name):
+    """Return an ISO-formatted timestamp string from a datetime or None."""
+    if timestamp is None:
+        return None
+    if not isinstance(timestamp, datetime):
+        raise TypeError(
+            f"{field_name} must be a datetime.datetime instance or None. "
+            f"Got {type(timestamp).__module__}.{type(timestamp).__name__}."
+        )
+    return timestamp.isoformat()
