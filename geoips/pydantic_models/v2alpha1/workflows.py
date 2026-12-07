@@ -23,6 +23,7 @@ from typing_extensions import deprecated
 
 # Third-Party Libraries
 from pydantic import ConfigDict, Field, field_validator, model_validator
+from lexeme_type.lexeme import Lexeme
 
 # GeoIPS imports
 from geoips import interfaces
@@ -32,7 +33,6 @@ from geoips.pydantic_models.v2alpha1.bases import (
     FrozenModel,
     PermissiveFrozenModel,
 )
-from geoips.utils.types.partial_lexeme import Lexeme
 
 LOG = logging.getLogger(__name__)
 
@@ -56,7 +56,7 @@ def get_plugin_names(plugin_kind: str) -> List[str]:
         If the plugin kind is invalid
 
     """
-    interface_name = Lexeme(plugin_kind).plural
+    interface_name = str(Lexeme(plugin_kind).plural)
 
     try:
         interface = getattr(interfaces, interface_name)
@@ -76,7 +76,7 @@ def get_plugin_kinds() -> set[str]:
         singular names of distinct plugin kinds
     """
     return {
-        Lexeme(plugin_kinds).singular
+        str(Lexeme(plugin_kinds).singular)
         for ifs in interfaces.list_available_interfaces().values()
         for plugin_kinds in ifs
     }

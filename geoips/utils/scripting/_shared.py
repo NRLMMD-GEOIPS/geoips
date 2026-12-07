@@ -42,7 +42,7 @@ def plugin_kind(plugin):
     Uses the plugin's ``interface`` attribute (e.g. ``"filename_formatters"``)
     and returns its singular form (e.g. ``"filename_formatter"``).
     """
-    from geoips.utils.types.partial_lexeme import Lexeme
+    from lexeme_type.lexeme import Lexeme
 
     return str(Lexeme(plugin.interface).singular)
 
@@ -67,7 +67,7 @@ def _valid_script_plugin_kinds():
     plus the special ``manual`` kind for user-created script data.
     """
     from geoips import interfaces
-    from geoips.utils.types.partial_lexeme import Lexeme
+    from lexeme_type.lexeme import Lexeme
 
     interface_names = [
         name
