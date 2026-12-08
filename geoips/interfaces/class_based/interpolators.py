@@ -74,14 +74,22 @@ class BaseInterpolatorPlugin(BaseClassPlugin, abstract=True):
 
         kwargs["input_xarray"] = input_xarray
         kwargs.setdefault("output_xarray", xr.Dataset())
+        is_numeric = lambda v: np.issubdtype(input_xarray[v].dtype, np.number)  # noqa: E731
         if kwargs.get("varlist") is None:
             kwargs["varlist"] = [
                 # include only numeric dtype variables to avoid numpy dtype
                 # incompatibilities during concatenation, refer issue 1506 for traceback
                 v
                 for v in input_xarray.variables.keys()
-                if np.issubdtype(input_xarray[v].dtype, np.number)
+                if is_numeric(v)
             ]
+        else:
+            non_numeric = [v for v in kwargs["varlist"] if not is_numeric(v)]
+            if non_numeric:
+                raise TypeError(
+                    f"varlist contains non-numeric variables that cannot be "
+                    f"interpolated: {non_numeric}"
+                )
 
         return kwargs
 
