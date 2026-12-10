@@ -7,6 +7,8 @@ This module provides functionality to compare text files and validate their form
 primarily used for testing output consistency in the GeoIPS system.
 """
 
+# cspell:ignore fobj
+
 import subprocess
 import logging
 from pathlib import Path
@@ -331,6 +333,13 @@ class TextOutputCheckerPlugin(BaseOutputCheckerPlugin):
 
     def call(self, compare_path, output_products):
         """Execute comparison workflow for output validation."""
+        # NOTE The "call" method on the output checkers should really just be the
+        # "outputs_match" method, and should take a single current output and a single
+        # compare output file (not the full path to the directory of all outputs, and
+        # the list of all current outputs). The individual output checkers should just
+        # do a one to one comparison, not attempt to compare all outputs in the run,
+        # since different outputs in the same run are usually different types.
+        # https://github.com/NRLMMD-GEOIPS/geoips/issues/1558
         if len(output_products) > 1 and not isinstance(output_products, str):
             return all(
                 self.compare_outputs(compare_path, output_product)

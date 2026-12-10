@@ -1,0 +1,19 @@
+bug fix:
+- title: 'Ensure long log filenames are hashed to avoid OS file name length errors.'
+  description: |
+    * Create geoips_utils sanitize_filename function, which ensures filenames are not
+      longer than 255 characters, replacing the last 15 characters with a 10 character
+      hash
+
+      * sanitize_filename could potentially be used to add additional fixes to filenaming,
+        if identified.
+    * From test_integration.py, call sanitize_filename when creating the log filename.
+    * Before opening in geoips_utils call_cmd, call sanitize_filename on the passed in
+      log filename as a safety net.
+  files:
+    modified:
+    - 'geoips/geoips_utils.py'
+    - 'tests/integration_tests/test_integration.py'
+  date:
+    start: 2026-06-23
+    finish: 2026-06-23

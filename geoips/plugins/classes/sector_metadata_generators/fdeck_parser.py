@@ -39,6 +39,9 @@ or
 
 """
 
+# cspell:ignore BBNNYYYY, CARQ, Fdeck, MBAM, OFCL, fcsttime, fdatetime
+# cspell:ignore flatsf, latnodec, lonnodec, tcyear
+
 from geoips.interfaces.class_based.sector_metadata_generators import (
     DeckSectorMetaGeneratorPlugin,
 )

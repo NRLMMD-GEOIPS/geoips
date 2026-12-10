@@ -9,9 +9,17 @@ if [[ "$GEOIPS_CONDA_ENV_NAME" == "" ]]; then
 fi
 
 if [[ -z $GEOIPS_CONDA_INSTALL_DIR && -z $GEOIPS_DEPENDENCIES_DIR ]]; then
-    GEOIPS_CONDA_INSTALL_DIR=$GEOIPS_PACKAGES_DIR/../geoips_dependencies/miniconda3
+    if [[ -d $GEOIPS_PACKAGES_DIR/../geoips_dependencies/miniconda3 ]]; then
+        GEOIPS_CONDA_INSTALL_DIR=$GEOIPS_PACKAGES_DIR/../geoips_dependencies/miniconda3
+    else
+        GEOIPS_CONDA_INSTALL_DIR=$GEOIPS_PACKAGES_DIR/../geoips_dependencies/miniforge3
+    fi
 elif [[ -z $GEOIPS_CONDA_INSTALL_DIR ]]; then
-    GEOIPS_CONDA_INSTALL_DIR=$GEOIPS_DEPENDENCIES_DIR/miniconda3
+    if [[ -d $GEOIPS_DEPENDENCIES_DIR/miniconda3 ]]; then
+        GEOIPS_CONDA_INSTALL_DIR=$GEOIPS_DEPENDENCIES_DIR/miniconda3
+    else
+        GEOIPS_CONDA_INSTALL_DIR=$GEOIPS_DEPENDENCIES_DIR/miniforge3
+    fi
 fi
 echo "GEOIPS_CONDA_ENV_NAME: $GEOIPS_CONDA_ENV_NAME"
 echo "GEOIPS_CONDA_INSTALL_DIR: $GEOIPS_CONDA_INSTALL_DIR"

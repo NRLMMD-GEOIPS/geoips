@@ -133,7 +133,7 @@ def construct_cache_filename(
 
     metadata_string = ""
     for mkey in sorted(metadata.keys()):
-        if mkey == "start_datetime":
+        if mkey in ["end_datetime", "start_datetime"]:
             continue
         metadata_string += str(metadata[mkey])
     md_hash = sha1(metadata_string.encode("ascii"), usedforsecurity=False).hexdigest()
@@ -410,6 +410,7 @@ def get_geolocation(
     scan_datetime=None,
     resource_tracker=None,
     cache_timeout_seconds=30,
+    include_solar_angles=True,
 ):
     """
     Gather and return the geolocation data for the input metadata.
@@ -511,46 +512,47 @@ def get_geolocation(
         sat_zen = fldk_sat_zen
         sat_azm = fldk_sat_azm
 
-    # Get generator for solar zenith and azimuth angles
-    LOG.info("GETGEO Must calculate solar zen/azm for sector %s", adname)
-    sun_zen, sun_azm = calculate_solar_angles(
-        gmd,
-        lats,
-        lons,
-        dt,
-        resource_tracker=resource_tracker,
-        area_def=area_def,
-        geolocation_cache_backend=geolocation_cache_backend,
-        chunk_size=chunk_size,
-        cache_solar_angles=cache_solar_angles,
-        scan_datetime=scan_datetime,
-        cache_timeout_seconds=cache_timeout_seconds,
-    )
-    LOG.info("GETGEO Done calculating solar zen/azm for sector %s", adname)
-
     # Satellite zenith angle masks are set appropriately for off-disk
     sat_zen = np.ma.masked_less_equal(sat_zen, -999.1)
     sat_azm = np.ma.masked_less_equal(sat_azm, -999.1)
 
-    # Ensure sun_zen and sun_azm are masked appropriately for off-disk values.
-    sun_zen = np.ma.masked_where(sat_zen.mask == True, sun_zen)
-    sun_azm = np.ma.masked_where(sat_zen.mask == True, sun_azm)
-    # There is a bug in the satellite azimuth calculation where it is off by 180°
-    # It doesn't seem like it is an issue with the output being in 0-360 vs -180 - 180
-    # Converting to -180 - 180 will not yield the correct result.
-    if sat_azm.max() > 180:
-        # sat_azm[sat_azm > 180] -= 360 <- This does not work
-        sat_azm -= 180
-    # There is another bug in the solar azimuth calculation that causes the output to
-    # be in radians, and in degrees east:
-    if sun_azm.min() > 0 and sun_azm.max() < 2 * np.pi:
-        # If our full disk solar azimuth angle array has minimum greater than zero,
-        # then we are dealing with the bugged calculation. Need to apply the following
-        # corrections:
-        # 1: Convert from radians to degrees
-        # 2: Convert from 0-360 to -180 - 180
-        sun_azm = np.rad2deg(sun_azm)
-        sun_azm[sun_azm > 180] -= 360
+    # Get generator for solar zenith and azimuth angles
+    if include_solar_angles:
+        LOG.info("GETGEO Must calculate solar zen/azm for sector %s", adname)
+        sun_zen, sun_azm = calculate_solar_angles(
+            gmd,
+            lats,
+            lons,
+            dt,
+            resource_tracker=resource_tracker,
+            area_def=area_def,
+            geolocation_cache_backend=geolocation_cache_backend,
+            chunk_size=chunk_size,
+            cache_solar_angles=cache_solar_angles,
+            scan_datetime=scan_datetime,
+            cache_timeout_seconds=cache_timeout_seconds,
+        )
+        LOG.info("GETGEO Done calculating solar zen/azm for sector %s", adname)
+
+        # Ensure sun_zen and sun_azm are masked appropriately for off-disk values.
+        sun_zen = np.ma.masked_where(sat_zen.mask == True, sun_zen)
+        sun_azm = np.ma.masked_where(sat_zen.mask == True, sun_azm)
+        # There is a bug in the satellite azimuth calculation where it is off by 180°
+        # It doesn't seem like it is an issue with the output being in 0-360 vs -180-180
+        # Converting to -180-180 will not yield the correct result.
+        if sat_azm.max() > 180:
+            # sat_azm[sat_azm > 180] -= 360 <- This does not work
+            sat_azm -= 180
+        # There is another bug in the solar azimuth calculation that causes the output
+        # to be in radians, and in degrees east:
+        if sun_azm.min() > 0 and sun_azm.max() < 2 * np.pi:
+            # If our full disk solar azimuth angle array has minimum greater than zero,
+            # then we are dealing with the bugged calculation. Need to apply the
+            # following corrections:
+            # 1: Convert from radians to degrees
+            # 2: Convert from 0-360 to -180 - 180
+            sun_azm = np.rad2deg(sun_azm)
+            sun_azm[sun_azm > 180] -= 360
 
     if resource_tracker is not None:
         resource_tracker.track_resource_usage(
@@ -571,9 +573,11 @@ def get_geolocation(
         "longitude": np.ma.masked_less_equal(lons, -999.1),
         "satellite_zenith_angle": np.ma.masked_less_equal(sat_zen, -999.1),
         "satellite_azimuth_angle": np.ma.masked_less_equal(sat_azm, -999.1),
-        "solar_zenith_angle": np.ma.masked_less_equal(sun_zen, -999.1),
-        "solar_azimuth_angle": np.ma.masked_less_equal(sun_azm, -999.1),
     }
+    if include_solar_angles:
+        geolocation["solar_zenith_angle"] = np.ma.masked_less_equal(sun_zen, -999.1)
+        geolocation["solar_azimuth_angle"] = np.ma.masked_less_equal(sun_azm, -999.1)
+
     if resource_tracker is not None:
         resource_tracker.track_resource_usage(
             key=key, checkpoint=True, increment_key=True

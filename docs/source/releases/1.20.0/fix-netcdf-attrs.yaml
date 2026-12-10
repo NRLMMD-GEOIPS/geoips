@@ -1,0 +1,36 @@
+bug fix:
+- title: 'Allow requesting to replace geoips paths in netcdf attributes'
+  description: |
+    When requested, replace geoips paths in netcdf attrs for test consistency, recursively
+    for lists and dicts.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/plugins/modules/output_formatters/netcdf_geoips.py'
+    - 'geoips/plugins/modules/output_formatters/netcdf_xarray.py'
+  date:
+    start: 2026-09-21
+    finish: 2026-09-21
+- title: 'Do not use pathlib Path for urls in replace geoips paths'
+  description: |
+    This was a true bug in replace geoips paths, where URLs were being passed into
+    pathlib Path, which caused one of the slashes in the URL to disappear.  If a
+    string contains "://", do not attempt to convert it to pathlib Path, just treat
+    it as a string.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/geoips_utils.py'
+  date:
+    start: 2026-09-21
+    finish: 2026-09-21

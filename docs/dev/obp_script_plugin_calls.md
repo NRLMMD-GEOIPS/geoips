@@ -1,3 +1,6 @@
+    # # # This source code is subject to the license referenced at
+    # # # https://github.com/NRLMMD-GEOIPS.
+
 # OBP-Style Plugin Calls In Scripts
 
 GeoIPS plugins can be called directly from Python scripts using the same

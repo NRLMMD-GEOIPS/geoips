@@ -1,3 +1,4 @@
+DISABLE_CHECK_CONTINUE_PROMPT=${DISABLE_CHECK_CONTINUE_PROMPT:-"false"}
 check_continue() {
     unset CONTINUE
     while [ -z ${CONTINUE+z} ]; do
@@ -8,11 +9,15 @@ check_continue() {
         else
             next_step=$1
         fi
-        echo ""
-        echo "Y or y to perform '$next_step'"
-        echo "K or k to skip but continue to following step"
-        echo "Q or q to quit installation altogether?"
-        read -r -p "[y/k/q]: " CONTINUE
+        if [[ ${DISABLE_CHECK_CONTINUE_PROMPT^^} == "FALSE" ]]; then
+            echo ""
+            echo "Y or y to perform '$next_step'"
+            echo "K or k to skip but continue to following step"
+            echo "Q or q to quit installation altogether?"
+            read -r -p "[y/k/q]: " CONTINUE
+        else
+            CONTINUE="y"
+        fi
     done
     if [[ $CONTINUE == "q" || $CONTINUE == "Q" ]]; then
         echo "Quitting"

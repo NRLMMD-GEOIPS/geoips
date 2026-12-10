@@ -3,6 +3,8 @@
 
 """ABI Level 2 NetCDF reader."""
 
+# cspell:ignore dset, samps
+
 from geoips.interfaces.class_based.readers import BaseAbiReaderPlugin
 
 # Python Standard Libraries
@@ -44,6 +46,8 @@ class AbiL2NetcdfReaderPlugin(BaseAbiReaderPlugin):
         geolocation_cache_backend="memmap",
         cache_chunk_size=None,
         resource_tracker=None,
+        # Should this be True ?  This was added in bug fix branch ?
+        include_solar_angles=True,
     ):
         """Calculate ABI geolocation."""
         geometa = self._get_geolocation_metadata(metadata)
@@ -68,6 +72,7 @@ class AbiL2NetcdfReaderPlugin(BaseAbiReaderPlugin):
             geolocation_cache_backend=geolocation_cache_backend,
             chunk_size=cache_chunk_size,
             resource_tracker=resource_tracker,
+            include_solar_angles=include_solar_angles,
         )
         geo["fldk_lats"] = fldk_lats
         geo["fldk_lons"] = fldk_lons
@@ -226,6 +231,7 @@ class AbiL2NetcdfReaderPlugin(BaseAbiReaderPlugin):
                 geolocation_cache_backend=geolocation_cache_backend,
                 cache_chunk_size=cache_chunk_size,
                 resource_tracker=resource_tracker,
+                include_solar_angles=any("solar" in x for x in chans),
             )
             if area_def:
                 lats = geo["latitude"]

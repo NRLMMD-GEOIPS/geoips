@@ -1,0 +1,36 @@
+enhancement:
+- title: 'Add safe embed command to get ipython tab completion and history to work'
+  description: |
+    As IPython sessions on vscode are not adequately supported, this utility allows users to drop into an fully-interactive Ipython session from anywehre in the run_procflow call stack.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/geoips_utility.py'
+  date:
+    start: 2026-06-09
+    finish: 2026-06-09
+refactor:
+- title: 'Modify overpass predictor to output multiple points over the course of a single overpass'
+  description: |
+    Removed erroneous "max altitude" assignment. 
+    
+    Changed sector variable names to observer (better clarity on how calculations work).
+
+    Added rise and set times/locations for overpasses.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/sector_utils/overpass_predictor.py'
+  date:
+    start: 2026-06-09
+    finish: 2026-06-09

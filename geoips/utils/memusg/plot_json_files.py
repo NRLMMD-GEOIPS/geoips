@@ -4,12 +4,11 @@
 """Find JSON statistics files on disk and plot stats."""
 
 import argparse
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 import pandas as pd
 from glob import glob
 import isodate
 from pathlib import Path
-import pytz
 
 from geoips.utils.memusg.boxplots import boxplot, checkpoint_boxplot
 from geoips.utils.memusg.dataframe_utils import (
@@ -181,7 +180,7 @@ def main():
     default_json_stats_dir = Path(gpaths["GEOIPS_OUTDIRS"]).joinpath(
         "processing_statistics", "plots"
     )
-    curr_time = datetime.now().replace(tzinfo=pytz.UTC)
+    curr_time = datetime.now(timezone.utc)
     parser.add_argument(
         "--json-stats-output-directory",
         "-d",

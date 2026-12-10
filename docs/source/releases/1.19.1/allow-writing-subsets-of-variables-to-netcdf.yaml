@@ -1,0 +1,85 @@
+bug fix:
+- title: 'Random bug fixes'
+  description: |
+    * Typos in release note
+    * Explain TLE
+    * Replace curly braces in integration test filenames.
+    * If point plotting location is outside bounds of image, just don't plot it.
+
+      * Update output_formatter_config_imagery_annotated to include s marker out of bounds, to ensure it does not get plotted.
+    * Add missing reprojected_channel_data.yaml config based test to integration test script
+    * Remove unused config based reprojected_channe_data script (called from standard script)
+  files:
+    deleted:
+    - 'tests/scripts/config_based_reprojected_channel_data.sh'
+    moved:
+    - ''
+    added:
+    - 'tests/yaml_configs/output_formatter_config_imagery_annotated/location_s.json'
+    modified:
+    - 'typos docs/source/releases/latest/1101-add-output_formatter_config-kwarg-to-imagery_annotated-output-formatter-to-allow-plotting-arbitrary-locations.yaml'
+    - 'geoips/plugins/modules/readers/location_tle.py'
+    - 'tests/integration_tests/test_integration.py'
+    - 'geoips/plugins/modules/output_formatters/imagery_annotated.py'
+    - 'tests/yaml_configs/output_formatter_config_imagery_annotated/input_imagery_annotated_config.yaml'
+  date:
+    start: 2026-08-20
+    finish: 2026-08-24
+enhancement:
+- title: 'Add ability to read and write multiple netcdf files and adjust file sizes.'
+  description: |
+    * Simple file path for geolocation netcdf file namer, not including date, sensor, etc.
+    * Add get_extra_dict_field util to use with all netcdf filenamers.
+    * Remove duplicate netcdf_full.py!! Exactly the same as netcdf_xarray. Update reprojected_channel_data.sh test script.
+    * Add include and exclude variables to netcdf_xarray writer.
+    * Add uint16 support with scaling/offset to netcdf_xarray writer.
+    * Add support to config_based.py for command line output-formatter_kwargs overrides (?!)
+    * Remove inexplicable latitude/longitude from every single netcdf data output filename (?!).
+    * Allow appending netcdf files to previously-read datasets if append=True in geoips_netcdf reader.
+      This will add variables to an already-read dataset automaticaly if the dims match,
+      so user beware for now.  Will want to consider how to do this moving forward with
+      OBP and standardized xarray attributes.
+    * Add two variables / two files read test to repojrected_channel_data.sh single source.
+    * Updated previously unused reprojected_channel_data.yaml to now write out geolocation and channel_data files separately.
+  files:
+    deleted:
+    - 'geoips/plugins/modules/output_formatters/netcdf_full.py'
+    moved:
+    - 'tests/outputs/reprojected_channel_data_two_variables_test_goes16_eqc_3km_terminator_20200918T1950Z/20200918.195020.goes-16.reprojected_channel_data_two_variables.test_goes16_eqc_3km_terminator_20200918T1950Z.output_formatter-netcdf_xarray.to_netcdf_kwargs-format_NETCDF4_CLASSIC.compres.a99c7710.nc'
+    added:
+    - 'geoips/plugins/modules/filename_formatters/geolocation_netcdf_fname.py'
+    - 'add get_extra_dict_field util geoips/plugins/modules/filename_formatters/utils/filenaming.py'
+    modified:
+    - 'use get_extra_dict_field util geoips/plugins/modules/filename_formatters/geoips_netcdf_fname.py'
+    - 'geoips/plugins/modules/output_formatters/netcdf_xarray.py'
+    - 'geoips/plugins/modules/procflows/config_based.py'
+    - 'geoips/plugins/modules/procflows/single_source.py'
+    - 'geoips/plugins/modules/readers/geoips_netcdf.py'
+    - 'tests/scripts/reprojected_channel_data.sh'
+    - 'tests/outputs/reprojected_channel_data_two_variables_test_goes16_eqc_3km_terminator_20200918T1950Z/20200918.195020.goes-16.reprojected_channel_data_two_variables.test_goes16_eqc_3km_terminator_20200918T1950Z.output_formatter-netcdf_xarray.to_netcdf_kwargs-format_NETCDF4_CLASSIC.compres.a99c7710.nc.yaml'
+    - 'tests/integration_tests/test_integration.py'
+    - 'tests/scripts/reprojected_channel_data.sh'
+    - 'tests/yaml_configs/reprojected_channel_data.yaml'
+  date:
+    start: 2026-08-20
+    finish: 2026-08-24
+- title: 'Add standard google icons!'
+  description: |
+    * Google standard icon / font library.
+    * Add bicycle, boat, cable_car, car, and plane.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - 'icons/google_bicycle.png'
+    - 'icons/google_boat.png'
+    - 'icons/google_cable_car.png'
+    - 'icons/google_car.png'
+    - 'icons/google_plane.png'
+    modified:
+    - ''
+  date:
+    start: 2026-08-20
+    finish: 2026-08-24

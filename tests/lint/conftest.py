@@ -1,3 +1,6 @@
+# # # This source code is subject to the license referenced at
+# # # https://github.com/NRLMMD-GEOIPS.
+
 """Pytest configuration for lint tests.
 
 Provides ``--lint-path`` and ``--flake8-docstring-only`` CLI options,

@@ -1,0 +1,15 @@
+bug fix:
+- title: 'Fixed time and variable drops for SSMIS reader'
+  description: 'Fixed a bug where Backus Gilbert interpolated SSMIS data was missing variables. Updated tests to include new time upsampling.'
+  files:
+    deleted:
+    - 'tests/outputs/ssmis.color91.clean_image/20200519.084400.F16.ssmis.color91.test_goeseast_eqc_3km_landocean.99p32.DMSP.3p0.png'
+    moved:
+    - ''
+    added:
+    - 'tests/outputs/ssmis.color91.clean_image/20200519.090200.F16.ssmis.color91.test_goeseast_eqc_3km_landocean.99p32.DMSP.3p0.png'
+    modified:
+    - 'geoips/plugins/modules/readers/ssmis_binary.py'
+  date:
+    start: 2026-10-06
+    finish: 2026-10-06

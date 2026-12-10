@@ -1,0 +1,26 @@
+testing:
+- title: Add unit test pytest call to integration test script, as the linting pytest call was added.
+  description: |
+    To allow tracking unit tests similarly to all the other integration tests and to have
+    a consolidated clean complete pytest output, add calls to tests/unit_tests and
+    tests/unit_tests_long to test_integration.py.  Now, when calling interactive pytest,
+    unit_tests are called as a single item, with all output redirected to a single file,
+    allowing unit tests to capture output the same way as the integration tests.
+    
+    Since unit tests have inconsistent printing, it is difficult to control what gets
+    printed to the terminal during pytest calls to the unit_tests directory, so by
+    redirecting ALL unit_test output to a file we are able to keep the interactive_pytest
+    terminal output clean.
+
+    Also updated interactive_pytest.sh to only take the 'all' argument, require passing
+    in appropriate pytest arguments.
+  files:
+    modified:
+    - tests/utils/interactive_pytest.sh
+    - tests/integration_tests/test_integration.py
+    - pytest.ini
+  related-issue:
+    internal: geoips#1107 - 1.20.0 updates*
+  date:
+    start: 2026-09-20
+    finish: 2026-09-20

@@ -20,29 +20,171 @@
 #   ansible-playbook playbooks/test_data.yml --tags base \
 #     -e geoips_testdata_dir=/data/geoips-testdata
 #
+#   # Clone some datasets from $GEOIPS_REPO_URL/<name>.git (geoips config
+#   # install-github) instead of downloading them from the CIRA NextCloud
+#   TEST_DATA_GITHUB_DATASETS="test_data_abi test_data_ahi" \
+#     ansible-playbook playbooks/test_data.yml --tags base,full
+#
+#   # Clone EVERY dataset with install-github (ignores TEST_DATA_GITHUB_DATASETS)
+#   GEOIPS_TESTDATA_ALL_FROM_GITHUB=true \
+#     ansible-playbook playbooks/test_data.yml --tags base,full
+#
 # Tasks are inlined here (no role indirection) because include_tasks
 # inside a role does not always resolve vars correctly at loop scope.
-# FURTHER REVIEW config install
 ---
 - name: Download GeoIPS test data
   hosts: localhost
   gather_facts: false
 
+  vars:
+    # test_data_github_datasets (inventory/local.yml) as a list.
+    _github_datasets: >-
+      {{ (test_data_github_datasets | default('')).replace(',', ' ').split()
+         if (test_data_github_datasets | default('')) is string
+         else test_data_github_datasets }}
+    # test_data_all_from_github (inventory/local.yml, env
+    # GEOIPS_TESTDATA_ALL_FROM_GITHUB): clone every dataset with install-github.
+    # Use as `_all_from_github | bool`: a templated var may be the string "False".
+    _all_from_github: >-
+      {{ test_data_all_from_github
+         | default(lookup('env', 'GEOIPS_TESTDATA_ALL_FROM_GITHUB'), true)
+         | default(false, true) | bool }}
+    # Download the archives next to the datasets rather than to the system /tmp,
+    # which may be on a smaller disk. The largest, emiss.tgz, is 7.7 GB. geoips
+    # removes each archive after extracting it.
+    _download_dir: "{{ geoips_testdata_dir }}/.download-tmp"
+    _test_data_branch_list: "{{ (test_data_branches | default('')).split() }}"
+    _test_data_branch_map: >-
+      {{ dict(_test_data_branch_list | map('split', '=', 1) | list) }}
+    # The command for one dataset: `item` is the loop item of the task using it
+    # (vars are templated when used). install-github takes no other options.
+    _install_cmd: >-
+      {% set br = _test_data_branch_map.get(item, '') %}
+      {% set gh = (_all_from_github | bool) or item in _github_datasets or br | length > 0 %}
+      geoips config {{ 'install-github' if gh else 'install' }}
+      {{ item }}
+      {{ ('--branch ' ~ br) if br else '' }}
+      {{ '' if gh else '--temp-dir ' ~ _download_dir }}
+    _install_env:
+      GEOIPS_TESTDATA_DIR: "{{ geoips_testdata_dir }}"
+      # Only used by install-github: the git server to clone <name>.git from.
+      GEOIPS_REPO_URL: "{{ geoips_repo_url | default(lookup('env', 'GEOIPS_REPO_URL')) }}"
+
   tasks:
-    - name: Ensure GEOIPS_TESTDATA_DIR exists
+    # A misspelt name would otherwise quietly fall back to the NextCloud.
+    - name: Check test_data_github_datasets
+      ansible.builtin.assert:
+        that: unknown | length == 0
+        fail_msg: >-
+          test_data_github_datasets: not in any test dataset list:
+          {{ unknown | join(', ') }}.
+        quiet: true
+      vars:
+        unknown: >-
+          {{ _github_datasets | difference((base_test_datasets | default([]))
+             + (full_test_datasets | default([])) + (site_test_datasets | default([]))
+             + (private_test_datasets | default([]))) }}
+      tags: [always]
+
+    - name: Check test_data_branches
+      ansible.builtin.assert:
+        that:
+          - malformed | length == 0
+          - unknown | length == 0
+        fail_msg: >-
+          test_data_branches:
+          {{ ('entries must be name=ref: ' ~ (malformed | join(', ')) ~ '.') if malformed else '' }}
+          {{ ('not in any test dataset list: ' ~ (unknown | join(', ')) ~ '.') if unknown else '' }}
+        quiet: true
+      vars:
+        malformed: >-
+          {{ _test_data_branch_list | reject('match', '^[A-Za-z0-9._-]+=[A-Za-z0-9_][A-Za-z0-9._/-]*$') | list
+             + (_test_data_branch_list | select('search', '[.][.]') | list) }}
+        unknown: >-
+          {{ (_test_data_branch_list | map('split', '=', 1) | map('first') | list)
+             | difference((base_test_datasets | default([]))
+             + (full_test_datasets | default([])) + (site_test_datasets | default([]))
+             + (private_test_datasets | default([]))) }}
+      tags: [always]
+
+    # Datasets not cloned with install-github must be in the `geoips config
+    # install` catalog, or that install fails partway through the run. Checks the
+    # catalog in this checkout (what an editable geoips install uses), only for
+    # the tiers selected by --tags; skipped if the catalog file is not found.
+    - name: Check test datasets against the geoips config install catalog
+      ansible.builtin.assert:
+        that: not_in_catalog | length == 0
+        fail_msg: >-
+          Not in the `geoips config install` catalog ({{ _catalog_file | realpath }})
+          and not in test_data_github_datasets: {{ not_in_catalog | join(', ') }}.
+          Add them to test_data_github_datasets, or remove them from the dataset lists.
+        quiet: true
+      vars:
+        _catalog_file: "{{ playbook_dir }}/../../../geoips/commandline/ancillary_info/test-data-urls.yaml"
+        catalog_text: "{{ lookup('file', _catalog_file, errors='ignore') | default('', true) }}"
+        catalog: "{{ ((catalog_text | from_yaml).test_data_urls | default({})).keys() | list }}"
+        run: "{{ ansible_run_tags }}"
+        selected: >-
+          {{ ((base_test_datasets | default([])) if ('base' in run or 'all' in run) else [])
+             + ((full_test_datasets | default([])) if ('full' in run or 'all' in run) else [])
+             + ((site_test_datasets | default([])) if ('site' in run or 'all' in run) else [])
+             + ((private_test_datasets | default([]))
+                if (('site' in run or 'all' in run) and geoips_use_private_plugins | bool)
+                else []) }}
+        not_in_catalog: >-
+          {{ selected | reject('in', _github_datasets) | reject('in', _test_data_branch_map.keys() | list)
+             | reject('in', catalog) | list }}
+      # Not needed when everything comes from install-github.
+      when: catalog_text | length > 0 and not (_all_from_github | bool)
+      tags: [always]
+
+    # install-github clones with plain git. Without git-lfs, files the dataset
+    # repos keep in LFS (*.nc, *.tgz, *.h5, ...) check out as small pointer text
+    # files and the clone still succeeds, so the readers fail later (NetCDF
+    # "Unknown file format"). Only checked when something is cloned.
+    - name: Check git-lfs is installed (needed by install-github)
+      ansible.builtin.command: git lfs version
+      register: _git_lfs
+      changed_when: false
+      failed_when: false
+      when: (_all_from_github | bool) or (_github_datasets | length > 0) or (_test_data_branch_list | length > 0)
+      tags: [always]
+
+    - name: Fail if git-lfs is missing
+      ansible.builtin.fail:
+        msg: >-
+          git-lfs is not installed, but these test datasets are cloned with
+          install-github: {{ 'all' if (_all_from_github | bool)
+          else (_github_datasets + (_test_data_branch_map.keys() | list)) | unique | join(', ') }}. Install git-lfs (e.g. apt-get
+          install git-lfs, then git lfs install), or remove them from
+          test_data_github_datasets. Datasets already cloned without it hold
+          pointer files: run git lfs pull in each.
+      when: _git_lfs.rc is defined and _git_lfs.rc != 0
+      tags: [always]
+
+    # This didn't work.
+    # - name: Ensure GEOIPS_TESTDATA_DIR exists
+    #   ansible.builtin.file:
+    #     path: "{{ geoips_testdata_dir }}"
+    #     state: directory
+    #     mode: "0755"
+    #   tags: [base, full, site]
+
+    # No mode: chmod on a directory owned by another user fails (see above).
+    # Also creates geoips_testdata_dir if it does not exist.
+    - name: Ensure the download directory exists
       ansible.builtin.file:
-        path: "{{ geoips_testdata_dir }}"
+        path: "{{ _download_dir }}"
         state: directory
-        mode: "0755"
+      when: not (_all_from_github | bool)
       tags: [base, full, site]
 
     # ---- base tier datasets ----
     - name: Install base test datasets
       ansible.builtin.command:
-        cmd: "geoips config install {{ item }}"
-        creates: "{{ geoips_testdata_dir }}/{{ item }}"
-      environment:
-        GEOIPS_TESTDATA_DIR: "{{ geoips_testdata_dir }}"
+        cmd: "{{ _install_cmd }}"
+        creates: "{{ omit if item in _test_data_branch_map else geoips_testdata_dir ~ '/' ~ item }}"
+      environment: "{{ _install_env }}"
       register: _td_base
       changed_when: "'SUCCESS' in _td_base.stdout"
       loop: "{{ base_test_datasets | default([]) }}"
@@ -51,10 +193,9 @@
     # ---- full tier datasets ----
     - name: Install full test datasets
       ansible.builtin.command:
-        cmd: "geoips config install {{ item }}"
-        creates: "{{ geoips_testdata_dir }}/{{ item }}"
-      environment:
-        GEOIPS_TESTDATA_DIR: "{{ geoips_testdata_dir }}"
+        cmd: "{{ _install_cmd }}"
+        creates: "{{ omit if item in _test_data_branch_map else geoips_testdata_dir ~ '/' ~ item }}"
+      environment: "{{ _install_env }}"
       register: _td_full
       changed_when: "'SUCCESS' in _td_full.stdout"
       loop: "{{ full_test_datasets | default([]) }}"
@@ -63,10 +204,9 @@
     # ---- site tier datasets ----
     - name: Install site test datasets
       ansible.builtin.command:
-        cmd: "geoips config install {{ item }}"
-        creates: "{{ geoips_testdata_dir }}/{{ item }}"
-      environment:
-        GEOIPS_TESTDATA_DIR: "{{ geoips_testdata_dir }}"
+        cmd: "{{ _install_cmd }}"
+        creates: "{{ omit if item in _test_data_branch_map else geoips_testdata_dir ~ '/' ~ item }}"
+      environment: "{{ _install_env }}"
       register: _td_site
       changed_when: "'SUCCESS' in _td_site.stdout"
       loop: "{{ site_test_datasets | default([]) }}"
@@ -75,10 +215,9 @@
     # ---- private datasets (only when enabled) ----
     - name: Install private test datasets
       ansible.builtin.command:
-        cmd: "geoips config install {{ item }}"
-        creates: "{{ geoips_testdata_dir }}/{{ item }}"
-      environment:
-        GEOIPS_TESTDATA_DIR: "{{ geoips_testdata_dir }}"
+        cmd: "{{ _install_cmd }}"
+        creates: "{{ omit if item in _test_data_branch_map else geoips_testdata_dir ~ '/' ~ item }}"
+      environment: "{{ _install_env }}"
       register: _td_priv
       changed_when: "'SUCCESS' in _td_priv.stdout"
       loop: "{{ private_test_datasets | default([]) }}"

@@ -41,6 +41,20 @@ class MaskedArrayCoverageCheckerPlugin(BaseCoverageCheckerPlugin):
         float
             Percent coverage of variable_name
         """
+        # To provide support for native dictionaries of
+        # xarrays, if xarray_obj is a dictionary, loop
+        # through all datasets until finding the requested
+        # variable name.  This should not impact any existing
+        # functionality, as no existing algorithms would produce
+        # a dictionary of xarrays.
+        if isinstance(xarray_obj, dict):
+            for dsname in xarray_obj.keys():
+                if variable_name in xarray_obj[dsname].variables.keys():
+                    LOG.info("USING %s:%s for coverage", dsname, variable_name)
+                    return percent_unmasked(
+                        xarray_obj[dsname][variable_name].to_masked_array()
+                    )
+
         if variable_name not in xarray_obj:
             raise KeyError(
                 f"Variable {variable_name} did not exist. Can not calculate coverage."

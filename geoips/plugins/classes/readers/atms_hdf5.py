@@ -78,6 +78,8 @@ The example files are:
 * ``GATMO_j01_d20210809_t0959306_e1000023_b19296_fnmoc_ops.h5``: for geolocations
 """
 
+# cspell:ignore ATCF, IDPS, MTIFs, npix, nscan
+
 from geoips.interfaces.class_based.readers import BaseReaderPlugin
 
 # Python Standard Libraries

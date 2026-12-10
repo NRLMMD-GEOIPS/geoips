@@ -1,7 +1,7 @@
 # # # This source code is subject to the license referenced at
 # # # https://github.com/NRLMMD-GEOIPS.
 
-# cspell:ignore invf glle
+# cspell:ignore invf, MEMUSG, gvar
 
 """Standard GeoIPS xarray dictionary based ABI NetCDF data reader."""
 
@@ -156,7 +156,7 @@ class AbiNetcdfReaderPlugin(BaseAbiReaderPlugin):
         """
         Check that all input metadata are from the same image time.
 
-        Performs cheks on platform_ID, instrument_type, processing_level, and times.
+        Performs checks on platform_ID, instrument_type, processing_level, and times.
         If these are all equal, returns True.
         If any differ, returns False.
         """
@@ -403,8 +403,10 @@ class AbiNetcdfReaderPlugin(BaseAbiReaderPlugin):
         # for each resolution
         res_md = {}
         for res in ["LOW", "MED", "HIGH"]:
-            # Find a file for this resolution: Any one will do
-            res_chans = list(set(self.DATASET_INFO[res]).intersection(file_info.keys()))
+            # Find a file for this resolution: Any one will do, but take the first in
+            # DATASET_INFO order so the choice is the same on every run (set order
+            # changes between Python processes).
+            res_chans = [chan for chan in self.DATASET_INFO[res] if chan in file_info]
             if res_chans:
                 res_md[res] = file_info[res_chans[0]]
 
@@ -421,7 +423,11 @@ class AbiNetcdfReaderPlugin(BaseAbiReaderPlugin):
         # Gather metadata
         # Assume the same for all resolutions.  Not true, but close enough.
         highest_md = res_md[list(res_md.keys())[0]]
-        sdt, edt = self.metadata_to_datetime(highest_md)
+        # The time bounds differ slightly between channel files (by up to about a
+        # second), so span all of them: earliest start and latest end.
+        file_times = [self.metadata_to_datetime(md) for md in all_metadata.values()]
+        sdt = min(start for start, _ in file_times)
+        edt = max(end for _, end in file_times)
         xarray_obj.attrs["start_datetime"] = sdt
         xarray_obj.attrs["end_datetime"] = edt
         xarray_obj.attrs["source_name"] = "abi"
@@ -548,6 +554,7 @@ class AbiNetcdfReaderPlugin(BaseAbiReaderPlugin):
                 cache_solar_angles=cache_solar_angles,
                 scan_datetime=sdt,
                 resource_tracker=resource_tracker,
+                include_solar_angles=any("solar" in x for x in chans),
             )
             if not gvars[adname]:
                 LOG.error(
@@ -584,6 +591,7 @@ class AbiNetcdfReaderPlugin(BaseAbiReaderPlugin):
                         cache_solar_angles=cache_solar_angles,
                         scan_datetime=sdt,
                         resource_tracker=resource_tracker,
+                        include_solar_angles=any("solar" in x for x in chans),
                     )
                 except ValueError as resp:
                     LOG.error(
@@ -626,7 +634,7 @@ class AbiNetcdfReaderPlugin(BaseAbiReaderPlugin):
                 continue
             LOG.info("Reading {}".format(chan))
             if resource_tracker:
-                key = f"READ CHAN: abi_netcdf_chan_{chan}_{adname}"
+                key = f"READ CHAN: abi_netcdf_chan;{chan};{adname}"
                 resource_tracker.track_resource_usage(
                     logstr="MEMUSG",
                     verbose=False,
@@ -956,7 +964,10 @@ class AbiNetcdfReaderPlugin(BaseAbiReaderPlugin):
             # Here we need to determine which indexes to read based on the size of the
             # input geolocation data.  We assume that the geolocation data and the
             # variable data cover the same domain, just at a different resolution.
-            geoloc_shape = np.array(gvars["solar_zenith_angle"].shape, dtype=np.float64)
+            # Originally we were using solar_zenith_angle to determine the geoloc
+            # shape, but that is not always defined, but latitude/longitude are, so
+            # use latitude for geoloc shape.
+            geoloc_shape = np.array(gvars["latitude"].shape, dtype=np.float64)
             data_shape = np.array(rad_data.shape, dtype=np.float64)
             # If the geolocation shape matches the data shape, just read the data
             if np.all(geoloc_shape == data_shape):
@@ -1030,9 +1041,10 @@ class AbiNetcdfReaderPlugin(BaseAbiReaderPlugin):
                 # the input geolocation data.  We assume that the geolocation data and
                 # the variable data cover the same domain, just at a different
                 # resolution.
-                geoloc_shape = np.array(
-                    gvars["solar_zenith_angle"].shape, dtype=np.float64
-                )
+                # Originally we were using solar_zenith_angle to determine the geoloc
+                # shape, but that is not always defined, but latitude/longitude are, so
+                # use latitude for geoloc shape.
+                geoloc_shape = np.array(gvars["latitude"].shape, dtype=np.float64)
                 data_shape = np.array(df.variables["Rad"].shape, dtype=np.float64)
                 # If the geolocation shape matches the data shape, just read the data
                 if np.all(geoloc_shape == data_shape):
@@ -1103,7 +1115,7 @@ class AbiNetcdfReaderPlugin(BaseAbiReaderPlugin):
         return rad_data, qf
 
     def convert_radiance_to_reflectance(
-        self, radiance, solar_zenith_angle, calibration_metadata, bad_data_mask
+        self, radiance, calibration_metadata, bad_data_mask
     ):
         """Convert radiance to reflectance.
 
@@ -1111,8 +1123,6 @@ class AbiNetcdfReaderPlugin(BaseAbiReaderPlugin):
         ----------
         radiance : numpy.masked_array
             Observed radiances
-        solar_zenith_angle : numpy.array
-            Calculated solar angles for each radiance pixel
         calibration_metadata : dict
             Dictionary holding the kappa0 constant used when converting radiance to BT
         bad_data_mask : numpy.array
@@ -1128,22 +1138,6 @@ class AbiNetcdfReaderPlugin(BaseAbiReaderPlugin):
         rad_data = radiance[~bad_data_mask]  # NOQA
 
         k0 = calibration_metadata["kappa0"]  # NOQA
-        sun_zenith = solar_zenith_angle[~bad_data_mask]  # NOQA
-        # zoom_info = (
-        #     np.array(rad_data.shape, dtype=np.float) /
-        #     np.array(sun_zenith.shape, dtype=np.float
-        # )
-        # if zoom_info[0] == zoom_info[1] and int(zoom_info[0]) == zoom_info[0]:
-        #     if zoom_info[0] > 1 and int(zoom_info[0]) == zoom_info[0]:
-        #         sun_zenith = zoom(sun_zenith, zoom_info[0])
-        #     elif zoom_info[0] < 1 and int(zoom_info[0]**-1) == zoom_info[0]**-1:
-        #         sun_zenith = sun_zenith[::zoom_info[0]**-1, :: zoom_info[0]**-1]
-        #     elif zoom_info[0] == 1:
-        #         pass
-        #     else:
-        #         ValueError('Inappropriate zoom level calculated.')
-        # else:
-        #     ValueError('Inappropriate zoom level calculated.')
 
         deg2rad = np.pi / 180.0  # NOQA
         # NOTE:: ABI docs suggest doing solar zenith angle correction here, but
@@ -1156,7 +1150,6 @@ class AbiNetcdfReaderPlugin(BaseAbiReaderPlugin):
     def get_cached_reflectance(
         self,
         radiance,
-        solar_zenith_angle,
         calibration_metadata,
         bad_data_mask,
         cache_name_prefix=None,
@@ -1176,8 +1169,6 @@ class AbiNetcdfReaderPlugin(BaseAbiReaderPlugin):
         ----------
         radiance : numpy.masked_array
             Observed radiances
-        solar_zenith_angle : numpy.array
-            Calculated solar angles for each radiance pixel
         calibration_metadata : dict
             Dictionary holding the kappa0 constant used when converting radiance to BT
         bad_data_mask : numpy.array
@@ -1223,7 +1214,7 @@ class AbiNetcdfReaderPlugin(BaseAbiReaderPlugin):
                 chunks = None
             LOG.info("GETDATACACHE to %s", cache_partial)
             ref = self.convert_radiance_to_reflectance(
-                radiance, solar_zenith_angle, calibration_metadata, bad_data_mask
+                radiance, calibration_metadata, bad_data_mask
             )
 
             kwargs = {
@@ -1445,7 +1436,6 @@ class AbiNetcdfReaderPlugin(BaseAbiReaderPlugin):
             if cache_data:
                 ref = self.get_cached_reflectance(
                     radiance,
-                    gvars["solar_zenith_angle"],
                     md["var_info"],
                     bad_data_mask,
                     cache_name_prefix=cache_name_prefix,
@@ -1457,7 +1447,7 @@ class AbiNetcdfReaderPlugin(BaseAbiReaderPlugin):
                 )
             else:
                 ref = self.convert_radiance_to_reflectance(
-                    radiance, gvars["solar_zenith_angle"], md["var_info"], bad_data_mask
+                    radiance, md["var_info"], bad_data_mask
                 )
             data["Ref"][~bad_data_mask] = ref
 

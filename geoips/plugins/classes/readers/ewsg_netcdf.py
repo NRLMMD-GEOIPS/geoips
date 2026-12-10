@@ -33,6 +33,8 @@ EWS-G file information::
     attributes: many
 """
 
+# cspell:ignore MTIFs, gvar, Terascan's, pydatetime, gvissr
+
 from geoips.interfaces.class_based.readers import BaseReaderPlugin
 
 # Python Standard Libraries
@@ -367,7 +369,7 @@ class EwsgNetcdfReaderPlugin(BaseReaderPlugin):
                 ncdf_file.close()
                 return {"METADATA": xarray_ewsg}
             # Otherwise, get the actual data, as well as the metadata
-            # *************** input VIRRS variables  and output xarray required by geo
+            # *************** input VIIRS variables  and output xarray required by geo
 
             # for varname in ncdf_file.variables.keys():
             for var in self.VARLIST:

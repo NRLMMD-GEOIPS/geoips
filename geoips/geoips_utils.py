@@ -6,6 +6,8 @@
 import argparse
 import inspect
 import os
+import hashlib
+
 from copy import deepcopy
 from shutil import get_terminal_size
 import json
@@ -23,6 +25,184 @@ from geoips.errors import PluginPackageNotFoundError
 from geoips.filenames.base_paths import PATHS as geoips_paths
 
 LOG = logging.getLogger(__name__)
+
+
+def safe_embed(**kwargs):
+    """Allow tab completion and history consistently in ipython shells.
+
+    Drop into a fully-interactive IPython session from anywhere in the
+    run_procflow call stack -- even when something upstream has redirected
+    stdout/stderr (e.g. logging handlers, contextlib.redirect_stdout,
+    subprocess capture) or set an unfriendly TERM (e.g. 'screen').
+    Note this does *not* work inside a shell pipeline (e.g. tee).
+
+    HEADLESS-SAFE: If no controlling terminal is available (CI, cron, a
+    container, a batch/cylc job, output redirected to a file, etc.) this
+    function does NOTHING and returns immediately. A stray safe_embed() left
+    in production code will therefore never hang a non-interactive run.
+
+    What it does (only when a real terminal is present):
+      * Reattaches OS-level file descriptors 0/1/2 directly to /dev/tty,
+        bypassing any pipe/redirect so prompt_toolkit gets a real terminal
+        (this is what restores tab-completion and the up/down arrow keys).
+      * Forces a sane TERM if the inherited one is a 'screen'/tmux variant.
+      * Injects the CALLER's local + global variables into the IPython
+        namespace, so all your variables are available in the session.
+      * Restores the original fds, Python stream objects, and TERM on exit.
+
+    Disable entirely (belt-and-suspenders for production) by setting:
+        export GEOIPS_DISABLE_EMBED=1
+
+    Usage
+    -----
+        safe_embed()                         # auto-captures caller's namespace
+        safe_embed(user_ns={"df": df})       # or supply your own namespace
+        safe_embed(banner1="Debug session")  # pass through any IPython.embed kwarg
+
+    Note
+    ----
+        Does NOT work reliably inside a shell pipeline (e.g. `... | tee log`)
+        because the pipe changes terminal job control. Run without the pipe,
+        or wrap the command in `script`.
+    """
+    import sys
+    import os
+    import inspect
+
+    # ------------------------------------------------------------------ #
+    # GUARD RAILS -- decide whether it is safe to start an interactive    #
+    # session at all. Any failure here => return without doing anything.  #
+    # ------------------------------------------------------------------ #
+
+    # (a) Hard kill-switch for production: GEOIPS_DISABLE_EMBED=1
+    if os.environ.get("GEOIPS_DISABLE_EMBED", "").strip() not in (
+        "",
+        "0",
+        "false",
+        "False",
+    ):
+        print(
+            "safe_embed: disabled via GEOIPS_DISABLE_EMBED; skipping.", file=sys.stderr
+        )
+        return
+
+    # (b) Common non-interactive CI/batch indicators. If any are set, skip.
+    #     (CI is set by GitHub Actions, GitLab, Jenkins, etc.; ISBATCH/cylc
+    #     style vars catch scheduler-launched jobs.)
+    for ci_var in ("CI", "CONTINUOUS_INTEGRATION", "GEOIPS_NON_INTERACTIVE"):
+        if os.environ.get(ci_var, "").strip() not in ("", "0", "false", "False"):
+            print(
+                f"safe_embed: {ci_var} set; non-interactive environment, skipping.",
+                file=sys.stderr,
+            )
+            return
+
+    # (c) Must actually be able to open the controlling terminal. This is the
+    #     real test: no /dev/tty => no human at a keyboard => never block.
+    tty = None
+    try:
+        tty = os.open("/dev/tty", os.O_RDWR)
+    except OSError:
+        # No controlling terminal (headless job, redirected to file, etc.).
+        print(
+            "safe_embed: no controlling terminal (/dev/tty) available; skipping.",
+            file=sys.stderr,
+        )
+        return
+
+    # (d) Confirm the thing we opened is genuinely a terminal.
+    if not os.isatty(tty):
+        os.close(tty)
+        print("safe_embed: /dev/tty is not a TTY; skipping.", file=sys.stderr)
+        return
+
+    # (e) Make sure IPython is even importable; if not, skip rather than crash.
+    try:
+        import IPython
+    except ImportError:
+        os.close(tty)
+        print("safe_embed: IPython not installed; skipping.", file=sys.stderr)
+        return
+
+    # ------------------------------------------------------------------ #
+    # From here on we KNOW we have a real terminal and IPython available. #
+    # ------------------------------------------------------------------ #
+
+    # Inject the caller's namespace (so your variables are available).
+    if "user_ns" not in kwargs:
+        caller = inspect.stack()[1].frame
+        ns = {}
+        ns.update(caller.f_globals)  # module-level names
+        ns.update(caller.f_locals)  # local names win on collision
+        kwargs["user_ns"] = ns
+
+    # Save current state so we can fully restore it later.
+    saved_fds = {0: os.dup(0), 1: os.dup(1), 2: os.dup(2)}
+    saved_streams = (sys.stdin, sys.stdout, sys.stderr)
+    saved_term = os.environ.get("TERM")
+
+    try:
+        # Reattach fds 0/1/2 directly to the controlling terminal, bypassing
+        # ANY upstream redirection (pipes, logging, redirect_stdout, etc.).
+        os.dup2(tty, 0)  # stdin
+        os.dup2(tty, 1)  # stdout
+        os.dup2(tty, 2)  # stderr
+        os.close(tty)
+        tty = None  # now owned by the dup2'd fds
+
+        # Rebuild Python's high-level stream objects on the freshly-pointed fds.
+        sys.stdin = os.fdopen(0, "r")
+        sys.stdout = os.fdopen(1, "w")
+        sys.stderr = os.fdopen(2, "w")
+
+        # Fix TERM if it's a screen/tmux variant prompt_toolkit dislikes.
+        if os.environ.get("TERM", "").startswith("screen"):
+            os.environ["TERM"] = "xterm-256color"
+
+        # Drop into IPython.
+        IPython.embed(**kwargs)
+
+    finally:
+        # Restore everything, even if embed() raised.
+        for fd, saved_fd in saved_fds.items():
+            os.dup2(saved_fd, fd)  # point the fd back at its original target
+            os.close(saved_fd)  # close the temporary duplicate
+
+        sys.stdin, sys.stdout, sys.stderr = saved_streams
+
+        if saved_term is None:
+            os.environ.pop("TERM", None)
+        else:
+            os.environ["TERM"] = saved_term
+
+        # If we bailed before dup2 for some reason, make sure tty is closed.
+        if tty is not None:
+            try:
+                os.close(tty)
+            except OSError:
+                pass
+
+
+def sanitize_filename(filepath):
+    """Ensure filename adheres to filepath length limits by incorporating hash.
+
+    If filename is greater than 240 characters, create a hash of the full filename,
+    and replace end of filename with hash for uniqueness.
+    """
+    directory, filename = os.path.split(filepath)
+    name, ext = os.path.splitext(filename)
+
+    # 255 is the hard OS limit; keeping it safely under 240 characters
+    if len(filename) > 240:
+        # Create a unique 10-character hash of the original name
+        name_hash = hashlib.md5(
+            name.encode("utf-8"), usedforsecurity=False
+        ).hexdigest()[:10]
+        # Keep the start of the test name, but append the hash to prevent overlap
+        truncated_name = f"{name[:150]}_{name_hash}{ext}"
+        return os.path.join(directory, truncated_name)
+
+    return filepath
 
 
 def print_cmd_output(
@@ -47,7 +227,7 @@ def print_cmd_output(
             if use_logging:
                 LOG.info(stdout)
         if output_log_fname is not None:
-            with open(output_log_fname, "a") as fobj:
+            with open(sanitize_filename(output_log_fname), "a") as fobj:
                 if prefix:
                     fobj.write("\n\nSTDOUT:\n")
                 fobj.writelines(stdout)
@@ -57,7 +237,7 @@ def print_cmd_output(
         if use_logging:
             LOG.info(stderr)
         if output_log_fname is not None:
-            with open(output_log_fname, "a") as fobj:
+            with open(sanitize_filename(output_log_fname), "a") as fobj:
                 if prefix:
                     fobj.write("\nSTDERR:\n")
                 fobj.writelines(stderr)
@@ -550,6 +730,96 @@ def replace_geoips_paths_in_dict(replace_dict, curly_braces=False):
     return dump_dict
 
 
+def expand_geoips_env_vars(file_paths):
+    """Expand GeoIPS environment variables in each file path in list.
+
+    For each file path contained in the list of file_paths, replace any supported
+    environment variables (as specified in the get_replace_paths function) with their
+    expanded full path.  This will only replace the explicit list of GeoIPS system
+    environment variables (e.g., GEOIPS_OUTDIRS, GEOIPS_PACKAGES_DIR, etc), as well as
+    env variables specified in the GEOIPS_REPLACE_OUTPUT_PATHS environment
+    variable.  It will also only replace environment variables specified in the path
+    without curly braces.
+    """
+    replace_paths = get_replace_paths()
+    for env_var in replace_paths:
+        # Just the env var name, not the $
+        env_var = env_var.replace("$", "")
+        # Expand the env var to the actual path
+        env_path = geoips_paths.get(env_var, os.getenv(env_var))
+        if env_path is None:
+            continue
+        # Replace all $ENV_VAR specifications in the file list with the full path.
+        file_paths = [x.strip().replace(f"${env_var}", env_path) for x in file_paths]
+    return file_paths
+
+
+def get_replace_paths():
+    """Get list of standard environment variables to replace in GeoIPS file path string.
+
+    These are the environment variables that are specified in the GeoIPS base_paths.py /
+    config. GEOIPS_REPLACE_OUTPUT_PATHS is a user-specified list of environment
+    variables to replace, while the following standard GeoIPS environment variables are
+    replaced by default for all configurations.
+
+    * "$GEOIPS_OUTDIRS",
+    * "$GEOIPS_PACKAGES_DIR",
+    * "$GEOIPS_TESTDATA_DIR",
+    * "$GEOIPS_DEPENDENCIES_DIR",
+    * "$GEOIPS_BASEDIR",
+    * "$GEOIPS_CACHE_DIR",
+    * "$GEOIPS_DATA_CACHE_DIR",
+    """
+    # Replace all specified output paths to ensure test consistency.  This ensures
+    # any test outputs contain only the GEOIPS_OUTDIRS or other GeoIPS supported
+    # environment variables and no custom environment specific env vars.
+    # See geoips/geoips/filenames/base_paths.py for more information on
+    # GEOIPS_REPLACE_OUTPUT_PATHS
+    # Append $ to each env var
+    replace_paths = [
+        f"${gpath}" for gpath in geoips_paths["GEOIPS_REPLACE_OUTPUT_PATHS"]
+    ]
+    # Now replace non-output-path based environment vars.
+    # This must match the ordering in the list in tests/utils/check_output_file_list.sh
+    replace_paths += [
+        "$GEOIPS_OUTDIRS",
+        "$GEOIPS_PACKAGES_DIR",
+        "$GEOIPS_TESTDATA_DIR",
+        "$GEOIPS_DEPENDENCIES_DIR",
+        "$GEOIPS_BASEDIR",
+        "$GEOIPS_CACHE_DIR",
+        "$GEOIPS_DATA_CACHE_DIR",
+    ]
+    return replace_paths
+
+
+def replace_geoips_env_vars(
+    path,
+    curly_braces=False,
+):
+    """Replace contents of all geoips env vars in path with env var name."""
+    # Replace path-specific env vars first.
+    replace_geoips_paths(path, curly_braces=curly_braces)
+
+    # Now replace any remaining env vars.
+    replace_paths = get_replace_paths()
+    paths_to_be_replaced = [p for p in replace_paths]
+    replace_paths_dict = {
+        replace_paths[paths_to_be_replaced.index(replace_path)]: os.getenv(
+            replace_path.replace("$", "")
+        )
+        for replace_path in paths_to_be_replaced
+    }
+    for env_var, replace_path in replace_paths_dict.items():
+        if str(replace_path) in str(path):
+            env_var = env_var.replace("$", "")
+            path = str(path).replace(
+                str(replace_path),
+                f"${{{env_var}}}" if curly_braces else f"${env_var}",
+            )
+    return path
+
+
 def replace_geoips_paths(
     path,
     curly_braces=False,
@@ -594,30 +864,13 @@ def replace_geoips_paths(
     """
     # Allow multiple sets of base_path replacements
 
-    # These are the environment variables that are specified in base_paths.py.
-    # Eventually we will want to pull these directly from the environment config,
-    # for now explicitly list env vars here.
-
-    # Replace all specified output paths to ensure test consistency.  This ensures
-    # any test outputs contain only the GEOIPS_OUTDIRS environment variable and
-    # no custom environment specific env vars.
-    # See geoips/geoips/filenames/base_paths.py for more information on
-    # GEOIPS_REPLACE_OUTPUT_PATHS
-    # Append $ to each env var
-    replace_paths = [
-        f"${gpath}" for gpath in geoips_paths["GEOIPS_REPLACE_OUTPUT_PATHS"]
+    replace_paths = get_replace_paths()
+    # Do not use posix path for URLs.
+    paths_to_be_replaced = [
+        Path(os.path.expandvars(p)) for p in replace_paths if "://" not in p
     ]
-    # Now replace non-output-path based environment vars.
-    # This must match the ordering in the list in tests/utils/check_output_file_list.sh
-    replace_paths += [
-        "$GEOIPS_OUTDIRS",
-        "$GEOIPS_PACKAGES_DIR",
-        "$GEOIPS_TESTDATA_DIR",
-        "$GEOIPS_DEPENDENCIES_DIR",
-        "$GEOIPS_BASEDIR",
-    ]
+    urls_to_be_replaced = [p for p in replace_paths if "://" in p]
 
-    paths_to_be_replaced = [Path(os.path.expandvars(p)) for p in replace_paths]
     ordered_path_envvar_dict = {
         replace_paths[paths_to_be_replaced.index(replace_path)]: replace_path
         for replace_path in order_paths_from_least_to_most_specific(
@@ -625,16 +878,36 @@ def replace_geoips_paths(
         )
     }
 
-    path = Path(os.path.expandvars(path))
+    # Handle URLs separately from paths on disk.
+    url_envvar_dict = {
+        replace_paths[urls_to_be_replaced.index(replace_url)]: replace_url
+        for replace_url in urls_to_be_replaced
+    }
 
-    # Replace full paths with environment variables
-    for env_var, replace_path in ordered_path_envvar_dict.items():
-        if replace_path in path.parents:
-            env_var = env_var.replace("$", "")
-            return str(path).replace(
-                str(replace_path),
-                f"${{{env_var}}}" if curly_braces else f"${env_var}",
-            )
+    # Do not use posix path if this is a URL.
+    if "://" in path:
+        for env_var, replace_path in url_envvar_dict.items():
+            if replace_path in path:
+                env_var = env_var.replace("$", "")
+                return str(path).replace(
+                    str(replace_path),
+                    f"${{{env_var}}}" if curly_braces else f"${env_var}",
+                )
+
+    # If this is not a URL, turn the attr into a posix path and replace.
+    if "://" not in path:
+        path = Path(os.path.expandvars(path))
+
+        # Replace full paths with environment variables
+        for env_var, replace_path in ordered_path_envvar_dict.items():
+            if replace_path in path.parents:
+                env_var = env_var.replace("$", "")
+                return str(path).replace(
+                    str(replace_path),
+                    f"${{{env_var}}}" if curly_braces else f"${env_var}",
+                )
+
+    # If no URLs or PosixPaths matched, return the original string.
     return str(path)
 
 

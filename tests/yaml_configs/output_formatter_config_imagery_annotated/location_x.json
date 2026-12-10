@@ -1,0 +1,8 @@
+{
+  "name": "location_x",
+  "location": {
+    "latitude": 5.2,
+    "longitude": -80.1,
+    "altitude": 100
+  }
+}

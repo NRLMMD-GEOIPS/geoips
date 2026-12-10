@@ -48,6 +48,8 @@ Also, variables (L1B_quality_flag and degraded_channels) are space holders for Q
 purposes. They are not used for now, but will be applied later.
 """
 
+# cspell:ignore dset, dvar, nfov, nscan, pform, tformat
+
 from geoips.interfaces.class_based.readers import BaseReaderPlugin
 
 import logging

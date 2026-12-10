@@ -1,0 +1,20 @@
+bug fix:
+- title: 'Allow disabling pyhdf imports'
+  description: |
+    In case of pyhdf installation issues causing seg faults, allow explicitly disabling
+    pyhdf imports via env var to not even attempt to import. By default,
+    attempt normal imports.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/plugins/modules/readers/modis_hdf4.py'
+    - 'geoips/plugins/modules/readers/amsub_hdf.py'
+  date:
+    start: 2026-10-19
+    finish: 2026-10-19
+

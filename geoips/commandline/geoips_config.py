@@ -931,9 +931,15 @@ class GeoipsConfigInstallGithub(GeoipsExecutableCommand):
             type=str.lower,
             help="GeoIPS Test Dataset to Install from GitHub repository.",
         )
+        self.parser.add_argument(
+            "--branch",
+            type=str,
+            default=None,
+            help="Branch or tag of the test dataset repository to check out.",
+        )
 
     def __call__(self, args):
-        """Run the `geoips config install-github <test_dataset_name>` command.
+        """Run the `geoips config install-github <test_dataset_name> [--branch <ref>]`.
 
         Parameters
         ----------
@@ -941,8 +947,10 @@ class GeoipsConfigInstallGithub(GeoipsExecutableCommand):
             - The argument namespace to parse through
         """
         test_dataset_name = args.test_dataset_name
+        branch_args = [args.branch] if args.branch else []
         print(
-            f"Running check_system_requirements.sh test_data_github {test_dataset_name}"
+            "Running check_system_requirements.sh test_data_github "
+            + " ".join([test_dataset_name] + branch_args)
         )
         call_list = [
             "bash",
@@ -954,7 +962,7 @@ class GeoipsConfigInstallGithub(GeoipsExecutableCommand):
             ),
             "test_data_github",
             test_dataset_name,
-        ]
+        ] + branch_args
         retval = subprocess.call(call_list)
         if retval != 0:
             raise IOError(f"FAILED Did not successfully install '{test_dataset_name}'")

@@ -100,6 +100,9 @@ The actual idr37 data record (idr_record) in C::
     Its total length of idr_record is 72 bytes
 """
 
+# cspell:ignore Wilheit, aasc, alat, alon, dcnum, fasc, fsurface, ftime, jday, plon
+# cspell:ignore rrflag, slon
+
 from geoips.interfaces.class_based.readers import BaseReaderPlugin
 
 # Python Standard Libraries

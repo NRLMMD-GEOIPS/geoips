@@ -47,6 +47,9 @@ of VIIRS files, additional adjust of execution of the VIIRS files will be needed
 (discussion with Mindy on how to do it).
 """
 
+# cspell:ignore GVARLIST, MTIFs, anto, btlut, btvarname, llmask, ncvar, nline, nparr
+# cspell:ignore npix, vstacked, xvarname
+
 from geoips.interfaces.class_based.readers import BaseReaderPlugin
 
 # Python Standard Libraries
@@ -79,7 +82,7 @@ with import_optional_dependencies(loglevel="info"):
 
 # IMG:
 #     I01(nline, npix): I-band 01 earth view reflectance (0-65527).
-#                                                                 range of vlaues: 0 - 1
+#                                                                 range of values: 0 - 1
 #                       add_offset=0,  scale_factor=1.9991758e-05,
 #                       radiance_scale_factor=0.010167242, radiance_add_offset=0,
 #                       radiance_units: Watts/meter^2/steradian/micrometer
@@ -106,10 +109,10 @@ with import_optional_dependencies(loglevel="info"):
 #     I04TB/I05TB     : associated TBs for I04/I05
 #
 #     Note: I04 and I05 converstion to TB will apply its TB conversion LUT. Since the
-#                       change of TB is so small bewteen the LUT index, we just take
+#                       change of TB is so small between the LUT index, we just take
 #                       value fo the I04/I05 as the LUT index (auto roundup) for easy
 #                       process. This way will have an error of TB less than 0.05K.
-#                       Otherwsie, a interpolation is needed for a more accurate TB.
+#                       Otherwise, a interpolation is needed for a more accurate TB.
 
 # MOD:
 
@@ -374,7 +377,7 @@ class ViirsNetcdfReaderPlugin(BaseReaderPlugin):
 
             LOG.info("    Trying file %s", fname)
 
-            # *************** input VIRRS variables *****************
+            # *************** input VIIRS variables *****************
 
             # read IMG  or MOD  or DNB files
 

@@ -1,0 +1,22 @@
+bug fix:
+- title: 'Add option to use curr_sect_xarrays or sect_xarrays in apply_alg_first'
+  description: |
+    The apply_alg_first function was hard-coded to use the sect_xarrays, but sometimes
+    that is not desireable, and would instead like to use the curr_sect_xarrays.
+    The sect_xarrays are the padded xarrays for the current area_definition
+    When using a sector adjuster, the curr_sect_xarrays are the adjusted xarrays.
+    Sometimes we want to pass the adjusted xarrays to an algorithm, which should be
+    specified in the alg args. Default behavior is unchanged, but setting
+    "use_sector_adjusted_xarrays" to True in the algorithm arguments of a product config
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/plugins/modules/procflows/single_source.py'
+  date:
+    start: 2026-10-22
+    finish: 2026-10-22

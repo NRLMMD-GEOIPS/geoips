@@ -1,0 +1,46 @@
+enhancement:
+- title: 'SSMIS Backus Gilbert Interpolation'
+  description: 'Added backus gilbert interpolation to SSMIS reader functionality.'
+  files:
+    deleted:
+    - 'tests/outputs/ssmis.color91.unprojected_image/20200519.084400.F16.ssmis.color91.self_register.100p00.DMSP.7p5.png'
+    moved:
+    - ''
+    added:
+    - 'geoips/plugins/modules/readers/utils/ancil/SSMIS_37_BGPIX_A.DAT'
+    - 'geoips/plugins/modules/readers/utils/ancil/SSMIS_37_BGPIX_B.DAT'
+    - 'geoips/plugins/modules/readers/utils/ancil/SSMIS_37_BGPIX_C.DAT'
+    - 'geoips/plugins/modules/readers/utils/ancil/SSMIS_37_BGPIX_D.DAT'
+    - 'geoips/plugins/modules/readers/utils/ancil/SSMIS_37_BGPIX_E.DAT'
+    - 'geoips/plugins/modules/readers/utils/ancil/SSMIS_37_BGPIX_F.DAT'
+    - 'geoips/plugins/modules/readers/utils/ancil/SSMIS_37_BGPIX_G.DAT'
+    - 'geoips/plugins/modules/readers/utils/ancil/SSMIS_37_BGPIX_H.DAT'
+    - 'geoips/plugins/modules/readers/utils/ancil/SSMIS_37_BGPIX_I.DAT'
+    - 'geoips/plugins/modules/readers/utils/ancil/SSMIS_37_BGPIX_J.DAT'
+    - 'geoips/plugins/modules/readers/utils/ancil/SSMIS_37_BGPIX_K.DAT'
+    - 'geoips/plugins/modules/readers/utils/ancil/SSMIS_37_BGPIX_L.DAT'
+    - 'geoips/plugins/modules/readers/utils/ancil/SSMIS_37_BGPIX_M.DAT'
+    - 'geoips/plugins/modules/readers/utils/ancil/SSMIS_37_BGPIX_N.DAT'
+    - 'geoips/plugins/modules/readers/utils/ancil/SSMIS_37_BGPIX_P.DAT'
+    - 'geoips/plugins/modules/readers/utils/ancil/SSMIS_91_BGPIX_A.DAT'
+    - 'geoips/plugins/modules/readers/utils/ancil/SSMIS_91_BGPIX_B.DAT'
+    - 'geoips/plugins/modules/readers/utils/ancil/SSMIS_91_BGPIX_C.DAT'
+    - 'geoips/plugins/modules/readers/utils/ancil/SSMIS_91_BGPIX_D.DAT'
+    - 'geoips/plugins/modules/readers/utils/ancil/SSMIS_91_BGPIX_E.DAT'
+    - 'geoips/plugins/modules/readers/utils/ancil/SSMIS_91_BGPIX_F.DAT'
+    - 'geoips/plugins/modules/readers/utils/ancil/SSMIS_91_BGPIX_G.DAT'
+    - 'geoips/plugins/modules/readers/utils/ancil/SSMIS_91_BGPIX_H.DAT'
+    - 'geoips/plugins/modules/readers/utils/ancil/SSMIS_91_BGPIX_I.DAT'
+    - 'geoips/plugins/modules/readers/utils/ancil/SSMIS_91_BGPIX_J.DAT'
+    - 'geoips/plugins/modules/readers/utils/ancil/SSMIS_91_BGPIX_K.DAT'
+    - 'geoips/plugins/modules/readers/utils/ancil/SSMIS_91_BGPIX_L.DAT'
+    - 'geoips/plugins/modules/readers/utils/ancil/SSMIS_91_BGPIX_M.DAT'
+    - 'geoips/plugins/modules/readers/utils/ancil/SSMIS_91_BGPIX_N.DAT'
+    - 'geoips/plugins/modules/readers/utils/ancil/SSMIS_91_BGPIX_P.DAT'
+    - 'geoips/plugins/modules/readers/utils/bg_interp.py'
+    - 'tests/outputs/ssmis.color91.clean_image/20200519.084400.F16.ssmis.color91.test_goeseast_eqc_3km_landocean.99p32.DMSP.3p0.png'
+    modified:
+    - 'geoips/plugins/modules/readers/ssmis_binary.py'
+  date:
+    start: 2026-06-02
+    finish: 2026-06-02

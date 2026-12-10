@@ -1,0 +1,72 @@
+bug fix:
+- title: 'Allow expanding env vars as well as replacing env vars from geoips_utils'
+  description: |
+    * Add function to expand env vars as specified via $ within a file path.
+    * Previously only allowed replacing full paths with env var.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/geoips_utils.py'
+  date:
+    start: 2026-09-08
+    finish: 2026-09-15
+- title: 'Add GEOIPS_CACHE_DIR and GEOIPS_CACHE_DATA_DIR to replace paths list'
+  description: |
+    * Create new function to get the replacement paths (now used for both expanding and replacing)
+    * Add GEOIPS_CACHE_DIR and GEOIPS_CACHE_DATA_DIR to list of automatic replacements.
+
+    NOTE GEOIPS_REPLACE_OUTPUT_PATHS is used for product output path replacements (e.g.,
+    TCWWW, PUBLICWWW, etc), and the fixed list in geoips_utils.py are standard geoips
+    env vars for other sorts of paths (GEOIPS_TESTDATA_DIR, GEOIPS_PACKAGES_DIR, etc),
+    as specified in filenames/base_paths.py (and in the future the geoips env config file).
+
+    Note we may end up adding additional standard geoips env vars to this list in the future,
+    but we can just add them as they become required.
+
+    When the check_output_file_list.sh file exists (not used in all installations), the
+    list of replacement env vars must match exactly between geoips_utils and check_output_file_list.sh.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/geoips_utils.py'
+    - 'tests/utils/check_output_file_list.sh'
+  date:
+    start: 2026-09-08
+    finish: 2026-09-15
+- title: 'Add set_subpath kwarg to geoips_netcdf_fname and geolocation_netcdf_fname'
+  description: |
+    Update two netcdf filename formatters to support "set_subpath" kwarg.  This allows
+    specifying an explicit subpath to use for a flat directory output, if set to empty
+    string it will not have any subdirectory (writes directly to the specified basedir),
+    and if set to None, it will write to the default set of variable subdirectories as
+    specified by the filename formatter (e.g., including date, time, satellite, sensor, etc).
+
+    This could potentially be a new standard kwarg for filename formatters, to allow
+    overriding the specific subdirectory structure for a given filename formatter.
+
+    Also update the netcdf example file to use the set_subpath kwarg for the output
+    files, and no set_subpath kwarg for the metadata filenames.  Fully tests combinations.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/plugins/modules/filename_formatters/geoips_netcdf_fname.py'
+    - 'geoips/plugins/modules/filename_formatters/geolocation_netcdf_fname.py'
+    - 'tests/yaml_configs/reprojected_channel_data.yaml'
+  date:
+    start: 2026-09-08
+    finish: 2026-09-15

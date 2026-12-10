@@ -6,6 +6,8 @@
 WFABBA is a geostationary fire product produced by SSEC
 """
 
+# cspell:ignore WFABBA, SSEC, dset, gvar
+
 from geoips.interfaces.class_based.readers import BaseReaderPlugin
 
 # Python Standard Libraries

@@ -3,6 +3,10 @@
 
 """Routines for writing SMAP or SMOS windspeed data in AWIPS2 compatible format."""
 
+# cspell:ignore TTIME, answrs, acq, acqdt, acqdate, acqtime, acqdatetime,
+# cspell:ignore acqdatetimeminute, acqdatetimesecond, acqdatetimemillisecond,
+# cspell:ignore acqdatetimemicrosecond, acqdatetimenanosecond, intp
+
 from geoips.interfaces.class_based.output_formatters import BaseOutputFormatterPlugin
 
 import logging
@@ -215,7 +219,7 @@ class WindspeedAwips2FormatterOutputFormatterPlugin(BaseOutputFormatterPlugin):
         new_xarray_dict.attrs["time_coverage_resolution"] = dataset.attrs[
             "time_coverage_resolution"
         ]
-        new_xarray_dict.attrs["answrs:acquistion_time"] = start_time.strftime(
+        new_xarray_dict.attrs["answrs:acquisition_time"] = start_time.strftime(
             utc_date_format
         )
 
@@ -414,7 +418,7 @@ class WindspeedAwips2FormatterOutputFormatterPlugin(BaseOutputFormatterPlugin):
                 "source": "RSS/CIRA",
                 "answrs:answrs_product_name": "SMAP-derived wind speed",
                 "answrs:platform_name": "SMAP",
-                "answrs:acquistion_time": acquisition_time,
+                "answrs:acquisition_time": acquisition_time,
                 "answrs:acq_date_time_begin": acquisition_time,
             },
         )

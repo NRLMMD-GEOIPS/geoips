@@ -3,6 +3,8 @@
 
 """Routines for outputting formatted text wind speed and vector data files."""
 
+# cspell:ignore METXSCT, arrs, dtstr, fobj, startdt
+
 from geoips.interfaces.class_based.output_formatters import BaseOutputFormatterPlugin
 
 import logging

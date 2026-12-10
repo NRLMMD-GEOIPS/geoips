@@ -1,7 +1,9 @@
 # # # This source code is subject to the license referenced at
 # # # https://github.com/NRLMMD-GEOIPS.
 
-"""Parser for dyanmic volcanoes csv files."""
+"""Parser for dynamic volcanoes csv files."""
+
+# cspell:ignore YYYYMMDDTHHMM, pydatetime
 
 from geoips.interfaces.class_based.sector_metadata_generators import (
     BaseSectorMetadataGeneratorPlugin,

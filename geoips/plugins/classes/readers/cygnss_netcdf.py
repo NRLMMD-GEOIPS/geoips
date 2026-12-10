@@ -3,6 +3,8 @@
 
 """Read derived surface winds from CYGNSS netcdf data."""
 
+# cspell:ignore oswt, socd
+
 from geoips.interfaces.class_based.readers import BaseReaderPlugin
 
 # Python Standard Libraries

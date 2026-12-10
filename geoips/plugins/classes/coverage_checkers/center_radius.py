@@ -96,7 +96,7 @@ class CenterRadiusCoverageCheckerPlugin(BaseCoverageCheckerPlugin):
             area_def,
         )
 
-        dumby_arr = create_radius(
+        dummy_arr = create_radius(
             temp_arr,
             radius_pixels=radius_pixels,
             x_center=temp_arr.shape[0] / 2,
@@ -104,9 +104,9 @@ class CenterRadiusCoverageCheckerPlugin(BaseCoverageCheckerPlugin):
         )
 
         num_valid_in_radius = numpy.count_nonzero(
-            numpy.where(dumby_arr & ~temp_arr.mask, 1, 0)
+            numpy.where(dummy_arr & ~temp_arr.mask, 1, 0)
         )
-        num_total_in_radius = numpy.count_nonzero(dumby_arr)
+        num_total_in_radius = numpy.count_nonzero(dummy_arr)
 
         return (float(num_valid_in_radius) / num_total_in_radius) * 100
 

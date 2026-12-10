@@ -1,0 +1,22 @@
+statistics:
+- title: 'Track data start and end times in processing statistics metadata'
+  description: |
+    Ensure the data start and end times are tracked in the processing statistics database
+    so future queries can be filtered on processed scan times.
+
+    Also include which sectors were passed to the procflow at the command line. This
+    allows us to identify which sectors were not processed for a given procflow.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/plugins/modules/procflows/config_based.py'
+  related-issue:
+    internal: geoips#1049
+  date:
+    start: 2026-08-07
+    finish: 2026-08-07

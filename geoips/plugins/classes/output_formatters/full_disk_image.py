@@ -3,6 +3,8 @@
 
 """Full disk image matplotlib-based output format."""
 
+# cspell:ignore clat, clon
+
 from geoips.interfaces.class_based.output_formatters import BaseOutputFormatterPlugin
 
 import logging

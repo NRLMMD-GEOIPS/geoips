@@ -1,0 +1,15 @@
+statistics:
+- title: 'Fix writing stats to database and add GEOIPS_STORE_CHECKPOINT_STATISTICS var'
+  description: |
+    Bug fixes for writing resource usage statistics to database. The 
+    "store_checkpoint_stats" variable was being set to False after checking command line
+    arguments, and the wrong key was being used in the procflow_metadata dictionary.
+
+    Add new GEOIPS_STORE_CHECKPOINT_STATISTICS to config_geoips. Defaults to False.
+  files:
+    modified:
+    - 'geoips/plugins/modules/procflows/config_based.py'
+    - 'setup/config_geoips'
+  date:
+    start: 2026-08-05
+    finish: 2026-08-05

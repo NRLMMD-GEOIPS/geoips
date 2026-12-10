@@ -1,0 +1,15 @@
+bug fix:
+- title: 'Rename to gitall_update_all_to_branch from gitall-update-all-to-branch'
+  description: 'To avoid conflicts with functions named using -, rename with _.'
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'setup/bash_setup/gitall'
+  date:
+    start: 2026-06-09
+    finish: 2026-06-09

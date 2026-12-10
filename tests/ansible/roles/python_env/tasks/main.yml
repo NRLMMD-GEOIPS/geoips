@@ -12,13 +12,6 @@
 # layer, so the task below is a fast no-op.  On bare metal it does the
 # actual install.
 ---
-- name: Install GeoIPS requirements.txt
-  ansible.builtin.pip:
-    requirements: "{{ geoips_packages_dir }}/geoips/environments/requirements.txt"
-    extra_args: "{{ pip_extra_args }}"
-    state: present
-  tags: [base, full, site, python_env]
-
 - name: Install GeoIPS core
   ansible.builtin.pip:
     name: "{{ geoips_packages_dir }}/geoips"

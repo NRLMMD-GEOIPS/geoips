@@ -3,11 +3,12 @@
 
 """TC product YAML metadata output format."""
 
+# cspell:ignore covgs, funcs
+
 from geoips.interfaces.class_based.output_formatters import BaseOutputFormatterPlugin
 
 import logging
 
-from geoips.filenames.base_paths import PATHS as gpaths
 from geoips.geoips_utils import replace_geoips_paths
 from geoips.sector_utils.yaml_utils import write_yamldict
 from geoips.interfaces import products
@@ -28,8 +29,6 @@ class MetadataTcOutputFormatterPlugin(BaseOutputFormatterPlugin):
         xarray_obj,
         metadata_yaml_filename,
         product_filename,
-        metadata_dir="metadata",
-        basedir=gpaths["TCWWW"],
         output_dict=None,
         metadata_fname_dict=None,
         output_fname_dict=None,
@@ -42,9 +41,6 @@ class MetadataTcOutputFormatterPlugin(BaseOutputFormatterPlugin):
             Pyresample AreaDefintion object
         final_product : str
             Product that is associated with the passed area_def
-        metadata_dir : str, default="metadata"
-            Subdirectory name for metadata (using non-default allows for
-            non-operational outputs)
 
         Returns
         -------

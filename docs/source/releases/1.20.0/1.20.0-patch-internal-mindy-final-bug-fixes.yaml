@@ -1,0 +1,23 @@
+testing:
+- title: 'Update for internal vs github.com and other minor fixes'
+  description: |
+    * Ensure correct github in workflows, docs, scripts, etc.
+    * Fix test script call in internal install.
+    * Remove review comments from fci_netcdf.py reader, got the solar zenith stuff correct
+      on that one.
+    * Remove unused check_code.sh script - linting called directly from integration test scripts now.
+  files:
+    deleted:
+    - 'tests/utils/check_code.sh'
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - '.github/workflows/integ_test.yaml'
+    - 'docs/source/_templates/index.template.rst'
+    - 'docs/source/getting-started/installing/nrl_install.rst'
+    - 'geoips/plugins/classes/readers/fci_netcdf.py'
+  date:
+    start: 2026-12-07
+    finish: 2026-12-07

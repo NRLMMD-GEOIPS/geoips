@@ -1,0 +1,45 @@
+testing:
+- title: 'Initial updates to fix the output checkers interface / plugins to operate correctly on all outputs from a given run'
+  description: |
+    * This should NOT change the current functionality of the output checks, so all
+      currently passing tests should continue to pass (we are still running the tests
+      one at a time, I just rearranged things so it will be easy to update in the
+      future when we are ready to make the change to testing all outputs from a given
+      run).
+    * Updated config based and single source procflows to call the "compare_outputs"
+      method on the output_checkers interface, rather than calling the output checker
+      plugin directly (since we want to eventually compare all outputs in the comparison
+      path and current run in a single call, rather than one file at a time).
+    * Moved identify checker calls to inside output checkers interface rather than
+      at the top level in single source / config based, update call signatures to take
+      output_checker_kwargs and checker_override arguments rather than kwargs (since
+      we need to pull the correct kwargs out of the output_checker_kwargs for each
+      comparison).
+    * Left a comment in each of the output checker plugins that eventually they should
+      be updated to have the top level call method call signature include only a single
+      comparison product and a single output product, rather than a compare_path and
+      a list of all current outputs (since that never really makes sense, because if
+      there are more than one output from a given run, they are probably not the same
+      type - ie, metadata YAML + png).
+    * NOTE we will likely need to update the checker_override to handle multiple output
+      types, for now it will only work for a single type.
+
+    https://github.com/NRLMMD-GEOIPS/geoips/issues/1558
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/interfaces/class_based/output_checkers.py'
+    - 'geoips/plugins/classes/output_checkers/geotiff.py'
+    - 'geoips/plugins/classes/output_checkers/image.py'
+    - 'geoips/plugins/classes/output_checkers/netcdf.py'
+    - 'geoips/plugins/classes/output_checkers/text.py'
+    - 'geoips/plugins/modules/procflows/config_based.py'
+    - 'geoips/plugins/modules/procflows/single_source.py'
+  date:
+    start: 2026-12-03
+    finish: 2026-12-03

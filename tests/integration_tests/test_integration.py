@@ -16,8 +16,8 @@ from pathlib import Path
 
 import pytest
 
+from geoips.geoips_utils import call_cmd, sanitize_filename
 from geoips.filenames.base_paths import PATHS as gpaths
-from geoips.geoips_utils import call_cmd
 
 tmpdir = tempfile.mkdtemp()
 
@@ -52,6 +52,16 @@ base_integ_test_calls = [
     "$geoips_repopath/tests/scripts/amsr2_ocean.tc.windspeed.imagery_clean.sh",
 ]
 
+# Unit tests not marked with integration, called via integration test script for
+# consolidation.
+non_integ_integ_test_calls = [
+    (
+        "pytest"
+        " -q --tb=short --capture=sys"
+        " -m 'not integration and not disabled and not system'"  # noqa: E501
+    ),
+]
+
 # Linting integration tests, ensure code and documentation are correctly formatted.
 lint_integ_test_calls = [
     (
@@ -83,6 +93,13 @@ validation_integ_test_calls = [
 # excluding the tests under base and lint markers.
 # This test list should NOT require/test anything in any other plugin package.
 full_integ_test_calls = [
+    # These config based scripts only require a YAML procflow config
+    "$geoips_repopath/tests/scripts/test_config_based.sh $geoips_repopath/tests/yaml_configs/reprojected_channel_data.yaml",  # noqa: E501
+    "$geoips_repopath/tests/scripts/test_config_based.sh $geoips_repopath/tests/yaml_configs/output_formatter_config_imagery_annotated/procflow_config.yaml",  # noqa: E501
+    "$geoips_repopath/tests/scripts/test_config_based.sh $geoips_repopath/tests/yaml_configs/abi_test.yaml",  # noqa: E501
+    "$geoips_repopath/tests/scripts/test_config_based.sh $geoips_repopath/tests/yaml_configs/abi_test_full_zarr_cache_backend.yaml",  # noqa: E501
+    "$geoips_repopath/tests/scripts/test_config_based.sh $geoips_repopath/tests/yaml_configs/abi_test_low_memory.yaml",  # noqa: E501
+    "$geoips_repopath/tests/scripts/test_config_based.sh $geoips_repopath/tests/yaml_configs/abi_test_low_memory_zarr_cache_backend.yaml",  # noqa: E501
     "$geoips_repopath/tests/scripts/abi.config_based_output_low_memory_resource_usage_logging.sh",  # noqa: E501
     "$geoips_repopath/tests/scripts/abi.static.Infrared.imagery_clean.sh",
     "$geoips_repopath/tests/scripts/abi.static.Infrared.imagery_annotated_enhanced.sh",
@@ -92,9 +109,6 @@ full_integ_test_calls = [
     "$geoips_repopath/tests/scripts/abi.static.Visible.imagery_clean.sh",
     "$geoips_repopath/tests/scripts/abi.static.nasa_dust_rgb.imagery_clean.sh",
     "$geoips_repopath/tests/scripts/abi.config_based_dmw_overlay.sh",
-    "$geoips_repopath/tests/scripts/abi.config_based_output_full_zarr_cache_backend.sh",
-    "$geoips_repopath/tests/scripts/abi.config_based_output_low_memory.sh",
-    "$geoips_repopath/tests/scripts/abi.config_based_output.sh",
     "$geoips_repopath/tests/scripts/ami.static.Infrared.imagery_clean.sh",
     "$geoips_repopath/tests/scripts/ami.static.Visible.imagery_clean.sh",
     "$geoips_repopath/tests/scripts/ami.static.mst.absdiff-IR-BD.imagery_clean.sh",
@@ -115,6 +129,7 @@ full_integ_test_calls = [
     "$geoips_repopath/tests/scripts/amsr2_rss.tc.windspeed.imagery_clean.sh",
     "$geoips_repopath/tests/scripts/amsr2.config_based_overlay_output.sh",
     "$geoips_repopath/tests/scripts/amsr2.config_based_overlay_output_low_memory.sh",
+    "$geoips_repopath/tests/scripts/amsr3.global.37pct.imagery_clean.sh",
     "$geoips_repopath/tests/scripts/amsua_mhs_mirs.tc.rainrate.imagery.sh",
     "$geoips_repopath/tests/scripts/ascat_knmi.tc.windbarbs.imagery_windbarbs_clean.sh",
     "$geoips_repopath/tests/scripts/ascat_low_knmi.tc.windbarbs.imagery_windbarbs.sh",
@@ -147,6 +162,8 @@ full_integ_test_calls = [
     "$geoips_repopath/tests/scripts/mimic_fine.tc.TPW-PWAT.imagery_annotated.sh",
     "$geoips_repopath/tests/scripts/modis.Infrared.unprojected_image.sh",
     "$geoips_repopath/tests/scripts/oscat_knmi.tc.windbarbs.imagery_windbarbs.sh",
+    "$geoips_repopath/tests/scripts/reprojected_channel_data.sh two_variables",
+    "$geoips_repopath/tests/scripts/reprojected_channel_data.sh two_variables_two_files",  # noqa: E501
     "$geoips_repopath/tests/scripts/sar.tc.nrcs.imagery_annotated.sh",
     "$geoips_repopath/tests/scripts/seviri.WV-Upper.unprojected_image.sh",
     "$geoips_repopath/tests/scripts/seviri.airmass.imagery_clean.sh",
@@ -193,6 +210,12 @@ limited_data_integ_test_calls = [
     "$geoips_repopath/tests/scripts/ssmis.color91.unprojected_image.sh",
 ]
 
+# Test scripts that are very long running and should only be run intermittently
+long_running_integ_test_calls = [
+    # 2.5 min, produces tiny sector test datasets.
+    "$geoips_repopath/tests/scripts/reprojected_channel_data.sh all_variables",
+]
+
 
 def set_log_filename(expanded_call):
     """Set the log filename for individual pytest outputs."""
@@ -203,12 +226,13 @@ def set_log_filename(expanded_call):
     for curr_arg in expanded_call[1:]:
         if "/" in curr_arg:
             curr_arg = os.path.basename(curr_arg)
-        args_str = f"{args_str}_{curr_arg}".replace("*", "-")
+        args_str = f"{args_str}_{curr_arg}".replace("*", "-").replace(" ", "-")
+        args_str = f"{args_str}".replace("'", "").replace("{", "").replace("}", "")
     curr_datetime = datetime.utcnow().strftime("%Y%m%d.%H%M%S")
     basename_str = os.path.basename(script_name)
     log_fname = f"{os.environ['GEOIPS_OUTDIRS']}/logs/pytests/integration"
     log_fname = f"{log_fname}/{curr_datetime}.{basename_str}{args_str}.log"
-    return log_fname
+    return sanitize_filename(log_fname)
 
 
 # ---------------------------------------------------------------------------
@@ -488,7 +512,10 @@ def run_script_with_bash(
         expanded_call = shlex.split(os.path.expandvars(script))
     log_fname = set_log_filename(expanded_call[1:])
 
-    print(f"Log: {log_fname} , latest logs:")
+    # Note - this never seems to print until after the cmd is complete
+    # Duplicated with PASSED LOG FILE or FAILED LOG FILE line, and since it never
+    # prints before the command runs, it is not worth having it here.
+    # print(f"Log: {log_fname} , latest logs:")
     print(f"ls -lthr {os.path.dirname(log_fname)}/*")
     print(datetime.now(timezone.utc))
     retval, stdout_list, stderr_list = call_cmd(
@@ -551,6 +578,34 @@ def test_integ_base_test_script(
     base_setup: None, script: str, fail_on_missing_data: bool
 ):
     """Run base integration test scripts.
+
+    Parameters
+    ----------
+    script : str
+        Shell command to execute as part of the integration test.
+    fail_on_missing_data : bool
+        Whether to hard-fail on missing test data.
+
+    Raises
+    ------
+    subprocess.CalledProcessError
+        If the shell command returns a non-zero exit status.
+    """
+    setup_environment()
+    run_script_with_bash(script, fail_on_missing_data=fail_on_missing_data)
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("script", non_integ_integ_test_calls)
+def test_integ_non_integ_script(
+    base_setup: None, script: str, fail_on_missing_data: bool
+):
+    """Run non-integration integration test scripts.
+
+    This is a catch all for all tests not marked with the
+    integration marker.  This ensures running pytest -m integration
+    will include all possible tests, with sensible output redirection
+    via the test_integration script.
 
     Parameters
     ----------
@@ -644,8 +699,9 @@ def test_integ_multi_repo_script(
 @pytest.mark.full
 @pytest.mark.integration
 @pytest.mark.parametrize("script", full_integ_test_calls)
-def test_integ_full_script(full_setup: None, script: str, fail_on_missing_data: bool):
-    """Run full integration test scripts.
+def test_integ_full_script(base_setup: None, script: str, fail_on_missing_data: bool):
+    """
+    Run integration test scripts by executing specified shell commands.
 
     Parameters
     ----------
@@ -742,6 +798,33 @@ def test_integ_obp_scripting_example_script(
 @pytest.mark.integration
 @pytest.mark.parametrize("script", limited_data_integ_test_calls)
 def test_integ_limited_data_script(
+    base_setup: None, script: str, fail_on_missing_data: bool
+):
+    """
+    Run integration test scripts by executing specified shell commands.
+
+    Parameters
+    ----------
+    script : str
+        Shell command to execute as part of the integration test. The command may
+        contain environment variables which will be expanded before execution.
+
+    Raises
+    ------
+    subprocess.CalledProcessError
+        If the shell command returns a non-zero exit status.
+    """
+    setup_environment()
+    run_script_with_bash(script, fail_on_missing_data=fail_on_missing_data)
+
+
+# These are required to test the full functionality of this repo, but are very
+# long running and should only be run intermittently.
+@pytest.mark.long_running
+@pytest.mark.optional
+@pytest.mark.integration
+@pytest.mark.parametrize("script", long_running_integ_test_calls)
+def test_integ_long_running_script(
     base_setup: None, script: str, fail_on_missing_data: bool
 ):
     """Run limited-data integration test scripts.

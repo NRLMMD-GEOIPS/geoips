@@ -1,0 +1,15 @@
+bug fix:
+- title: 'Match satellite overpasses to data file obs times'
+  description: 'Accept start, observation, and end to identify valid satellite overpasses.'
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/sector_utils/overpass_predictor.py'
+  date:
+    start: 2026-06-21
+    finish: 2026-06-21
