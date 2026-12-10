@@ -2,7 +2,7 @@
 max-line-length=92
 count=True
 ignore=E203,W503,E712
-extend-exclude=_version.py,lib,*_docs,geoips_dev_utils,*_FROM_XARRAY.py
+extend-exclude=_version.py,lib,*_docs,geoips_dev_utils,.venv,*_FROM_XARRAY.py
 docstring-convention=numpy
 rst-roles=class,func,ref,mod
 rst-directives=envvar,exception
