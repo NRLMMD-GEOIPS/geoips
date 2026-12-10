@@ -29,7 +29,7 @@ jobs:
       continue_on_plugins_integ_error: true
     secrets:
       token: ${{ secrets.GITHUB_TOKEN }}
-      token: ${{ secrets.GITHUB_TOKEN }}
+      docker_token: ${{ secrets.DOCKER_TOKEN }}
 
 #  integ-test-non-editable:
 #    needs: integ-test-editable
