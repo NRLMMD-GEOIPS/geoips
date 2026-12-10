@@ -1,0 +1,31 @@
+efficiency:
+- title: 'Do not calculate geostationary solar angles unless requested'
+  description: |
+    Added a new "include_solar_angles" kwarg to the get_geolocation function that skips
+    the solar angle calculation.The get_geolocation function used by the geostationary
+    readers would always return the latitude, longitude, satellite azimuth angle,
+    satellite zenith_angle, solar azimuth angle, and solar zenith angle. The 
+    latitude/longitude/satellite angles are cached once and quickly read in again, but 
+    the solar angle component can add unecessary overhead during processing when they 
+    are not required. 
+
+    Updated all applicable geostationary readers to check if any solar angles are in
+    the requested variables/chans and pass the correct value for "include_solar_angles"
+    to the get_geolocation function.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/plugins/modules/readers/abi_l2_netcdf.py'
+    - 'geoips/plugins/modules/readers/abi_netcdf.py'
+    - 'geoips/plugins/modules/readers/ahi_hsd.py'
+    - 'geoips/plugins/modules/readers/ami_netcdf.py'
+    - 'geoips/plugins/modules/readers/fci_netcdf.py'
+    - 'geoips/plugins/modules/readers/utils/geostationary_geolocation.py'
+  date:
+    start: 2026-08-14
+    finish: 2026-08-14

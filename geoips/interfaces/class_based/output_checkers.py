@@ -3,6 +3,8 @@
 
 """Output Checkers interface class."""
 
+# cspell:ignore RMTEMPFILES, badcptest, fobj, goodcptest, missingprodcptest, rmtemp
+
 from glob import glob
 import gzip
 import logging
@@ -705,7 +707,8 @@ class BaseOutputCheckerPlugin(BaseClassPlugin, abstract=True):
         self,
         output_products,
         compare_products,
-        **kwargs,
+        output_checker_kwargs,
+        checker_override,
     ):
         """Get the final output products list from the original list of outputs.
 
@@ -730,8 +733,14 @@ class BaseOutputCheckerPlugin(BaseClassPlugin, abstract=True):
                 was gzipped.
               * key: "stored_comparison", value: full path to file that is stored in
                 the tests outputs location (ie, could be gzipped)
-        kwargs : dict
-            keyword arguments to pass directly through to test products function.
+        output_checker_kwargs: dict
+            Dictionary containing kwargs for comparing products.
+            This gets passed through to the "test_products" method.
+        checker_override: str
+            String specifying which output checker to explicitly use for the current
+            comparisons. Eventually we will want this to be a dictionary, allowing
+            specifying multiple output checkers, but for now it supports a single
+            checker override only.
 
         Returns
         -------
@@ -798,7 +807,8 @@ class BaseOutputCheckerPlugin(BaseClassPlugin, abstract=True):
                         goodcomps,
                         badcomps,
                         compare_strings,
-                        **kwargs,
+                        output_checker_kwargs,
+                        checker_override,
                     )
             # If we didn't find an exact filename match, then we have a missing
             # comparison, so append to the missingcomps list.
@@ -820,7 +830,8 @@ class BaseOutputCheckerPlugin(BaseClassPlugin, abstract=True):
         self,
         compare_path,
         output_products,
-        **kwargs,
+        output_checker_kwargs,
+        checker_override,
     ):
         """Compare the "correct" imagery found the list of current output_products.
 
@@ -835,9 +846,14 @@ class BaseOutputCheckerPlugin(BaseClassPlugin, abstract=True):
         output_products : list of str
             List of strings of current output products,
             to compare with products in compare_path
-        kwargs: dict
+        output_checker_kwargs: dict
             Dictionary containing kwargs for comparing products.
             This gets passed through to the "test_products" method.
+        checker_override: str
+            String specifying which output checker to explicitly use for the current
+            comparisons. Eventually we will want this to be a dictionary, allowing
+            specifying multiple output checkers, but for now it supports a single
+            checker override only.
 
         Returns
         -------
@@ -868,7 +884,8 @@ class BaseOutputCheckerPlugin(BaseClassPlugin, abstract=True):
         ) = self.perform_comparisons(
             output_products,
             compare_products,
-            **kwargs,
+            output_checker_kwargs,
+            checker_override,
         )
         remove_temp_files += curr_remove_temp_files
         if not exists(compare_path):
@@ -941,7 +958,8 @@ class BaseOutputCheckerPlugin(BaseClassPlugin, abstract=True):
         goodcomps,
         badcomps,
         compare_strings,
-        **kwargs,
+        output_checker_kwargs,
+        checker_override,
     ):
         """Test output_product against "good" product stored in "compare_path".
 
@@ -965,8 +983,14 @@ class BaseOutputCheckerPlugin(BaseClassPlugin, abstract=True):
             * List of all comparison "tags" included in goodcomps and badcomps lists.
             * This list is used to remove the comparison tags from goodcomps and
               badcomps to retrieve only the file path.
-        kwargs: dict
-            Additional arguments to pass through to "outputs_match" method.
+        output_checker_kwargs: dict
+            Dictionary containing kwargs for comparing products.
+            This gets passed through to the "test_products" method.
+        checker_override: str
+            String specifying which output checker to explicitly use for the current
+            comparisons. Eventually we will want this to be a dictionary, allowing
+            specifying multiple output checkers, but for now it supports a single
+            checker override only.
 
         Returns
         -------
@@ -993,7 +1017,25 @@ class BaseOutputCheckerPlugin(BaseClassPlugin, abstract=True):
             comp_str = self.name.upper() + " "
         compare_strings += [comp_str]
 
-        if self.outputs_match(
+        # Identify the checker for the current output product.
+        plugin_name = output_checkers.identify_checker(output_product, checker_override)
+        output_checker_plg = output_checkers.get_plugin(plugin_name)
+        kwargs = {}
+        # If there are kwargs specified for the current output checker plugin type,
+        # set the kwargs for the ouput checker call.
+        if output_checker_plg.name in output_checker_kwargs:
+            kwargs = output_checker_kwargs[output_checker_plg.name]
+
+        # NOTE eventually we probably want to make the def call method on the output
+        # checkers take a single output product and a single compare product, and
+        # just call it directly (right now the output checker def call takes a list
+        # of output products and a comparison path directory, which does not make
+        # sense because all the outputs from a single run would not all be of the same
+        # type, so we should not be calling a single output checker on all files in
+        # a given run.  But for now, to avoid updating all output checker plugins,
+        # just call the outputs_match method directly.
+        # https://github.com/NRLMMD-GEOIPS/geoips/issues/1558
+        if output_checker_plg.outputs_match(
             output_product,
             compare_product,
             **kwargs,

@@ -11,6 +11,9 @@ V2.0.0:  NRL-Monterey, 082025
 
 """
 
+# cspell:ignore GDNBO, GIMGO, GITCO, GMODO, GMTCO, Illum, VIIRSSDRGEO, bname, dset
+# cspell:ignore etime, flist, nans, qflag, slon, udict, vlist
+
 from geoips.interfaces.class_based.readers import BaseReaderPlugin
 
 # Python Standard Libraries
@@ -77,7 +80,7 @@ class ViirsSdrHdf5ReaderPlugin(BaseReaderPlugin):
             return rad_fold, ord_lat, sort_lon
 
         res_band = rad_fold.copy()
-        # mask and indicies of bad data
+        # mask and indices of bad data
         rad_nan_flag = np.isnan(rad_fold)
         nan_mask = np.where(~rad_nan_flag)
 
@@ -221,7 +224,7 @@ class ViirsSdrHdf5ReaderPlugin(BaseReaderPlugin):
         base_flist = list(map(os.path.basename, flist))
         geo_list = [flist[i] for i, j in enumerate(base_flist) if geo_key in j]
         if len(geo_list) == 0:
-            # try to find ellispoid files
+            # try to find ellipsoid files
             LOG.warning("No GEO terrain corrected files found, reverting to ellipsoid.")
             geo_dict = {"SVI": "GIMGO", "SVM": "GMODO"}
             # catch error for DNB files
@@ -408,8 +411,12 @@ class ViirsSdrHdf5ReaderPlugin(BaseReaderPlugin):
         trim_flist = [
             f for f in fnames for v in vlist if "SV" + v in os.path.basename(f)
         ]
+        # group science files by obs time, helps with concatenating in the end
+        tlist = [re.search(r"t\d{7}_e\d{7}", i).group() for i in trim_flist]
+        idx = sorted(range(len(tlist)), key=lambda k: tlist[k])
+        sort_flist = [trim_flist[i] for i in idx]
         # parse all science files
-        for scifile in trim_flist:
+        for scifile in sort_flist:
 
             fn_base = os.path.basename(scifile)
             band_fname = re.search(r"SV\w{1}(\d{2}|\w{2})", fn_base)[0]

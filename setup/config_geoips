@@ -55,6 +55,13 @@ if [[ -z "$GEOIPS_LOGGING_LEVEL" ]]; then
     export GEOIPS_LOGGING_LEVEL="info"
 fi
 
+# Only re-set GEOIPS_TEST_SUPPRESS_PYTEST_FAILED_LOG_CONTENTS if it is not set already.
+if [[ -z "$GEOIPS_TEST_SUPPRESS_PYTEST_FAILED_LOG_CONTENTS" ]]; then
+    # This ensures all pytest outputs go to a single log file, as well as the individual
+    # log files.  For easy error sharing.
+    export GEOIPS_TEST_SUPPRESS_PYTEST_FAILED_LOG_CONTENTS=False
+fi
+
 # This directory should ONLY contain geoips packages - it is used in geoips/filenames/base_paths.py
 # to set up the list of available geoips packages / repos.
 export GEOIPS_PACKAGES_DIR=$GEOIPS_BASEDIR/geoips_packages
@@ -78,43 +85,43 @@ if [[ -z "$GEOIPS_SYSTEM_CACHE_DIR" ]]; then
 fi
 
 if [[ -z "$GEOIPS_CONDA_INSTALL_DIR" ]]; then
-    export GEOIPS_CONDA_INSTALL_DIR=$GEOIPS_DEPENDENCIES_DIR/miniconda3
+    if [[ -d $GEOIPS_DEPENDENCIES_DIR/miniconda3 ]]; then
+        export GEOIPS_CONDA_INSTALL_DIR=$GEOIPS_DEPENDENCIES_DIR/miniconda3
+    else
+        export GEOIPS_CONDA_INSTALL_DIR=$GEOIPS_DEPENDENCIES_DIR/miniforge3
+    fi
 fi
 
 # This uses GEOIPS_DEPENDENCIES_DIR variables, inits and activates conda
 . $GEOIPS_CONFIG_PATH/geoips_conda_init_setup
 
 ######################################################################
-### Data caching and ancillary dataset directories
-export CARTOPY_DATA_DIR=$GEOIPS_ANCILDAT/cartopy_data_dir
-# External package environment variables - without these environment variables set,
-# these packages will write to $HOME/.cache or $HOME/.local.
+### GeoIPS specific Configurations
+# Data caching and ancillary dataset directories
 export GEOIPS_GEOLOCATION_CACHE_BACKEND=zarr
 export GEOIPS_CACHE_DIR=$GEOIPS_SYSTEM_CACHE_DIR/geoips
 export GEOIPS_DATA_CACHE_DIR=$GEOIPS_SYSTEM_CACHE_DIR/geoips
 export GEOIPS_ANCILDAT_AUTOGEN=$GEOIPS_DATA_CACHE_DIR/shortterm/ancildat_autogen
+# Resource tracking options
+# By default do not store GeoIPS checkpoints (this is only applicable to config_based processing)
+export GEOIPS_STORE_CHECKPOINT_STATISTICS=False
+######################################################################
+
+######################################################################
+### External package environment variables
+# By default, these packages will write to $HOME/.cache or $HOME/.local.
+## Cartopy-specific supported environment variables
+export CARTOPY_DATA_DIR=$GEOIPS_ANCILDAT/cartopy_data_dir
+## satpy specific supported environment variables
 export SATPY_DATA_CACHE_DIR=$GEOIPS_SYSTEM_CACHE_DIR/satpy
 export SATPY_CACHE_DIR=$SATPY_DATA_CACHE_DIR/longterm/geolocation
 export SATPY_TMP_DIR=$SATPY_DATA_CACHE_DIR/shortterm/tmp
-# Tell satpy to write cached files out to SATPY_CACHE_DIR
+mkdir -p $SATPY_TMP_DIR
 export SATPY_CACHE_LONLATS=True
 export SATPY_CACHE_SENSOR_ANGLES=True
-######################################################################
-
-# export PYTHONPATH=$GEOIPS_BASEDIR/geoips_packages
-export PATH=$GEOIPS_DEPENDENCIES_DIR/bin:$PATH
-
-############################################################################
-# Everything after this point are optional convenience functions.  Must set
-# GEOIPS_CONFIG_PATH before sourcing.
-############################################################################
-# Convenience variables
-export GEOIPS=$GEOIPS_PACKAGES_DIR/geoips
-export GEOIPS_SETUP=$GEOIPS/setup
-# Determine if GeoIPS plugin registries should be automatically generated at run-time.
-export GEOIPS_REBUILD_REGISTRIES=True
-source $GEOIPS_SETUP/bash_setup/gitall
-
+# Determine if pluginify plugin registries should be automatically generated at run-time.
+export PLUGINIFY_REBUILD_REGISTRIES=True
+export PLUGINIFY_REGISTRY_DIRECTORY=$GEOIPS_DEPENDENCIES_DIR/pluginify_registries
 # In order to use the MTG FCI reader, the HDF5_PLUGIN_PATH is a required environment variable
 # that points to the directory holding the compiled decompression plugin. The satpy
 # documentation notes that 'import hdf5plugin' should be the only requirement to load
@@ -124,6 +131,26 @@ source $GEOIPS_SETUP/bash_setup/gitall
 # is a valid environment variable. We are using the pypi hdf5plugin package, and
 # set HDF5_PLUGIN_PATH to site-packages/hdf5plugin/plugins.
 export HDF5_PLUGIN_PATH=$(realpath $GEOIPS_CONDA_INSTALL_DIR/envs/${GEOIPS_CONDA_ENV_NAME}/lib/python3.1?/site-packages/hdf5plugin/plugins 2>/dev/null)
+######################################################################
+
+######################################################################
+### System-wide env vars
+# export PYTHONPATH=$GEOIPS_BASEDIR/geoips_packages
+export PATH=$GEOIPS_DEPENDENCIES_DIR/bin:$PATH
+export TMPDIR=$GEOIPS_OUTDIRS/scratch/tmp
+mkdir -p $TMPDIR
+######################################################################
+
+############################################################################
+# Everything after this point are optional convenience functions.  Must set
+# GEOIPS_CONFIG_PATH before sourcing.
+############################################################################
+# Convenience variables
+export GEOIPS=$GEOIPS_PACKAGES_DIR/geoips
+export GEOIPS_SETUP=$GEOIPS/setup
+source $GEOIPS_SETUP/bash_setup/gitall
+# Don't escape $ when trying to do tab completion.
+shopt -s direxpand
 
 # Add this temporary helper function that creates a brassy template changelog
 # file, and copies it to the proper location. This will be replaced/removed

@@ -1,3 +1,6 @@
+# # # This source code is subject to the license referenced at
+# # # https://github.com/NRLMMD-GEOIPS.
+
 """Verify scripted plugin calls mixed with manual channel-difference code."""
 
 from __future__ import annotations

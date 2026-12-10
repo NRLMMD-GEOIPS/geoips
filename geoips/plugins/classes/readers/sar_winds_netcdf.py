@@ -3,6 +3,8 @@
 
 """Read derived surface winds from SAR netcdf data."""
 
+# cspell:ignore SOCD, incid, wspd, xfit
+
 from geoips.interfaces.class_based.readers import BaseReaderPlugin
 
 # Python Standard Libraries

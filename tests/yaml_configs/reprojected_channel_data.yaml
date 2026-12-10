@@ -1,0 +1,88 @@
+output_config_type: single_source
+reader_name: geoips_netcdf
+filenames: !ENV ${GEOIPS_TESTDATA_DIR}/test_data_tiny/data/test_goes16_eqc_3km_terminator_20200918T1950Z/*.nc
+resampled_read: True
+
+available_sectors:
+  static:
+    sector_list:
+      # This must match the other geoips/tests/yaml_configs/abi... procflow configs,
+      # and the geoips/tests/scripts/abi.static.Visible.imagery_clean
+      # since they use the same output directory!
+      #   tests/scripts/abi.static.Visible.imagery_clean.sh
+      #   tests/yaml_configs/abi_test_full_zarr_cache_backend.yaml
+      #   tests/yaml_configs/abi_test.yaml
+      - test_goes16_eqc_3km_terminator_20200918T1950Z 
+
+outputs:
+  static_channel:
+    requested_sector_type: static
+    output_formatter: netcdf_xarray
+    output_formatter_kwargs: &netcdf_output_args
+      to_netcdf_kwargs:
+        format: NETCDF4_CLASSIC
+      compression_kwargs:
+        dtype: float32
+        complevel: 5
+        zlib: True
+      use_compression: True
+      clobber: True
+      exclude_variables: ['latitude', 'longitude']
+    filename_formatter: "geoips_netcdf_fname"
+    filename_formatter_kwargs:
+      set_subpath: "test"
+      extra_dict:
+        <<: *netcdf_output_args
+        output_formatter: netcdf_xarray
+    metadata_output_formatter: "metadata_default"
+    metadata_output_formatter_kwargs:
+      include_metadata_filename: True
+      include_all_metadata: True
+      extra_dict:
+        output_formatter_kwargs: *netcdf_output_args
+    metadata_filename_formatter: "geoips_netcdf_fname"
+    metadata_filename_formatter_kwargs:
+      output_type: nc.yaml
+      extra_dict:
+        <<: *netcdf_output_args
+        output_formatter: netcdf_xarray
+      exclude_variables: ['latitude', 'longitude']
+    remove_duplicates: null
+    product_names:
+      - reprojected_channel_data_two_variables
+    minimum_coverage: 25
+    compare_path: !ENV ${GEOIPS_TESTDATA_DIR}/test_data_tiny/data/test_goes16_eqc_3km_terminator_20200918T1950Z_channel_data
+  static_geo:
+    requested_sector_type: static
+    output_formatter: netcdf_xarray
+    output_formatter_kwargs: &netcdf_geo_output_args
+      to_netcdf_kwargs:
+        format: NETCDF4
+      use_compression: auto_uint16
+      clobber: True
+      include_variables: ['latitude', 'longitude']
+    filename_formatter: "geolocation_netcdf_fname"
+    filename_formatter_kwargs:
+      set_subpath: ""
+      extra_dict:
+        <<: *netcdf_geo_output_args
+        output_formatter: netcdf_xarray
+      include_variables: ['latitude', 'longitude']
+    metadata_output_formatter: "metadata_default"
+    metadata_output_formatter_kwargs:
+      include_metadata_filename: True
+      include_all_metadata: True
+      extra_dict:
+        output_formatter_kwargs: *netcdf_geo_output_args
+    metadata_filename_formatter: "geolocation_netcdf_fname"
+    metadata_filename_formatter_kwargs:
+      output_type: nc.yaml
+      extra_dict:
+        <<: *netcdf_geo_output_args
+        output_formatter: netcdf_xarray
+      include_variables: ['latitude', 'longitude']
+    remove_duplicates: null
+    product_names:
+      - reprojected_channel_data_two_variables
+    minimum_coverage: 25
+    compare_path: !ENV ${GEOIPS_TESTDATA_DIR}/test_data_tiny/data/test_goes16_eqc_3km_terminator_20200918T1950Z_geolocation

@@ -1,0 +1,18 @@
+testing:
+- title: 'Update test image output for correct resolution in filenames'
+  description: |
+    * Resolved resolutions always showing up as 0, update test outputs appropriately.
+  files:
+    deleted:
+    - ''
+    moved:
+    - 'tests/integration_tests/tiny_sectors/outputs/test_goeswest_longlat_50km_fulldisk_Test-ABI-B14-Day-Night/20210718.015031.goes-17.abi.Test-ABI-B14-Day-Night.test_goeswest_longlat_50km_fulldisk.97p56.noaa.0p0.png -> tests/integration_tests/tiny_sectors/outputs/test_goeswest_longlat_50km_fulldisk_Test-ABI-B14-Day-Night/20210718.015031.goes-17.abi.Test-ABI-B14-Day-Night.test_goeswest_longlat_50km_fulldisk.97p56.noaa.53p7.png'
+    - 'tests/integration_tests/tiny_sectors/outputs/test_goeseast_longlat_50km_fulldisk_Test-ABI-B14-Day-Night/20200918.195020.goes-16.abi.Test-ABI-B14-Day-Night.test_goeseast_longlat_50km_fulldisk.97p56.noaa.0p0.png -> tests/integration_tests/tiny_sectors/outputs/test_goeseast_longlat_50km_fulldisk_Test-ABI-B14-Day-Night/20200918.195020.goes-16.abi.Test-ABI-B14-Day-Night.test_goeseast_longlat_50km_fulldisk.97p56.noaa.53p7.png'
+    - 'tests/outputs/abi.static.Infrared.imagery_clean.low_memory/20200918.195020.goes-16.abi.Infrared.test_goeseast_longlat_50km_fulldisk.68p07.noaa.0p0.png -> tests/outputs/abi.static.Infrared.imagery_clean.low_memory/20200918.195020.goes-16.abi.Infrared.test_goeseast_longlat_50km_fulldisk.68p07.noaa.53p7.png'
+    added:
+    - ''
+    modified:
+    - ''
+  date:
+    start: 2026-12-02
+    finish: 2026-12-02

@@ -33,10 +33,12 @@ Dataset information::
               }
 """
 
+# cspell:ignore MTIFs, Qprecip, Uncal, hhmmse, yrmody
+
 from geoips.interfaces.class_based.readers import BaseReaderPlugin
 
 # Python Standard Libraries
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 import logging
 from os.path import basename
 
@@ -175,15 +177,23 @@ class ImergHdf5ReaderPlugin(BaseReaderPlugin):
         rrErr = np.squeeze(rrErr)
         IRrr = np.squeeze(IRrr)
 
+        units = fileobj["Grid"]["time"].attrs["units"]
+        # Support h5py versions / file encodings that return bytes, NumPy bytes, or str.
+        if isinstance(units, bytes):
+            units = units.decode("utf-8")
+        else:
+            units = str(units)
+
         # Deal with potential epoch time changes in data file
         # The "seconds since" point changed from 1970-01-01 in V06B to 1980-01-06 in
         # V07B
         seconds_since_datetime = datetime.strptime(
-            fileobj["Grid"]["time"].attrs["units"].astype(str),
+            units,
             "seconds since %Y-%m-%d %H:%M:%S UTC",
-        )
-        epoch_delta = seconds_since_datetime - datetime(1970, 1, 1)
-        start_dt = datetime.fromtimestamp(fileobj["Grid"]["time"][...][0]) + epoch_delta
+        ).replace(tzinfo=timezone.utc)
+
+        start_seconds = float(fileobj["Grid"]["time"][0])
+        start_dt = seconds_since_datetime + timedelta(seconds=start_seconds)
 
         # NOTE: HQobservationTime is used for V06B V06C V06D V06E data through
         # 31 May 2024 and MWobservationTime is for V07 data beginning 1 June 2024
@@ -201,6 +211,12 @@ class ImergHdf5ReaderPlugin(BaseReaderPlugin):
                 )
             )
 
+        # GeoIPS is generally timezone naive - after getting the correct time, switch
+        # back to timezone naive for compatibility with the rest of GeoIPS (e.g.,
+        # area definitions are timezone naive, and comparisons will fail if output of
+        # reader is timezone aware)
+        start_dt = start_dt.replace(tzinfo=None)
+        end_dt = end_dt.replace(tzinfo=None)
         # close the h5 object
         fileobj.close()
 

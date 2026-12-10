@@ -13,6 +13,7 @@ from typing import Sequence
 import numpy as np
 import rasterio
 from rasterio.errors import RasterioIOError
+from PIL import Image
 
 from geoips.interfaces.class_based.output_checkers import BaseOutputCheckerPlugin
 from geoips.commandline.log_setup import log_with_emphasis
@@ -165,6 +166,7 @@ class GeotiffOutputCheckerPlugin(BaseOutputCheckerPlugin):
         message: str,
         output_product: str,
         compare_product: str,
+        diff_product: str,
         additional_info: Sequence[str] = (),
     ) -> None:
         """Log a mismatch between two products.
@@ -185,6 +187,7 @@ class GeotiffOutputCheckerPlugin(BaseOutputCheckerPlugin):
             message,
             f"output_product: {output_product}",
             f"compare_product: {compare_product}",
+            f"diff_product: {diff_product}",
             *additional_info,
         )
 
@@ -218,6 +221,100 @@ class GeotiffOutputCheckerPlugin(BaseOutputCheckerPlugin):
         """
         with rasterio.open(filepath, "w", **profile) as dst:
             dst.write(data)
+
+    def _write_geotiff_diff(
+        self,
+        output_data: np.ndarray,
+        compare_data: np.ndarray,
+        diff_path: Path,
+        *,
+        display_band: int = 0,
+        rtol: float = 0.0,
+        atol: float = 0.0,
+    ) -> int:
+        """Write a grayscale GeoTIFF with differing pixels highlighted in red.
+
+        Parameters
+        ----------
+        output_data, compare_data
+            Arrays shaped as (bands, rows, columns).
+        compare_profile
+            Rasterio profile used to retain geospatial metadata.
+        diff_path
+            Destination for the RGB diff GeoTIFF.
+        display_band
+            Zero-based band used to create the grayscale background.
+        rtol, atol
+            Relative and absolute tolerances for floating-point comparison.
+
+        Returns
+        -------
+        int
+            Number of spatial pixels that differ in one or more bands.
+        """
+        if output_data.shape != compare_data.shape:
+            raise ValueError(
+                f"Raster shapes differ: " f"{output_data.shape} != {compare_data.shape}"
+            )
+
+        if not 0 <= display_band < compare_data.shape[0]:
+            raise ValueError(f"Invalid display band: {display_band}")
+
+        # Compare every band. A spatial pixel is different if any band differs.
+        if np.issubdtype(output_data.dtype, np.floating) or np.issubdtype(
+            compare_data.dtype, np.floating
+        ):
+            equal = np.isclose(
+                output_data,
+                compare_data,
+                rtol=rtol,
+                atol=atol,
+                equal_nan=True,
+            )
+        else:
+            equal = output_data == compare_data
+
+        diff_mask = ~np.all(equal, axis=0)
+        different_pixel_count = int(np.count_nonzero(diff_mask))
+
+        # Convert the selected comparison band to an 8-bit grayscale image.
+        gray_source = compare_data[display_band].astype(np.float64)
+        valid = np.isfinite(gray_source)
+
+        gray = np.zeros(gray_source.shape, dtype=np.uint8)
+
+        if np.any(valid):
+            # Percentile stretching makes outliers less likely to wash out the
+            # visualization. Replace with known min/max values if appropriate.
+            low, high = np.percentile(gray_source[valid], (2.0, 98.0))
+
+            if high > low:
+                scaled = (gray_source[valid] - low) / (high - low)
+                gray[valid] = np.clip(scaled * 255, 0, 255).astype(np.uint8)
+            else:
+                # Constant-valued valid raster.
+                gray[valid] = 128
+
+        # Pillow expects (rows, columns, channels).
+        diff_image = np.repeat(gray[:, :, np.newaxis], 3, axis=2)
+
+        # Highlight differing pixels in red.
+        diff_image[diff_mask] = (255, 0, 0)
+
+        diff_path = Path(diff_path)
+
+        if diff_path.suffix.lower() != ".png":
+            diff_path = diff_path.with_suffix(".png")
+
+        diff_path.parent.mkdir(parents=True, exist_ok=True)
+
+        Image.fromarray(diff_image, mode="RGB").save(
+            diff_path,
+            format="PNG",
+            optimize=True,
+        )
+
+        return different_pixel_count
 
     def _create_noisy_data(
         self, data: np.ndarray, scale: float, rng: np.random.Generator
@@ -266,6 +363,13 @@ class GeotiffOutputCheckerPlugin(BaseOutputCheckerPlugin):
             output_data, output_profile = self._read_geotiff(output_path)
             compare_data, compare_profile = self._read_geotiff(compare_path)
 
+            diff_path = self.get_out_diff_fname(
+                compare_path, output_path, flag="exact_"
+            )
+            diff_path = Path(diff_path)
+            if diff_path.suffix.lower() != ".png":
+                diff_path = diff_path.with_suffix(".png")
+
             if not self._compare_metadata(output_profile, compare_profile):
                 self._log_mismatch(
                     "BAD GeoTIFFs metadata does NOT match",
@@ -282,7 +386,16 @@ class GeotiffOutputCheckerPlugin(BaseOutputCheckerPlugin):
                     "BAD GeoTIFFs do NOT match",
                     output_product,
                     compare_product,
+                    diff_path,
                     (f"max_diff: {max_diff}", f"mean_diff: {mean_diff}"),
+                )
+                self._write_geotiff_diff(
+                    output_data,
+                    compare_data,
+                    diff_path,
+                    display_band=0,
+                    rtol=1e-5,
+                    atol=1e-8,
                 )
                 return False
 
@@ -311,6 +424,13 @@ class GeotiffOutputCheckerPlugin(BaseOutputCheckerPlugin):
         int
             Binary code: 0 if all comparisons were completed successfully.
         """
+        # NOTE The "call" method on the output checkers should really just be the
+        # "outputs_match" method, and should take a single current output and a single
+        # compare output file (not the full path to the directory of all outputs, and
+        # the list of all current outputs). The individual output checkers should just
+        # do a one to one comparison, not attempt to compare all outputs in the run,
+        # since different outputs in the same run are usually different types.
+        # https://github.com/NRLMMD-GEOIPS/geoips/issues/1558
         return self.compare_outputs(compare_path, output_products)
 
     def _setup_test_directory(self, test_data_dir: str) -> Path:

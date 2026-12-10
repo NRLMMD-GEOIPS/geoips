@@ -3,6 +3,8 @@
 
 """Read derived surface winds from REMSS WINDSAT netcdf data."""
 
+# cspell:ignore wsat
+
 from geoips.interfaces.class_based.readers import BaseReaderPlugin
 
 # Python Standard Libraries

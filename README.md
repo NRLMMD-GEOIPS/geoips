@@ -1,3 +1,6 @@
+    # # # This source code is subject to the license referenced at
+    # # # https://github.com/NRLMMD-GEOIPS.
+
 GeoIPS Base Package
 ====================
 
@@ -63,6 +66,7 @@ environment with all optional dependencies — see the installation guide
 [mac](./docs/source/getting-started/installing/mac_with_conda.rst),
 [windows](./docs/source/getting-started/installing/windows_with_conda.rst)).
 The quick installs above are a more basic, pip-based path intended for "expert" users.
+
 
 Creating your own GeoIPS Plugin
 -------------------------------

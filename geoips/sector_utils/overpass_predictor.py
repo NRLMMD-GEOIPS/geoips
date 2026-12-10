@@ -101,8 +101,20 @@ def floor_minute(datetime_obj):
     return datetime_obj - timedelta(seconds=second, microseconds=micro)
 
 
-def calculate_overpass(tle, observer_lat, observer_lon, date, satellite_name):
+def calculate_overpass(
+    tle,
+    observer_lat,
+    observer_lon,
+    start_datetime,
+    satellite_name,
+    actual_datetime=None,
+    number_points_in_satellite_path=10,
+):
     """Calculate next overpass for a satellite at an observer location and time.
+
+    Additionally, if a number of points are specified, for polar orbiters, calculate
+    the satellite sublon, sublat, elevation at equally spaced times between the
+    satellite rise and set times relative to the observer.
 
     Parameters
     ----------
@@ -112,37 +124,47 @@ def calculate_overpass(tle, observer_lat, observer_lon, date, satellite_name):
         observer latitude
     observer_lon : float
         observer longitude
-    date : datetime.datetime
-        start time for next overpass
+    start_datetime: datetime.datetime
+        start time to begin checking for next overpass (overpasses will all be found
+        on or after this time)
     satellite_name : str
         name of satellite
+    actual_datetime : datetime.datetime, default None
+        If specified, the actual time of the event.  This can be used to filter out
+        overpasses that do not have coverage at a specific time over a sector.
+    number_points_in_satellite_path : int, default 10
+        If defined, calculate satellite lat/lon/alt at specified number of points
+        between rise and set. ONLY used for polar orbiters (since geostationary
+        don't move).
 
     Returns
     -------
     dict
         next overpass information
     """
-    sector = ephem.Observer()
-    sector.lon = str(observer_lon)
-    sector.lat = str(observer_lat)
-    sector.date = date.strftime("%Y/%m/%d %H:%M:%S")
-    sector.elevation = 0.0
+    # Here we are assuming a location at sea level, though we could pass observer_elev
+    # in as well.
+    observer = ephem.Observer()
+    observer.lon = str(observer_lon)
+    observer.lat = str(observer_lat)
+    observer.date = start_datetime.strftime("%Y/%m/%d %H:%M:%S")
+    observer.elevation = 0.0
     moon = ephem.Moon()
     sun = ephem.Sun()
-    moon.compute(sector)
-    sun.compute(sector)
+    moon.compute(observer)
+    sun.compute(observer)
     if not sun.rise_time:
         LOG.info(
             "%s:Something went wrong when calculating sun rise time for %s!",
             satellite_name,
-            date,
+            start_datetime,
         )
         return None
     if not sun.set_time:
         LOG.info(
             "%s:Something went wrong when calculating sun set time for %s!",
             satellite_name,
-            date,
+            start_datetime,
         )
         return None
     sunrise = sun.rise_time.datetime()
@@ -150,41 +172,66 @@ def calculate_overpass(tle, observer_lat, observer_lon, date, satellite_name):
     if sunset <= sunrise:
         sunset += timedelta(days=1)
     opass_info = {
-        "check datetime": date,
+        "check datetime": start_datetime,
         "sunrise": sunrise,
         "sunset": sunset,
         "moon phase": moon.phase,
     }
     try:
-        opass = sector.next_pass(tle)
+        # This is where the magic happens. Ephem is finding the next overpass of the
+        # satellite specified by the tle relative to the observer.  This is how we
+        # find the appropriate time where the satellite actually has coverage.
+        opass = observer.next_pass(tle)
         is_geostationary = False
         max_alt_time = floor_minute(opass[2].datetime())
         opass_info["rise time"] = floor_minute(opass[0].datetime())
+        opass_info["set time"] = floor_minute(opass[4].datetime())
+        if actual_datetime and (
+            actual_datetime < opass_info["rise time"]
+            or actual_datetime > opass_info["set time"]
+        ):
+            LOG.info("No coverage at time %s skipping", actual_datetime)
+            LOG.info(
+                "Overpass rise and set: %s to %s",
+                opass_info["rise time"],
+                opass_info["set time"],
+            )
+            return None
+        else:
+            LOG.info("Coverage at time %s!", actual_datetime)
         opass_info["max altitude time"] = max_alt_time
         opass_info["max altitude"] = opass[3]
-        opass_info["set time"] = floor_minute(opass[4].datetime())
         opass_info["is daytime"] = (max_alt_time >= sunrise) & (max_alt_time < sunset)
         opass_info["is geostationary"] = False
     except ValueError as resp:
+        # This is the error pyephem returns if you attempt to calculate the next
+        # overpass for geostationary:
+        # ValueError: that satellite appears to be circumpolar and so will never cross
+        # the horizon
         if "circumpolar" in str(resp):
             is_geostationary = True
+            # Do we know for sure it is above the horizon?
             is_above_horizon = True
         else:
             # LOG.info(resp)
             return None
-        opass_info["rise time"] = date
-        opass_info["max altitude time"] = date
-        opass_info["max altitude"] = date
-        opass_info["set time"] = date
+        geodate = start_datetime
+        if actual_datetime:
+            geodate = actual_datetime
+        opass_info["rise time"] = geodate
+        opass_info["max altitude time"] = geodate
+        opass_info["set time"] = geodate
         opass_info["is geostationary"] = is_geostationary
         opass_info["above horizon"] = is_above_horizon
-        opass_info["is daytime"] = (date >= sunrise) & (date < sunset)
+        opass_info["is daytime"] = (start_datetime >= sunrise) & (
+            start_datetime < sunset
+        )
     except AttributeError as resp:
         LOG.info(
             "%s: Something when wrong with calculating the next overpass for %s "
             "(AttributeError)",
             satellite_name,
-            date,
+            start_datetime,
         )
         LOG.debug(resp)
         return None
@@ -193,25 +240,82 @@ def calculate_overpass(tle, observer_lat, observer_lon, date, satellite_name):
             "%s: Something when wrong with calculating the next overpass for %s "
             "(TypeError)",
             satellite_name,
-            date,
+            start_datetime,
         )
         LOG.debug(resp)
         return None
     if is_geostationary:
-        tle.compute(sector)
+        # If we are geostationary, just determine the satellite location relative to
+        # the observer.
+        tle.compute(observer)
     else:
+        # If we are polar orbiter, then we must compute the satellite location at a
+        # specific time, since we are moving.  Here we are arbitrarily choosing the
+        # max altitude time to calculate what we call sublon and sublat.
         tle.compute(opass_info["max altitude time"])
+    # Original fields, pertaining to max alt
     opass_info["sublon"] = math.degrees(tle.sublong)
     opass_info["sublat"] = math.degrees(tle.sublat)
+    opass_info["max altitude"] = tle.elevation
     ptsatdeg = spherical_geometry.Coordinate(
         lon=opass_info["sublon"], lat=opass_info["sublat"]
     )
     ptsecdeg = spherical_geometry.Coordinate(
-        lon=math.degrees(sector.lon), lat=math.degrees(sector.lat)
+        lon=math.degrees(observer.lon), lat=math.degrees(observer.lat)
     )
     earth_radius_km = 6730.0
     cpa_km = ptsatdeg.distance(ptsecdeg) * earth_radius_km
     opass_info["closest pass approach (km)"] = cpa_km
+
+    # Explicit / expanded fields. Do not change or remove any of the above fields
+    # for backwards compatibility.
+    opass_info["observer lon"] = math.degrees(observer.lon)
+    opass_info["observer lat"] = math.degrees(observer.lat)
+    opass_info["observer date"] = start_datetime
+    opass_info["observer elev"] = observer.elevation
+    opass_info["satellite date at max"] = opass_info["max altitude time"]
+    opass_info["satellite elev at max"] = tle.elevation
+    opass_info["satellite sublon at max"] = math.degrees(tle.sublong)
+    opass_info["satellite sublat at max"] = math.degrees(tle.sublat)
+    if not is_geostationary:
+        tle.compute(opass_info["rise time"])
+        # We are just grabbing the satellite lat/lon/alt at 3 times when it is in view
+        # of the "observer" (which is effectively the center of the sector for the
+        # sector based overpasses, or one of the grid of observers for large sectors).
+        # Ephem is based proximity to a single observer, so we always determine
+        # sector coverage by selecting points within the sector to determine proximity
+        # to the satellite overpass.  Ephem calculates the rise time, time at max
+        # alt, and set time.
+        opass_info["satellite date at rise"] = opass_info["rise time"]
+        opass_info["satellite elev at rise"] = tle.elevation
+        opass_info["satellite sublon at rise"] = math.degrees(tle.sublong)
+        opass_info["satellite sublat at rise"] = math.degrees(tle.sublat)
+        tle.compute(opass_info["set time"])
+        opass_info["satellite date at set"] = opass_info["set time"]
+        opass_info["satellite elev at set"] = tle.elevation
+        opass_info["satellite sublon at set"] = math.degrees(tle.sublong)
+        opass_info["satellite sublat at set"] = math.degrees(tle.sublat)
+        # For polar orbiters, if we requested a specific number of points along the
+        # satellites path, calculate them here and store in the "satellite path"
+        # key.
+        if number_points_in_satellite_path:
+            start = opass_info["satellite date at rise"]
+            end = opass_info["satellite date at set"]
+            total_time = end - start
+            spacing = total_time / number_points_in_satellite_path
+            curr_time = start
+            opass_info["satellite path"] = []
+            for ii in range(number_points_in_satellite_path):
+                curr_time += spacing
+                tle.compute(curr_time)
+                curr_info = {
+                    "satellite date": curr_time,
+                    "satellite sublat": math.degrees(tle.sublat),
+                    "satellite sublon": math.degrees(tle.sublong),
+                    "satellite elev": tle.elevation,
+                }
+                opass_info["satellite path"] += [curr_info]
+
     return opass_info
 
 
@@ -279,7 +383,11 @@ def predict_satellite_overpass(
     satellite_tle,
     area_def,
     start_datetime,
+    actual_datetime=None,
+    end_datetime=None,
     observer_spacing=50,
+    number_points_in_satellite_path=10,
+    strict=True,
 ):
     """Estimate next satellite overpass information with ephem.
 
@@ -293,11 +401,29 @@ def predict_satellite_overpass(
         dictionary holding satellite tle line1 and line2 data
     area_def : pyresample AreaDefinition
         area definition
-    start_datetime :datetime.datetime
+    start_datetime : datetime.datetime
         start time to find the next available overpass
-    observer_spacing : float
+    actual_datetime : datetime.datetime, default None
+        If specified, the time of the event.  This can be used to filter out
+        overpasses that do not have coverage at a specific time over a sector.
+        Used in conjuction with strict and end_datetime this will find all
+        overpasses between a start and end datetime, then get the overpass with
+        coverage over actual_datetime. If strict is false, and end_datetime is
+        still specified, the closest overpass with be returned.
+    end_datetime : datetime.datetime
+        end time to find all available overpass. A full list of dicts with multiple
+        overpasses for each satellite is returned when both start_datetime and
+        end_datetime are defined. If end_datetime is not defined, only a single
+        overpass for each satellite is returned.
+    observer_spacing : float, default 50
         Spacing (degrees) between observer points in sector. If domain exceeds the
         specified spacing, multiple observer are automatically added across the sector.
+    number_points_in_satellite_path : int, default 10
+        Number of points to return in the satellite path between rise and set time of
+        the overpass.
+    strict : bool, default True
+        Used with end_datetime and actual_datetime arguments, returns only overpass
+        if it occurs within the acutal_datetime.
 
     Returns
     -------
@@ -324,7 +450,13 @@ def predict_satellite_overpass(
     for i, observer in enumerate(observers):
         observer_lat, observer_lon = observer
         opass_info = calculate_overpass(
-            tle, observer_lat, observer_lon, start_datetime, satellite_name
+            tle,
+            observer_lat,
+            observer_lon,
+            start_datetime,
+            satellite_name,
+            actual_datetime=actual_datetime,
+            number_points_in_satellite_path=number_points_in_satellite_path,
         )
         if isinstance(opass_info, type(None)):
             # Either something went wrong in the predictor, or found a
@@ -339,11 +471,87 @@ def predict_satellite_overpass(
         )
         if opass_key not in overpasses:
             overpasses[opass_key] = opass_info
+
+    if end_datetime is not None:
+        # iterate through overpasses till we reach end datetime
+        if len(overpasses) == 0:
+            nxt_datetime = start_datetime
+            LOG.info("No inital overpass was found, iterating till end datetime.")
+        else:
+            nxt_datetime = list(overpasses.values())[0]["satellite path"][-1][
+                "satellite date"
+            ]
+
+        while end_datetime > nxt_datetime:
+            LOG.info("Iterating for next overpass at {}".format(nxt_datetime))
+            for i, observer in enumerate(observers):
+                observer_lat, observer_lon = observer
+                opass_info = calculate_overpass(
+                    tle,
+                    observer_lat,
+                    observer_lon,
+                    nxt_datetime,
+                    satellite_name,
+                    number_points_in_satellite_path=number_points_in_satellite_path,
+                )
+                if isinstance(opass_info, type(None)):
+                    # Either something went wrong in the predictor, or found a
+                    # geostationary satellite that does not overpass the sector, ever!
+                    continue
+                opass_key = "_".join(
+                    [
+                        satellite_name,
+                        adef_name,
+                        opass_info["max altitude time"].strftime("%Y%m%dT%H%MZ"),
+                    ]
+                )
+                if opass_key not in overpasses.keys():
+                    overpasses[opass_key] = opass_info
+                else:
+                    overpasses[opass_key]["satellite path"].extend(
+                        opass_info["satellite path"]
+                    )
+                if (actual_datetime is not None) and strict:
+                    # check if acutal datetime is in the overpass, if so return it
+                    if (
+                        actual_datetime > opass_info["rise time"]
+                        and actual_datetime < opass_info["set time"]
+                    ):
+                        return {opass_key: opass_info}
+
+            # update the time
+            nxt_datetime = list(overpasses.values())[-1]["satellite path"][-1][
+                "satellite date"
+            ]
+        if (actual_datetime is not None) and (not strict):
+            # just return the closest overpass
+            best_key = min(
+                overpasses,
+                key=lambda x: abs(overpasses[x]["max altitude time"] - actual_datetime),
+            )
+            LOG.info(
+                "Found closest overpass {} for actual datetime at {}".format(
+                    best_key, actual_datetime
+                )
+            )
+            return {best_key: overpasses[best_key]}
+
+        elif (actual_datetime is not None) and strict:
+            # probably didn't get the closest time
+            LOG.warning("No overpass found in acutal_datetime with with strict as True")
+            return {}
     return overpasses
 
 
 def predict_overpass_area_def(
-    tlefile, area_definition, satellite_list, start_datetime, observer_spacing=50
+    tlefile,
+    area_definition,
+    satellite_list,
+    start_datetime,
+    actual_datetime=None,
+    end_datetime=None,
+    observer_spacing=50,
+    number_points_in_satellite_path=10,
 ):
     """Predict satellite overpass for an area_definition.
 
@@ -356,10 +564,21 @@ def predict_overpass_area_def(
     satellite_list : list
         list of satellites to predict the overpass times
     start_datetime : datetime.datetime
-        start time to find the next available overpass
+        start time after which to find the next available overpasses
+    actual_datetime : datetime.datetime, default None
+        If specified, the actual time of the event.  This can be used to filter out
+        overpasses that do not have coverage at a specific time over a sector.
+    end_datetime : datetime.datetime
+        end time to find all available overpass. A full list of dicts with multiple
+        overpasses for each satellite is returned when both start_datetime and
+        end_datetime are defined. If end_datetime is not defined, only a single
+        overpass for each satellite is returned.
     observer_spacing : float
         Spacing (degrees) between observer points in sector. If domain exceeds the
         specified spacing, multiple observer are automatically added across the sector.
+    number_points_in_satellite_path: int
+        Number of points to return in the satellite path between rise and set time of
+        the overpass.
 
     Returns
     -------
@@ -378,7 +597,10 @@ def predict_overpass_area_def(
             sat_tle,
             area_definition,
             start_datetime,
+            actual_datetime=actual_datetime,
+            end_datetime=end_datetime,
             observer_spacing=observer_spacing,
+            number_points_in_satellite_path=number_points_in_satellite_path,
         )
         if next_overpass:
             area_def_overpasses[satellite] = next_overpass

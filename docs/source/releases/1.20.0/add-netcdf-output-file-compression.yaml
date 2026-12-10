@@ -1,0 +1,64 @@
+bug fixes:
+- title: 'Update single source procflow to not fail if output file lists dont match'
+  description: |
+    Single source procflow no longer requires passing in a complete explicit list of
+    expected products.  Replaced all raise ValueError instances when the expected
+    products do not match the actual products with warnings.
+
+    Additionally, the final list of products at the end was explicitly being set to
+    the pre-determined expected products, not what was actually produced.  Add in the
+    extra products that were returned from the output formatters, to ensure they are
+    included in the list of produced files at the end.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/plugins/modules/procflows/single_source.py'
+  date:
+    start: 2026-09-20
+    finish: 2026-09-24
+enhancement:
+- title: 'Allow output file compression.'
+  description: |
+    Add utility that allows compressing the output file itself, and enable for netcdf
+    output formatters. Created the compress_output function as a separate utility
+    to allow easily adding it to additional output formatters.
+
+    Also fixed a bug where netcdf output formatters were not actually returning
+    the products that were produced, but only the list that was passed in.
+
+    Ensure zipfile is using compression!
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - 'geoips/plugins/modules/output_formatters/utils/output_file_compression.py'
+    modified:
+    - 'geoips/plugins/modules/output_formatters/netcdf_geoips.py'
+    - 'geoips/plugins/modules/output_formatters/netcdf_xarray.py'
+  date:
+    start: 2026-09-20
+    finish: 2026-09-24
+- title: 'Add set_subpath support for geoips_fname and geotiff_fname'
+  description: |
+    Allow specifying explicit subpath for geoips_fname and geotiff_fname (overriding
+    the full path)
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/plugins/modules/filename_formatters/geoips_fname.py'
+    - 'geoips/plugins/modules/filename_formatters/geotiff_fname.py'
+  date:
+    start: 2026-09-20
+    finish: 2026-09-24

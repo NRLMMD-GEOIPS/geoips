@@ -1,0 +1,17 @@
+testing:
+- title: 'Add geotiff output diff image for output checker'
+  description: |
+    * Lost geotiff output diff image with class-based update, add it back in so we can
+      better evaluate geotiff diffs.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/plugins/classes/output_checkers/geotiff.py'
+  date:
+    start: 2026-11-30
+    finish: 2026-11-30

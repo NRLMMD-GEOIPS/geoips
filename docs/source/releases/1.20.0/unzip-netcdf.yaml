@@ -1,0 +1,22 @@
+enhancement:
+- title: 'Add capability for netcdf reader to unzip compressed output'
+  description: |
+    Add capability for netcdf readers to unzip compressed output
+    
+    * add reader kwargs, unzip and unzip_path, to allow the user to decide if reader
+      will decompress output and to which directory it will extract to 
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/plugins/modules/readers/geoips_3d_netcdf.py'
+    - 'geoips/plugins/modules/readers/geoips_netcdf.py'
+  related-issue:
+    internal: geoips#47
+  date:
+    start: 2026-10-29
+    finish: 2026-10-29

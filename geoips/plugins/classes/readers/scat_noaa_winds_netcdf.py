@@ -3,6 +3,8 @@
 
 """Read derived surface winds from KNMI scatterometer netcdf data."""
 
+# cspell:ignore KNMI, NUMROWS, ambs, ical, ufuncs
+
 from geoips.interfaces.class_based.readers import BaseReaderPlugin
 
 # Python Standard Libraries
@@ -64,7 +66,13 @@ class ScatNoaaWindsNetcdfReaderPlugin(BaseReaderPlugin):
         # Convert TAI to UTC manually
         # Manually construct the time array, since xarray cannot auto decode these data
         # Seconds since time is w.r.t. 1990-01-01, need to offset 20 years
+        # This one works for Mindy? With no changes to the outputs.
         time_array = wind_xarray.time_seconds.data
+        # time_seconds is stored as float32, so cast to float64 before converting.
+        # Otherwise some pandas versions (e.g. 2.x) apply the origin offset in
+        # float32 precision, which can shift times by up to 64 seconds.
+        # This one works for Gwyn? Does Gwyn have locally modified outputs?
+        # time_array = wind_xarray.time_seconds.data.astype("float64")
         og_shape = time_array.shape
         utc_time = to_datetime(
             time_array.ravel(), origin=Timestamp("1990-01-01"), unit="s"

@@ -3,6 +3,9 @@
 
 """Standard GeoIPS xarray dictionary based FCI NetCDF data reader."""
 
+# cspell:ignore GEOLL, VNIR, dkey, dset, gchan, getncattr, gkey, gvar, idxs, ncattrs
+# cspell:ignore ncvar, rchan, rchans, smeta, sval, unneed, xarr
+
 from geoips.interfaces.class_based.readers import BaseReaderPlugin
 
 from datetime import datetime, timedelta
@@ -429,7 +432,7 @@ class FciNetcdfReaderPlugin(BaseReaderPlugin):
         all_attrs["area_id"] = area_id
         return all_attrs
 
-    def load_metadata_single_file(self, fci_file, group=None, variable=None):
+    def load_ncdf_metadata(self, fci_file, group=None, variable=None):
         """Load metadata from an FCI file.
 
         Parameters
@@ -438,7 +441,7 @@ class FciNetcdfReaderPlugin(BaseReaderPlugin):
             Full file path to file
         group : str, optional
             Name of group to load attributes, by default None
-        variable : _type_, optional
+        variable : str, optional
             Name of variable to load attributes, by default None
 
         Returns
@@ -464,8 +467,77 @@ class FciNetcdfReaderPlugin(BaseReaderPlugin):
                     all_meta_attrs[key] = val
         return all_meta_attrs
 
+    def load_metadata_single_file(self, fci_file, group=None, variable=None, cached={}):
+        """Load metadata from an FCI file.
+
+        Parameters
+        ----------
+        fci_file : str
+            Full file path to file
+        group : str, optional
+            Name of group to load attributes, by default None
+        variable : str, optional
+            Name of variable to load attributes, by default None
+        cached : dict, optional
+            Cached metadata for a given scan time
+
+        Returns
+        -------
+        dict
+            All metadata attrs for group/variable
+        """
+        # Okay - story time. Gather close and gather 'round to hear the rationale for adding
+        # the ability to cache metadata for an FCI scan time. Typically extracting the
+        # file metadata is quick, but for FCI it can take ~1 second. That doesn't sound like
+        # much, but the reader interface will loop through all files to determine if
+        # multiple scan times were passed to the GeoIPS. There are 41 files for a single
+        # scan time, so that adds ~41 seconds of overhead. The problem is exacerbated when
+        # processing multiple sectors, since the metadata will be gathered for each sector.
+        # We can probably fix that upstream, but we can negate this overhead by simply
+        # caching the metadata for a given scan time from a single file. This may cause some
+        # issues with the overall start and end time when passing multiple scan times, but
+        # shouldn't change any behaviour when processing a single scan time (on the first
+        # pass, the FCI reader will use the TAIL file to grab the metadata, which contains
+        # the correct start/end times).  A couple of notes:
+        #    1. In order to use the caching ability, we need to parse the FCI file names. If
+        #       the FCI files are not in their standard naming format, the metadata will not
+        #       be cached and we'll need to open every single file (not ideal, but at least
+        #       we won't break the existing functionality...in theory).
+        #    2. The cached dictionary is ONLY UPDATED THROUGH REFERENCE. You will not see a
+        #       "cached" variable passed as a kwarg anywhere in the reader, but the data
+        #        added to the dictionary by this function will persist during runtime.
+        # Hope this all makes sense - happy metadata gathering!
+        fci_file_name = Path(fci_file).name
+        LOG.info("Grabbing metadata for %s", fci_file_name)
+        if cached:
+            try:
+                start_datetime = datetime.strptime(
+                    fci_file_name.split("_")[-7], "%Y%m%d%H%M%S"
+                )
+            except ValueError:
+                return self.load_ncdf_metadata(fci_file, group=group, variable=variable)
+            date_time_position = (
+                start_datetime.replace(second=0)
+                - timedelta(minutes=start_datetime.minute % 10)
+            ).strftime("%Y%m%d%H%M%S")
+            if date_time_position in cached.keys():
+                LOG.info("Using cached metadata for %s", date_time_position)
+                all_meta_attrs = cached[date_time_position]
+            else:
+                all_meta_attrs = self.load_ncdf_metadata(
+                    fci_file, group=group, variable=variable
+                )
+                cached[date_time_position] = all_meta_attrs
+        else:
+            all_meta_attrs = self.load_ncdf_metadata(
+                fci_file, group=group, variable=variable
+            )
+            date_time_position = all_meta_attrs["date_time_position"]
+            cached[date_time_position] = all_meta_attrs
+        return all_meta_attrs
+
     def get_ncattrs(self, fci_file, group=""):
-        """Lightweight function to quickly return the attrs for a group in a netCDF file."""  # NOQA
+        """Lightweight function to quickly return the attrs for a group in a netCDF file."""
         with ncdf.Dataset(fci_file, "r") as ds:
             attrs = {x: ds[group].getncattr(x) for x in ds[group].ncattrs()}
         return attrs
@@ -600,7 +672,7 @@ class FciNetcdfReaderPlugin(BaseReaderPlugin):
                 )
 
         # Temporarily convert reflectances from % ranging from 0-100 to 0-1
-        # This is required until gamma correction can handle reflecances from 0-100
+        # This is required until gamma correction can handle reflectances from 0-100
         # This will happen when all readers return reflectance ranging from 0-100
         for dkey in list(xr.variables.keys()):
             if "Ref" in dkey:
@@ -695,7 +767,6 @@ class FciNetcdfReaderPlugin(BaseReaderPlugin):
         dataset_name,
         start_datetime,
         end_datetime,
-        solar_zenith_angle,
         line_inds=None,
         sample_inds=None,
         earth_sun_distance_km=None,
@@ -750,15 +821,21 @@ class FciNetcdfReaderPlugin(BaseReaderPlugin):
             )
         brf = np.empty(shape=R.shape)
         pi = np.pi  # NOQA
-        cos_sol_zen_ang = np.cos(np.deg2rad(solar_zenith_angle))  # NOQA
-        ne.evaluate("(pi * R * d_t**2) / (Ir * cos_sol_zen_ang)", out=brf)
+
+        ne.evaluate("(pi * R * d_t**2) / Ir", out=brf)
         brf_xarr = xarray.DataArray(
             brf,
             coords={"y": R.coords["y"], "x": R.coords["x"]},
         )
-        # log(mean)/log(0.5) for mean rng 0 to 1
-        gamma_correction = np.log(np.nanmean(brf)) / np.log(0.5)
-        LOG.debug("Expected gamma correction value: %s", gamma_correction)
+
+        # Leaving in the following lines to show how we obtained the gamma correction
+        # factor specified in the FCI visible product configuration. The solar_zenith_angle
+        # is no longer passed to this function, since we should NOT be applying the solar
+        # zenith angle correction in the reader to be consistent with the other geo readers.
+        # Gamma corrected by performing log(mean)/log(0.5) for mean rng 0 to 1
+        # cos_sol_zen_ang = np.cos(np.deg2rad(solar_zenith_angle))  # NOQA
+        # gamma_correction = np.log(np.nanmean(brf / cos_sol_zen_ang)) / np.log(0.5)
+        # LOG.debug("Expected gamma correction value: %s", gamma_correction)
         return brf_xarr
 
     def read_with_xarray(
@@ -774,6 +851,7 @@ class FciNetcdfReaderPlugin(BaseReaderPlugin):
         precise_earth_sun_distance=True,
         resource_tracker=None,
         satellite_zenith_angle_cutoff=None,
+        include_solar_angles=True,
     ):
         """Load files with xarray and calibrate.
 
@@ -809,7 +887,7 @@ class FciNetcdfReaderPlugin(BaseReaderPlugin):
                 # later
                 continue
             if resource_tracker:
-                key = f"READ CHAN: fci_netcdf_chan_{rchan}"
+                key = f"READ CHAN: fci_netcdf_chan;{rchan}"
                 if area_def:
                     key += f"_{area_def.area_id}"
                 resource_tracker.track_resource_usage(
@@ -819,7 +897,10 @@ class FciNetcdfReaderPlugin(BaseReaderPlugin):
                     show_log=False,
                 )
             with xarray.open_mfdataset(
-                fci_files, group=f"/data/{rchan}/measured"
+                fci_files,
+                group=f"/data/{rchan}/measured",
+                compat="no_conflicts",
+                data_vars="all",
             ) as df:
                 if "latitude" not in dset:
                     # Add num_lines and num_samples to metadata
@@ -846,6 +927,7 @@ class FciNetcdfReaderPlugin(BaseReaderPlugin):
                         cache_solar_angles=cache_solar_angles,
                         chunk_size=chunk_size,
                         resource_tracker=resource_tracker,
+                        include_solar_angles=include_solar_angles,
                     )
                     for gkey, gvar in gvars.items():
                         if gkey in ["Lines", "Samples"]:
@@ -868,7 +950,6 @@ class FciNetcdfReaderPlugin(BaseReaderPlugin):
                         dataset_name=rchan,
                         start_datetime=metadata["start_datetime"],
                         end_datetime=metadata["end_datetime"],
-                        solar_zenith_angle=dset["solar_zenith_angle"],
                         line_inds=gvars.get("Lines"),
                         sample_inds=gvars.get("Samples"),
                     )
@@ -977,11 +1058,6 @@ class FciNetcdfReaderPlugin(BaseReaderPlugin):
             raise ValueError(
                 "sector_definition and self_register are mutually exclusive keywords"
             )
-        avail_vars = self.avail_chans_in_file(fci_files[0])
-        if not chans:
-            # If chans is None, set chans to the GeoIPS band names for each variable
-            # found in the FCI files.
-            chans = [self.CHAN_MAP[x] for x in avail_vars]
         ingested = {}
         for fci_file in fci_files:
             if "TRAIL" in fci_file:
@@ -999,8 +1075,13 @@ class FciNetcdfReaderPlugin(BaseReaderPlugin):
             ingested["METADATA"] = xarray.Dataset(attrs=standard_meta)
         if metadata_only:
             return ingested
-        # Add projection information to top-level metadata, only available in actual
-        # data files.
+        avail_vars = self.avail_chans_in_file(fci_files[0])
+        if not chans:
+            # If chans is None, set chans to the GeoIPS band names for each variable found
+            # in the FCI files.
+            chans = [self.CHAN_MAP[x] for x in avail_vars]
+        # Add projection information to top-level metadata, only available in actual data
+        # files.
         LOG.info("Getting projection information from %s", Path(fci_files[0]).name)
         with ncdf.Dataset(fci_files[0], "r") as ds:
             plat_group = ds["state/platform"]
@@ -1046,6 +1127,7 @@ class FciNetcdfReaderPlugin(BaseReaderPlugin):
                 # Use those indices to retrieve the correct 'geoips' variables that
                 # we'll need to read.  Cast np.str to str.
                 read_geoips_chans = [str(x) for x in np.array(chans)[read_idxs]]
+                include_solar_angles = any("solar" in x for x in chans)
                 LOG.info(
                     "Reading in following chans: %s: %s",
                     res,
@@ -1070,6 +1152,7 @@ class FciNetcdfReaderPlugin(BaseReaderPlugin):
                         chunk_size=cache_chunk_size,
                         cache_solar_angles=cache_solar_angles,
                         geolocation_only=geolocation_only,
+                        include_solar_angles=include_solar_angles,
                         resource_tracker=resource_tracker,
                         satellite_zenith_angle_cutoff=satellite_zenith_angle_cutoff,
                     )

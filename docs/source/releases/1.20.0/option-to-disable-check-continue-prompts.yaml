@@ -1,0 +1,19 @@
+enhancement:
+- title: 'Add ability to suppress check continue prompt'
+  description: |
+    Use the DISABLE_CHECK_CONTINUE_PROMPT environment variable to supporess the check
+    continue prompt. This environment variable defaults to false, so does not change
+    existing behavior/use cases. If set to true, the user is not prompted and CONTINUE
+    is set to 'y'.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'setup/bash_setup/check_continue'
+  date:
+    start: 2026-10-01
+    finish: 2026-10-02

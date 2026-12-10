@@ -1,0 +1,15 @@
+enhancement:
+- title: 'Add next overpass command line utility'
+  description: 'Identifies overpass information for a given satellite over a given sector.  Can return one or more points'
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - 'geoips/commandline/next_overpass.py'
+    modified:
+    - 'pyproject.toml'
+  date:
+    start: 2026-08-27
+    finish: 2026-09-02

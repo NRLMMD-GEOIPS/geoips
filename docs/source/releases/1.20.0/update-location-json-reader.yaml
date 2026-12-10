@@ -1,0 +1,17 @@
+enhancement:
+- title: 'Read values from location key in JSON file'
+  description: |
+    Now mandating that location values be stored under a location key, and
+    reader updated to reflect that mandate.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/plugins/modules/readers/location_json.py'
+  date:
+    start: 2026-09-24
+    finish: 2026-09-24

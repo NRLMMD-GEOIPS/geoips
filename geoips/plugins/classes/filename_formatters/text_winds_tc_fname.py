@@ -3,6 +3,8 @@
 
 """Filename formatter for TC-specific text windspeed outputs."""
 
+# cspell:ignore YYYYMMDDHHMN, startdt, stormnum
+
 from geoips.interfaces.class_based.filename_formatters import (
     BaseFilenameFormatterPlugin,
 )

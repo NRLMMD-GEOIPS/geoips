@@ -29,21 +29,21 @@ bind -c selectHighs 9 select 19
 bind - command -c selectHighs # bind the hyphen to command-class selectHighs
 
 screen -t test 0
-stuff "source config_geoips; cd \$GEOIPS; top"
+stuff "source config_geoips; cd \$GEOIPS_PACKAGES_DIR/geoips; top"
 screen -t prod 1
-stuff "source config_geoips; cd \$GEOIPS; top"
+stuff "source config_geoips; cd \$GEOIPS_PACKAGES_DIR/geoips; top"
 screen -t interp 2
-stuff "source config_geoips; cd \$GEOIPS; top"
+stuff "source config_geoips; cd \$GEOIPS_PACKAGES_DIR/geoips; top"
 screen -t alg 3
-stuff "source config_geoips; cd \$GEOIPS; top"
+stuff "source config_geoips; cd \$GEOIPS_PACKAGES_DIR/geoips; top"
 screen -t cmap 4
-stuff "source config_geoips; cd \$GEOIPS; top"
+stuff "source config_geoips; cd \$GEOIPS_PACKAGES_DIR/geoips; top"
 screen -t sect 5
-stuff "source config_geoips; cd \$GEOIPS; top"
+stuff "source config_geoips; cd \$GEOIPS_PACKAGES_DIR/geoips; top"
 screen -t outp 6
-stuff "source config_geoips; cd \$GEOIPS; top"
+stuff "source config_geoips; cd \$GEOIPS_PACKAGES_DIR/geoips; top"
 screen -t fname 7
-stuff "source config_geoips; cd \$GEOIPS; top"
+stuff "source config_geoips; cd \$GEOIPS_PACKAGES_DIR/geoips; top"
 
 hardstatus alwayslastline
 

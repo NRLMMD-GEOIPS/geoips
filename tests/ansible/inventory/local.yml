@@ -11,8 +11,14 @@ all:
     geoips_dependencies_dir: "{{ lookup('env', 'GEOIPS_DEPENDENCIES_DIR') | default('/app/dependencies', true) }}"
     geoips_repo_url: "{{ lookup('env', 'GEOIPS_REPO_URL') | default('https://github.com/NRLMMD-GEOIPS', true) }}"
 
-    # Branch to attempt after cloning each repo.  Empty string = stay on default.
-    geoips_modified_branch: "{{ lookup('env', 'GEOIPS_MODIFIED_BRANCH') | default('', true) }}"
+    # Branch, tag or commit to clone repos at, as "repo=ref repo=ref ...", for testing
+    # against other branches (geoips_ci sets it from .github/ci-dependencies.yaml).
+    # Repos not listed are cloned on their default branch.
+    repo_branches: "{{ lookup('env', 'REPO_BRANCHES') | default('', true) }}"
+
+    # Plugin repos to leave out of the install, as "repo repo ..." (geoips_ci sets it
+    # from .github/ci-disabled-repos.yaml). They are removed from the lists below.
+    disabled_repos: "{{ lookup('env', 'DISABLED_REPOS') | default('', true) }}"
 
     # Set true to include private/proprietary plugin repos
     geoips_use_private_plugins: "{{ lookup('env', 'GEOIPS_USE_PRIVATE_PLUGINS') | default(false, true) }}"
@@ -46,26 +52,40 @@ all:
       - data_fusion
       - geoips_clavrx
       - geoips_plugin_example
+      - geoips_satpy
       - recenter_tc
       - template_basic_plugin
 
     # ORDER MATTERS – each entry is installed sequentially.
-    # fortran_utils → rayleigh → ancildat → synth_green must precede geocolor.
+    # fortran_utils → rayleigh → ancildat → synth_green must precede geocolor;
+    # lunarref and true_color come after the chain.
     fortran_repos_ordered:
       - fortran_utils
       - rayleigh
       - ancildat
       - synth_green
       - geocolor
-
-    private_plugin_repos:
-      - ryglickicane
-      - tc_mint
-
-    # Must install AFTER the fortran chain above.
-    private_fortran_repos:
       - lunarref
       - true_color
+
+    # Installed in this order: pyrocb must precede geoips_nucaps (a dependency).
+    private_plugin_repos:
+      - pyrocb
+      - geoips_nucaps
+      - geoips_proxyvis
+      - geoips_tomorrowio
+      - geoips_wsfm
+      # geoips_xesmf is disabled for now: xesmf needs the ESMF library, which
+      # the image does not have (Debian has no package for it).
+      # - geoips_xesmf
+      - ryglickicane
+      - tc_mint
+      - geoips_tropics
+
+    # Must install AFTER the fortran chain above (geoips_debra builds against
+    # fortran_utils and ancildat).
+    private_fortran_repos:
+      - geoips_debra
 
     # ---------------------------------------------------------------------------
     # Test datasets — which datasets belong to each install tier.
@@ -87,25 +107,66 @@ all:
       - test_data_gpm
       - test_data_modis
       - test_data_multi_scan_times
+      - test_data_ngfs
+      - test_data_nucaps
+      - test_data_pyrocb
       - test_data_saphir
       - test_data_sar
       - test_data_scat
+      - test_data_sgli
       - test_data_seviri
       - test_data_smap
       - test_data_smos
       - test_data_tpw
       - test_data_viirs
 
+    # Includes the ancillary datasets the fortran plugins read from
+    # $GEOIPS_ANCILDAT (city_lights, elevation, emiss, lunarref, lw_mask, merra,
+    # rayleigh, synth_green).
     site_test_datasets:
       - test_data_clavrx
       - test_data_fusion
       - test_data_geocolor
       - city_lights
+      - elevation
+      - emiss
+      - lunarref
+      - lw_mask
+      - merra
+      - rayleigh
+      - synth_green
 
     private_test_datasets:
+      - test_data_ngfs
+      - test_data_nucaps
+      - test_data_pyrocb
       - test_data_mint
+      - test_data_tomorrowio
+      # - test_data_wsfm
+      # - test_data_metop_ahrpt
+      # - test_data_goes_hrit
+      - test_data_fusion_viirs
+      - test_data_tiny
+      - test_data_debra
+      - test_data_viirs_composite
+      - test_data_overcast
+      - test_data_noaa_aws
 
   hosts:
     localhost:
       ansible_connection: local
       ansible_python_interpreter: "{{ ansible_playbook_python }}"
+
+      # Datasets to clone from $GEOIPS_REPO_URL/<name>.git with
+      # `geoips config install-github`, instead of downloading them from the CIRA
+      # NextCloud with `geoips config install`. "name name ..." (env
+      # TEST_DATA_GITHUB_DATASETS) or a list. Must be in one of the test dataset
+      # lists above. install-github also needs GEOIPS_OUTDIRS and
+      # GEOIPS_PACKAGES_DIR set (setup/check_system_requirements.sh checks them).
+      # (A localhost host var because it is appended here; -e still overrides it.)
+      test_data_github_datasets: "{{ lookup('env', 'TEST_DATA_GITHUB_DATASETS') | default('test_data_sgli test_data_mint test_data_tomorrowio test_data_wsfm test_data_metop_ahrpt test_data_goes_hrit', true) }}"
+      # Clone EVERY dataset with `geoips config install-github` (env
+      # GEOIPS_TESTDATA_ALL_FROM_GITHUB=true), ignoring test_data_github_datasets
+      # and the CIRA NextCloud.
+      test_data_all_from_github: "{{ lookup('env', 'GEOIPS_TESTDATA_ALL_FROM_GITHUB') | default(false, true) }}"
+      test_data_branches: "{{ lookup('env', 'TEST_DATA_BRANCHES') | default('', true) }}"

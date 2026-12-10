@@ -58,7 +58,7 @@ class NightVisIrAlgorithmPlugin(BaseAlgorithmPlugin):
 
         if (
             val_max < 1.0e-3 and val_max >= 1.0e-8
-        ):  # nighttime DNBRad is very small, normally aound 1.0e-8
+        ):  # nighttime DNBRad is very small, normally around 1.0e-8
             val_max = (
                 0.05 * val_max
             )  # add a tuning factor 0.05 to the val_max with moonlight

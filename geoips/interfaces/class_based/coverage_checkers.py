@@ -3,6 +3,8 @@
 
 """Coverage checkers interface class."""
 
+# cspell:ignore vkwargs, vname
+
 import xarray as xr
 
 from geoips.interfaces.base import BaseClassInterface

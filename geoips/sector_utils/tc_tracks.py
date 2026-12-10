@@ -3,7 +3,7 @@
 
 """Modules to access TC tracks, based on locations found in the deck files."""
 
-from datetime import datetime
+from datetime import datetime, timedelta
 import logging
 
 from geoips.interfaces import (
@@ -179,6 +179,43 @@ def set_volc_area_def(fields, storm_name, sector_spec_template):
     return area_def
 
 
+def set_iceberg_area_def(fields, storm_name, sector_spec_template):
+    """Set iceberg area definitions from fields."""
+    clat = fields["clat"]
+    clon = fields["clon"]
+    # TBD: reformat these to be part of a parser?
+    area_id = storm_name
+    long_description = "iceberg {}".format(storm_name.lower())
+
+    tc_template_plugin = sectors.get_plugin(sector_spec_template)
+    # template_func_name = tc_template_plugin["spec"]["sector_spec_generator"]["name"]
+    template_args = tc_template_plugin["spec"]["sector_spec_generator"]["arguments"]
+
+    # Only one sector spec generator to choose from: 'center_coordinates'
+    template_func = sector_spec_generators.get_plugin("center_coordinates")
+    template_args["area_id"] = area_id
+    template_args["long_description"] = long_description
+    template_args["clat"] = clat
+    template_args["clon"] = clon
+    area_def = template_func(**template_args)
+
+    area_def.sector_start_datetime = fields["time"] + timedelta(hours=12)
+
+    area_def.sector_end_datetime = fields["time"] + timedelta(hours=12)
+    area_def.sector_type = "iceberg"
+    area_def.sector_info = {}
+
+    # area_def.description is Python3 compatible,
+    # and area_def.name is Python2 compatible
+    area_def.description = long_description
+
+    area_def.sector_info["storm_name"] = storm_name
+    area_def.sector_info["storm_id"] = storm_name
+    area_def.sector_info["final_storm_name"] = storm_name
+    LOG.info("Finished iceberg area def")
+    return area_def
+
+
 def set_tc_area_def(
     fields,
     tcyear=None,
@@ -327,6 +364,14 @@ def trackfile_to_area_defs(
         for fields in all_fields:
 
             area_defs += [set_volc_area_def(fields, final_storm_name, tc_spec_template)]
+        return area_defs, allowed_aid_types
+    elif "iceberg" in final_storm_name.lower():
+        LOG.info("STARTING setting ICEBERG area_defs")
+        for fields in all_fields:
+
+            area_defs += [
+                set_iceberg_area_def(fields, final_storm_name, tc_spec_template)
+            ]
         return area_defs, allowed_aid_types
     LOG.info("STARTING setting TC area_defs")
 

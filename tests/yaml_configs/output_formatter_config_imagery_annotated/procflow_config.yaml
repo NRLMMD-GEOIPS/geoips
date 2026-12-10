@@ -1,0 +1,32 @@
+reader_name: abi_netcdf
+filenames: !ENV ${GEOIPS_TESTDATA_DIR}/test_data_abi/data/goes16_20200918_1950/*
+reader_kwargs:
+  geolocation_cache_backend: zarr
+  cache_solar_angles: False
+  cache_data: False
+resampled_read: False
+sectored_read: True
+
+# These are all available sectors - only reproject / register once per sector
+available_sectors:
+  static:
+    sector_list:
+      goes-16:
+        - test_goeseast_eqc_3km_nadir
+
+# These are all available outputs, each tied to a specific requested_sector_type
+outputs:
+  static_png:
+    requested_sector_type: static
+    output_formatter: imagery_annotated
+    output_formatter_kwargs:
+      output_formatter_config: !ENV ${GEOIPS_PACKAGES_DIR}/geoips/tests/yaml_configs/output_formatter_config_imagery_annotated/input_imagery_annotated_config.yaml
+    minimum_coverage: 20
+    filename_formatters: ["geoips_fname"]
+    filename_formatters_kwargs:
+      geoips_fname:
+        output_type: png
+    remove_duplicates: False
+    product_names:
+      - Infrared-Gray
+    compare_path: !ENV ${GEOIPS_PACKAGES_DIR}/geoips/tests/outputs/config_based/output_formatter_config_imagery_annotated

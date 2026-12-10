@@ -12,30 +12,26 @@ individual integration tests to individual log files.
 
 Usage:
 
-interactive_pytest.sh pre-defined-command repopath [explicit-pytest-args]
+interactive_pytest.sh all repopath [explicit-pytest-args]
 
-    * pre-defined-command  - REQUIRED probably just 'all', shortcut to a specific combination of pytest markers and arguments (see below)
+    * pre-defined-command  - REQUIRED 'all' is only supported argument now, must pass pytest arguments in as needed.
     * repopath             - REQUIRED path to repository you would like to run pytest on
     * explicit-pytest-args - OPTIONAL explicit additional arguments to pass to pytest
 
-    Note ALL commands by default exclude the disabled marker.  You must explicitly
-    request -m 'disabled' to get disabled tests to run.
+    Call with the pre-defined 'all' command:
 
-    Call with one of the pre-defined-commands:
+    all              - Only supported argument now 'all'. Run EVERYTHING marked 'integration', with any specified arguments passed in.
 
-    all              - Usually just pass 'all'. Run everything BUT disabled tests, with any specified arguments passed in.
-    geoips-site      - only GeoIPS Site based tests (no real-time, pre-processing, or data ingest type tests)
-    full-single-repo - Avoid having the same error cause tests to fail in multiple repositories.
-    short            - short unit tests
-    long             - long running unit tests
-    required         - Tests NOT marked with optional
-    optional         - Tests marked as optional
+Only includes marker 'integration' so must explicitly include non-integration tests from
+integration test scripts to run everything! (E.g. geoips repo includes a call to
+pytest -q --tb=short --capture=sys -m 'not integration and not disabled and not system'
+which ensures all non-integration tests are called as a group when calling
+interactive_pytest.)
 
 Example usage:
 
-interactive_pytest.sh short         \$GEOIPS_PACKAGES_DIR
-interactive_pytest.sh required      \$GEOIPS_PACKAGES_DIR
-interactive_pytest.sh optional      \$GEOIPS_PACKAGES_DIR
+interactive_pytest.sh all           \$GEOIPS_PACKAGES_DIR -m 'not optional and not disabled'
+interactive_pytest.sh all           \$GEOIPS_PACKAGES_DIR -m 'not disabled'
 interactive_pytest.sh all           \$GEOIPS_PACKAGES_DIR -m 'realtime'
 interactive_pytest.sh all           \$GEOIPS_PACKAGES_DIR -m 'system'
 interactive_pytest.sh all           \$GEOIPS_PACKAGES_DIR -m 'not system'
@@ -89,14 +85,8 @@ if [[ "$repopath" != "$GEOIPS_PACKAGES_DIR"* ]]; then
 fi
 
 # Make sure the interactive_pytest_request argument is expected.
-if [[ "$interactive_pytest_request" != "geoips-site" &&
-      "$interactive_pytest_request" != "required" &&
-      "$interactive_pytest_request" != "optional" &&
-      "$interactive_pytest_request" != "full-single-repo" &&
-      "$interactive_pytest_request" != "short" &&
-      "$interactive_pytest_request" != "long" &&
-      "$interactive_pytest_request" != "all" ]]; then
-    echo "ERROR: Limited pre-defined-commands supported"
+if [[ "$interactive_pytest_request" != "all" ]]; then
+    echo "ERROR: Single pre-defined-command 'all' supported"
     echo "$usage_message"
     exit 1
 fi
@@ -111,62 +101,8 @@ fi
 # we continue to get spammed with large amounts of
 # output on errors, we can readdress this for unit tests.
 
-if [[ "$interactive_pytest_request" == "short" ]]; then
-    testpath=$repopath
-    pytest_marker_option="-m"
-    pytest_marker_args="not disabled"
-    s_arg=""
-    test_dirname="tests/unit_tests/"
-
-elif [[ "$interactive_pytest_request" == "long" ]]; then
-    testpath=$repopath
-    pytest_marker_option="-m"
-    pytest_marker_args="not integration and not disabled and not optional"
-    s_arg=""
-    test_dirname="tests/unit_tests_long/"
-
-elif [[ "$interactive_pytest_request" == "full-single-repo" ]]; then
-    testpath=$repopath
-    pytest_marker_option="-m"
-    pytest_marker_args="not disabled and full and not spans_multiple_packages"
-    s_arg="--capture=no --tb=short"
-    test_dirname=""
-
-elif [[ "$interactive_pytest_request" == "geoips-site" ]]; then
-    testpath=$repopath
-    pytest_marker_option="-m"
-    pytest_marker_args="not disabled and not system and not scheduler and not realtime and not scrubber and not database and not downloader and not external_preprocessing"
-    s_arg="--capture=no --tb=short"
-    test_dirname=""
-
-elif [[ "$interactive_pytest_request" == "required" ]]; then
-    testpath=$repopath
-    pytest_marker_option="-m"
-    pytest_marker_args="not optional and not disabled"
-    s_arg="--capture=no --tb=short"
-    test_dirname=""
-
-elif [[ "$interactive_pytest_request" == "optional" ]]; then
-    testpath=$repopath
-    pytest_marker_option="-m"
-    pytest_marker_args="optional and not disabled"
-    s_arg="--capture=no --tb=short"
-    test_dirname=""
-
-elif [[ "$interactive_pytest_request" == "all" ]]; then
-    testpath=$repopath
-    s_arg="--capture=no --tb=short"
-else
-    echo "ERROR: Must pass one of the supported interactive_pytest pre-defined commands"
-    echo "$usage_message"
-    exit 1
-fi
-
-if [[ "$interactive_pytest_request" != "all" && "$pytest_marker_args" == "" ]]; then
-    echo "ERROR: Must not implement interactive_pytest function without pytest_marker_args."
-    echo "Set to not disabled or something"
-    exit 1
-fi
+testpath=$repopath
+s_arg="--capture=no --tb=short -m integration"
 
 reponame=`basename $repopath`
 logdir=$GEOIPS_OUTDIRS/logs/pytests/interactive_pytest
@@ -181,7 +117,7 @@ starting_output="""
 Calling:
 currdir=$PWD
 cd $testpath
-pytest $test_dirname $s_arg $pytest_marker_option "$pytest_marker_args" "$@"
+pytest $s_arg "$@"
 cd $currdir
 Log output: $logfname
 
@@ -195,20 +131,20 @@ echo "$starting_output" >> $logfname 2>&1
 start_time=`date +%s`
 
 # --rootdir $testpath does not seem to do the same as cd $testpath. Way fewer tests.
+# Previous comment regarding test_dirname (which is no longer used, but good to keep
+# the idea of NOT passing empty strings to pytest in mind for any potential future
+# updates to this script)
 # Also note you must be very careful about passing empty strings to pytest, if any of
 # the arguments that get passed in with "" are empty variables, then "" gets passed
 # into pytest as an actual directory argument, resulting in pytest running on ALL
 # files and directories at the top level regardless of what you pass in as test_dirname.
 # So ensure if this script is updated, we never include empty variables in "".
 currdir=$PWD; cd $testpath; pwd
-if [[ "$interactive_pytest_request" == "all" ]]; then
-    /usr/bin/time -v pytest $test_dirname $s_arg "$@" 2>&1 | tee -ai $logfname
-    retval=${PIPESTATUS[0]}
-elif [[ "$@" == "" ]]; then
-    /usr/bin/time -v pytest $test_dirname $s_arg $pytest_marker_option "$pytest_marker_args" 2>&1 | tee -ai $logfname
+if [[ "$@" == "" ]]; then
+    /usr/bin/time -v pytest $s_arg 2>&1 | tee -ai $logfname
     retval=${PIPESTATUS[0]}
 else
-    /usr/bin/time -v pytest $test_dirname $s_arg $pytest_marker_option "$pytest_marker_args" "$@" 2>&1 | tee -ai $logfname
+    /usr/bin/time -v pytest $s_arg "$@" 2>&1 | tee -ai $logfname
     retval=${PIPESTATUS[0]}
 fi
 
@@ -260,9 +196,37 @@ echo "$final_output"
 echo "$logfname"
 echo "$final_output" >> $logfname 2>&1
 
+GEOIPS_IS_FUN=${GEOIPS_IS_FUN:-False}
 if [[ "$retval" == "0" ]]; then
     echo ""
     echo "Test successful!"
+    if [[ "${GEOIPS_IS_FUN^^}" == "TRUE" ]]; then
+    echo """
+           .-''''''-.
+         .'  __  __  '.
+        /   (o)  (o)   \\
+       |                |
+       |   __________   |
+        \  |__|__|__|  /
+         '.          .'
+           '-......-'
+The GeoIPS is pleased with this test.
+"""
+    fi
+else
+    if [[ "${GEOIPS_IS_FUN^^}" == "TRUE" ]]; then
+echo """
+            .-''''''-.
+          .'  \\    /  '.
+         /   (o)  (o)   \\
+        |    ________    |
+        |   /|__|__||\\   |
+         \\  \\        /  /
+          '. '------' .'
+            '-......-'
+The GeoIPS is angry with this test.
+"""
+    fi
 fi
 
 # Must return appropriately!

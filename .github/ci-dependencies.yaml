@@ -1,0 +1,42 @@
+# Test-only dependency overrides, keyed by branch: only the entry of the branch under
+# test applies (see "Testing against other branches or versions" in the geoips_ci README).
+# tests/integration_tests/site_install.sh also applies the entry of the checked-out
+# branch (tests/ansible/scripts/ci-overrides-env.py).
+# NOTE The top level branch MUST equal the current branch. Must be updated with
+#      each PR.
+# NOTE the last thing you should do before merging a PR with specific branch
+#      dependencies include:
+# 1. Update top level branch to the downstream branch.
+# 2. Update all individual repositories appropriately (potentially removing them)
+v1.20.0-version-release:
+  repos:
+    # NOTE these are all repos with incoming changes.
+    ancildat: "v1.20.0-version-release"
+    data_fusion: "v1.20.0-version-release"
+    fortran_utils: "v1.20.0-version-release"
+    geoips_ci: "v1.20.0-version-release"
+    geoips_clavrx: "v1.20.0-version-release"
+    geoips_debra: "v1.20.0-version-release"
+    geoips_nucaps: "v1.20.0-version-release"
+    geoips_plugin_example: "v1.20.0-version-release"
+    geoips_proxyvis: "v1.20.0-version-release"
+    geoips_satpy: "v1.20.0-version-release"
+    geoips_tomorrowio: "v1.20.0-version-release"
+    geoips_wsfm: "v1.20.0-version-release"
+    lunarref: "v1.20.0-version-release"
+    pyrocb: "v1.20.0-version-release"
+    rayleigh: "v1.20.0-version-release"
+    recenter_tc: "v1.20.0-version-release"
+    ryglickicane: "v1.20.0-version-release"
+    synth_green: "v1.20.0-version-release"
+    tc_mint: "v1.20.0-version-release"
+    template_basic_plugin: "v1.20.0-version-release"
+    true_color: "v1.20.0-version-release"
+  test_data:
+    test_data_tiny: "v1.20.0-version-release"
+  python:
+    # pluginify v1.0.2 instead of the release pinned in environments/requirements.txt.
+    # Not 1.0.3 (public main on 2026-11-20): it stops copying "family" from module
+    # plugins whose interface sets data_tree = True, and BaseProcflowPlugin does, so
+    # every procflow fails to load ("ProcflowsPlugin must define family attribute").
+    - "pluginify @ git+https://github.com/NRLMMD-GEOIPS/pluginify.git@90b2f5b8e2ae5ad09af67bcd43a1d757b358701e"

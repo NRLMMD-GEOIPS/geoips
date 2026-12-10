@@ -1,0 +1,16 @@
+bug fix:
+- title: 'Update bdeck parser'
+  description: |
+    * A valid b-deck file can have 36 fields
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/plugins/modules/sector_metadata_generators/bdeck_parser.py'
+  date:
+    start: 2026-09-21
+    finish: 2026-09-21

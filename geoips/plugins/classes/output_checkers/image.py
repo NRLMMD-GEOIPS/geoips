@@ -3,6 +3,8 @@
 
 """Test script for representative product comparisons."""
 
+# cspell:ignore diffimg, thresholded
+
 import logging
 from PIL import Image
 import numpy as np
@@ -296,6 +298,13 @@ class ImageOutputCheckerPlugin(BaseOutputCheckerPlugin):
         int
             Binary code: 0 if all comparisons were completed successfully.
         """
+        # NOTE The "call" method on the output checkers should really just be the
+        # "outputs_match" method, and should take a single current output and a single
+        # compare output file (not the full path to the directory of all outputs, and
+        # the list of all current outputs). The individual output checkers should just
+        # do a one to one comparison, not attempt to compare all outputs in the run,
+        # since different outputs in the same run are usually different types.
+        # https://github.com/NRLMMD-GEOIPS/geoips/issues/1558
         retval = self.compare_outputs(
             compare_path,
             output_products,

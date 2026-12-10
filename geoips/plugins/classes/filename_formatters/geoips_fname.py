@@ -38,6 +38,7 @@ class GeoipsFnameFilenameFormatterPlugin(BaseFilenameFormatterPlugin):
         basedir=gpaths["ANNOTATED_IMAGERY_PATH"],
         output_dict=None,
         extra=None,
+        set_subpath=None,
     ):
         """Create GeoIPS standard filenames, sector-based subdirs.
 
@@ -53,7 +54,10 @@ class GeoipsFnameFilenameFormatterPlugin(BaseFilenameFormatterPlugin):
         resolution = max(area_def.pixel_size_x, area_def.pixel_size_y) / 1000.0
         # This means area_extent is defined in units of degrees longitude, not meters.
         if hasattr(area_def, "area_extent"):
-            if area_def.area_extent == area_def.area_extent_ll:
+            if (
+                area_def.area_extent == area_def.area_extent_ll
+                or area_def.proj_dict["proj"] == "longlat"
+            ):
                 # 111km per degree longitude.
                 resolution = max(area_def.resolution[0], area_def.resolution[1]) * 111.0
 
@@ -95,6 +99,7 @@ class GeoipsFnameFilenameFormatterPlugin(BaseFilenameFormatterPlugin):
             extra=extra,
             product_dir=product_dir,
             source_dir=source_dir,
+            set_subpath=set_subpath,
             **kwargs,
         )
 
@@ -123,6 +128,7 @@ class GeoipsFnameFilenameFormatterPlugin(BaseFilenameFormatterPlugin):
         subarea=None,
         state=None,
         city=None,
+        set_subpath=None,
     ):
         """Produce full output product path from product / sensor specifications.
 
@@ -226,7 +232,11 @@ class GeoipsFnameFilenameFormatterPlugin(BaseFilenameFormatterPlugin):
             ]
         )
         fname = "{0}.{1}".format(fname, output_type)
-        return pathjoin(path, fname)
+        if set_subpath is not None:
+            final_path = pathjoin(basedir, set_subpath, fname)
+        else:
+            final_path = pathjoin(path, fname)
+        return final_path
 
     def geoips_fname_remove_duplicates(
         self, fname, mins_to_remove=10, remove_files=False

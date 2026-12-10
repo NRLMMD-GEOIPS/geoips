@@ -1,0 +1,21 @@
+bug fixes:
+- title: 'Remove duplicate keys in all release notes for brassy update'
+  description: |
+    Latest version of brassy fails if there are duplicate keys in a release note.
+    Previously it only warned, but the second section of the same key was silently
+    dropped and not included in the documentation.
+
+    Update all release notes to remove duplicate keys to avoid brassy failure, and
+    ensure all release notes are reflected in the built documentation.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - "docs/source/releases/*/*.yaml"
+  date:
+    start: 2026-08-04
+    finish: 2026-08-05

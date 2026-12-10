@@ -16,6 +16,8 @@ per branch; ``join`` steps re-collect those branches.  Conditional execution
 ``NotImplementedError`` at runtime.
 """
 
+# cspell:ignore indegree, subwf
+
 from __future__ import annotations
 
 from abc import ABC, abstractmethod

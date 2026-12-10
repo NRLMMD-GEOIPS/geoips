@@ -3,6 +3,8 @@
 
 """Matplotlib-based unprojected image output."""
 
+# cspell:ignore OVCST, yyyymmddhhnnss
+
 from geoips.interfaces.class_based.output_formatters import BaseOutputFormatterPlugin
 
 import logging
@@ -107,7 +109,7 @@ class UnprojectedImageOutputFormatterPlugin(BaseOutputFormatterPlugin):
                     # if we should hardcode this string here. Maybe create a new
                     # filename formatter for that data or we can add a new argument to
                     # this plugin which handles fname conventions for 3D data. Such as a
-                    # function which produces a pre-prended string to the corresponding
+                    # function which produces a pre-pended string to the corresponding
                     # fname.
                     lvl_km = str(slice_idx * 0.5).split(".")
                     lvl_str = f"{lvl_km[0].zfill(2)}_{lvl_km[1]}0"

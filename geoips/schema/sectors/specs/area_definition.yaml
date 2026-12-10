@@ -30,13 +30,13 @@ properties:
         minItems: 2
         maxItems: 2
         items:
-          type: integer
+          type: number
       upper_right_xy:
         type: array
         minItems: 2
         maxItems: 2
         items:
-          type: integer
+          type: number
   resolution:
     oneOf:
       - type: object

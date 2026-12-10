@@ -1,0 +1,46 @@
+efficiency:
+- title: 'FCI reader efficiency improvements'
+  description: |
+    Make sure we do not include the end_datetime in the metadata string when generating
+    the geolocation cache file name. Otherwise if present in the metadata, a static
+    longterm geolocation cache will be created for EACH processed scan time.
+
+    Added the ability to cache metadata for an FCI scan time. Typically extracting the
+    file metadata is quick, but for FCI it can take ~1 second. That doesn't sound like
+    much, but the reader interface will loop through all files to determine if
+    multiple scan times were passed to the GeoIPS. There are 41 files for a single
+    scan time, so that adds ~41 seconds of overhead. The problem is exacerbated when
+    processing multiple sectors, since the metadata will be gathered for each sector.
+    We can probably fix that upstream, but we can negate this overhead by simply
+    caching the metadata for a given scan time from a single file. This may cause some
+    issues with the overall start and end time when passing multiple scan times, but
+    shouldn't change any behaviour when processing a single scan time (on the first
+    pass, the FCI reader will use the TAIL file to grab the metadata, which contains
+    the correct start/end times).  A couple of notes -
+
+    1. In order to use the caching ability, we need to parse the FCI file names. If
+       the FCI files are not in their standard naming format, the metadata will not
+       be cached and we'll need to open every single file (not ideal, but at least
+       we won't break the existing functionality...in theory).
+    2. The cached dictionary is ONLY UPDATED THROUGH REFERENCE. You will not see a
+       "cached" variable passed as a kwarg anywhere in the reader, but the data
+       added to the dictionary by this function will persist during runtime.
+
+    Add compat and data_vars kwargs to open_mfdataset and set to "no_conflicts"/"all" 
+    (respectively) in order to address a FutureWarning raised by xarray (default will 
+    change from "no_conflicts to "override" and "all" to None, respectively).
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/plugins/modules/readers/fci_netcdf.py'
+    - 'geoips/plugins/modules/readers/utils/geostationary_geolocation.py'
+  related-issue:
+    internal: geoips#1097
+  date:
+    start: 2026-08-13
+    finish: 2026-08-13

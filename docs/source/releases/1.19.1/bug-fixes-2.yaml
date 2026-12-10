@@ -1,0 +1,44 @@
+bug fix:
+- title: 'Remove support for metadata_only for geoips_3d_netcdf.py'
+  description: 'Currently metadata used incorrectly, so disabling for now.'
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/plugins/modules/readers/geoips_3d_netcdf.py'
+  date:
+    start: 2026-08-27
+    finish: 2026-09-02
+- title: 'Add PLUGINIFY_REGISTRY_DIRECTORY to GEOIPS_CACHE_DIR'
+  description: 'Consolidate all cache to GEOIPS_CACHE_DIR'
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'setup/config_geoips'
+  date:
+    start: 2026-08-27
+    finish: 2026-09-02
+- title: 'Skip test data repo checks in pytest-based integratin tests by default'
+  description: 'Do not require base test_data_amsr2 repo for all plugin repos.'
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'tests/integration_tests/base_install.sh'
+    - 'tests/integration_tests/test_integration.py'
+  date:
+    start: 2026-08-27
+    finish: 2026-09-02

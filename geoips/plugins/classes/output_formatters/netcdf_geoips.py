@@ -22,9 +22,12 @@ class NetcdfGeoipOutputFormatterPlugin(NetcdfOutputFormatterPlugin):
         xarray_obj,
         product_names,
         output_fnames,
-        clobber=False,
+        clobber=True,
         use_compression=True,
         compression_kwargs=None,
+        to_netcdf_kwargs=None,
+        replace_attrs_with_geoips_env_vars=False,
+        output_file_compression_config=None,
     ):
         """Write GeoIPS style NetCDF to disk."""
         import xarray
@@ -37,15 +40,18 @@ class NetcdfGeoipOutputFormatterPlugin(NetcdfOutputFormatterPlugin):
         for product_name in product_names:
             prod_xarray[product_name] = xarray_obj[product_name]
 
+        final_outputs = []
         for ncdf_fname in output_fnames:
-            self.write_xarray_netcdf(
+            final_outputs += self.write_xarray_netcdf(
                 prod_xarray,
                 ncdf_fname,
                 clobber=clobber,
                 use_compression=use_compression,
                 compression_kwargs=compression_kwargs,
+                to_netcdf_kwargs=to_netcdf_kwargs,
+                replace_attrs_with_geoips_env_vars=replace_attrs_with_geoips_env_vars,
             )
-        return output_fnames
+        return final_outputs
 
 
 PLUGIN_CLASS = NetcdfGeoipOutputFormatterPlugin
