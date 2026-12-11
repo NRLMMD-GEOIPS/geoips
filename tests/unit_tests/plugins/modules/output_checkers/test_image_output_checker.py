@@ -26,12 +26,12 @@ def image_checker():
 
 
 def _write_pair(tmp_path, changed_pixels):
-    """Write a reference image and a copy with ``changed_pixels`` inverted."""
+    """Write a reference image and a copy with ``changed_pixels`` shifted by 128."""
     rng = np.random.default_rng(0)
     ref = rng.integers(0, 256, size=(SIZE, SIZE), dtype=np.uint8)
     out = ref.copy()
     for row, col in changed_pixels:
-        out[row, col] = 255 - out[row, col] if abs(int(out[row, col]) - 128) > 64 else 0
+        out[row, col] ^= 128
     compare_dir = tmp_path / "compare"
     compare_dir.mkdir()
     ref_path = compare_dir / "image.png"
@@ -77,3 +77,22 @@ def test_count_isolated_mismatches(image_checker):
     diff[15, 3:6] = red
     diff[0, 19] = (200, 200, 200)
     assert image_checker.count_isolated_mismatches(Image.fromarray(diff)) == 2
+
+
+@pytest.mark.parametrize("threshold, matches", [(THRESHOLD, True), (0.0, False)])
+def test_call_passes_threshold(tmp_path, image_checker, threshold, matches):
+    """Calling the plugin compares against ``compare_path`` with the threshold."""
+    out_path, ref_path = _write_pair(tmp_path, SPACED_PIXELS[:30])
+    retval = image_checker(
+        compare_path=str(tmp_path / "compare"),
+        output_products=[out_path],
+        threshold=threshold,
+    )
+    assert (retval == 0) == matches
+
+
+def test_compare_outputs_without_kwargs(tmp_path, image_checker):
+    """compare_outputs works without output_checker_kwargs or checker_override."""
+    out_path, ref_path = _write_pair(tmp_path, [])
+    retval = image_checker.compare_outputs(str(tmp_path / "compare"), [out_path])
+    assert retval == 0

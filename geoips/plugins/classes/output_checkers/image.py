@@ -359,7 +359,6 @@ class ImageOutputCheckerPlugin(BaseOutputCheckerPlugin):
             compare_path,
             output_products,
             output_checker_kwargs={self.name: {"threshold": threshold}},
-            checker_override=self.name,
         )
         return retval
 
