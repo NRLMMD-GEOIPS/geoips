@@ -31,17 +31,8 @@ class ImageOutputCheckerPlugin(BaseOutputCheckerPlugin):
     family = "standard"
     name = "image"
 
-    # Colour pixelmatch paints mismatched pixels in the diff image. The rest of the
-    # diff image is a faded grey copy of the output, so this colour only appears
-    # where pixels mismatch (anti-aliasing detection is off, see outputs_match).
     DIFF_COLOR = (255, 0, 0)
-    # Allowed fraction of mismatched pixels is threshold / CLUSTERED_TOLERANCE_DIVISOR
-    # for mismatches that touch another mismatch (features that moved or changed)...
     CLUSTERED_TOLERANCE_DIVISOR = 1000
-    # ... and threshold / ISOLATED_TOLERANCE_DIVISOR for isolated single pixels.
-    # Tiny numerical differences between platforms or library builds (for example
-    # in geolocation) can make nearest-neighbour resampling pick an adjacent source
-    # pixel for a few target pixels, which shows up as scattered single-pixel specks.
     ISOLATED_TOLERANCE_DIVISOR = 100
 
     def get_test_files(self, test_data_dir):
@@ -212,8 +203,6 @@ class ImageOutputCheckerPlugin(BaseOutputCheckerPlugin):
 
         # Determine the number of pixels that are mismatched
         LOG.info("Using pixelmatch threshold %s", threshold)
-        # includeAA=True turns off pixelmatch's anti-aliasing detection, so every
-        # mismatch is painted DIFF_COLOR (none are painted as anti-aliasing).
         thresholded_retval = pixelmatch(
             out_img,
             comp_img,
@@ -241,8 +230,6 @@ class ImageOutputCheckerPlugin(BaseOutputCheckerPlugin):
         bad_threshold_pct = num_mismatched_by_threshold / num_total_pixels
         bad_exact_pct = num_mismatched_exactly / num_total_pixels
 
-        # Split the thresholded mismatches into isolated single pixels (no
-        # mismatched neighbour, including diagonals) and clustered ones.
         num_isolated = self.count_isolated_mismatches(diff_img)
         num_clustered = num_mismatched_by_threshold - num_isolated
         clustered_pct = num_clustered / num_total_pixels
@@ -330,7 +317,6 @@ class ImageOutputCheckerPlugin(BaseOutputCheckerPlugin):
         labels, num_labels = ndimage.label(mismatched, structure=np.ones((3, 3)))
         if num_labels == 0:
             return 0
-        # Component sizes; index 0 is the background.
         sizes = np.bincount(labels.ravel())
         return int(np.count_nonzero(sizes[1:] == 1))
 

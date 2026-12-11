@@ -14,10 +14,8 @@ pytest.importorskip("pixelmatch")
 
 log_setup.setup_logging()
 
-SIZE = 300  # 90000 pixels
+SIZE = 300
 THRESHOLD = 0.05
-# At THRESHOLD, up to 4 clustered (90000 * 0.05 / 1000) and 45 isolated
-# (90000 * 0.05 / 100) mismatched pixels are allowed.
 SPACED_PIXELS = [(row, col) for row in range(5, SIZE, 10) for col in range(5, SIZE, 10)]
 
 
@@ -72,10 +70,10 @@ def test_count_isolated_mismatches(image_checker):
     """Only mismatches with no mismatched 8-neighbour count as isolated."""
     diff = np.zeros((20, 20, 3), dtype=np.uint8)
     red = image_checker.DIFF_COLOR
-    diff[2, 2] = red  # isolated
-    diff[10, 10] = red  # isolated
-    diff[5, 5] = red  # diagonal pair: clustered
+    diff[2, 2] = red
+    diff[10, 10] = red
+    diff[5, 5] = red
     diff[6, 6] = red
-    diff[15, 3:6] = red  # row of three: clustered
-    diff[0, 19] = (200, 200, 200)  # faded background pixel, not a mismatch
+    diff[15, 3:6] = red
+    diff[0, 19] = (200, 200, 200)
     assert image_checker.count_isolated_mismatches(Image.fromarray(diff)) == 2
