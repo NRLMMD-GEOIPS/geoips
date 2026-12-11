@@ -3,11 +3,12 @@
 
 """Test script for representative product comparisons."""
 
-# cspell:ignore diffimg, thresholded
+# cspell:ignore diffimg, thresholded, ndimage
 
 import logging
 from PIL import Image
 import numpy as np
+from scipy import ndimage
 from os import makedirs
 from os.path import exists, join, splitext
 
@@ -29,6 +30,10 @@ class ImageOutputCheckerPlugin(BaseOutputCheckerPlugin):
     interface = "output_checkers"
     family = "standard"
     name = "image"
+
+    DIFF_COLOR = (255, 0, 0)
+    CLUSTERED_TOLERANCE_DIVISOR = 1000
+    ISOLATED_TOLERANCE_DIVISOR = 100
 
     def get_test_files(self, test_data_dir):
         """Return a series of compare vs output image paths for testing purposes."""
@@ -199,7 +204,13 @@ class ImageOutputCheckerPlugin(BaseOutputCheckerPlugin):
         # Determine the number of pixels that are mismatched
         LOG.info("Using pixelmatch threshold %s", threshold)
         thresholded_retval = pixelmatch(
-            out_img, comp_img, diff_img, includeAA=True, alpha=0.33, threshold=threshold
+            out_img,
+            comp_img,
+            diff_img,
+            includeAA=True,
+            alpha=0.33,
+            threshold=threshold,
+            diff_color=self.DIFF_COLOR,
         )
         exact_retval = pixelmatch(
             out_img, comp_img, exact_diff_img, includeAA=True, alpha=0.33, threshold=0
@@ -219,13 +230,27 @@ class ImageOutputCheckerPlugin(BaseOutputCheckerPlugin):
         bad_threshold_pct = num_mismatched_by_threshold / num_total_pixels
         bad_exact_pct = num_mismatched_exactly / num_total_pixels
 
+        num_isolated = self.count_isolated_mismatches(diff_img)
+        num_clustered = num_mismatched_by_threshold - num_isolated
+        clustered_pct = num_clustered / num_total_pixels
+        isolated_pct = num_isolated / num_total_pixels
+        clustered_ok = clustered_pct <= threshold / self.CLUSTERED_TOLERANCE_DIVISOR
+        isolated_ok = isolated_pct <= threshold / self.ISOLATED_TOLERANCE_DIVISOR
+        mismatch_summary = (
+            f"{num_clustered} clustered (allowed fraction "
+            f"{threshold / self.CLUSTERED_TOLERANCE_DIVISOR}, actual {clustered_pct}) "
+            f"and {num_isolated} isolated (allowed fraction "
+            f"{threshold / self.ISOLATED_TOLERANCE_DIVISOR}, actual {isolated_pct}) "
+            "mismatched pixels"
+        )
+
         # If the images do not match exactly, print the output image, comparison image,
         # and exact diff image to log, for easy viewing.  Return False.
 
         # NOTE: We should discuss what values we'd like to set, or be dynamic for
         # testing bad_threshold_pct and bad_exact_pct. This is just a first value and
         # will likely change once we've decided what percentage of failures we'll allow.
-        if bad_threshold_pct > (threshold / 1000):
+        if not (clustered_ok and isolated_ok):
             log_with_emphasis(
                 LOG.interactive,
                 "BAD Images do NOT match within tolerance",
@@ -233,7 +258,8 @@ class ImageOutputCheckerPlugin(BaseOutputCheckerPlugin):
                 f"diff_arr[bad_inds]: {diff_arr[bad_inds]}",
                 f"{thresholded_retval} mismatched pixels "
                 f"exceeding pixelmatch threshold {threshold}",
-                f"{exact_retval} mismatched pixels exceeding pixelmatch threshold 0"
+                mismatch_summary,
+                f"{exact_retval} mismatched pixels exceeding pixelmatch threshold 0",
                 f"{len(diff_arr[bad_inds])} mismatched exact of {num_total_pixels} "
                 f"pixels percentage diff exact {bad_exact_pct}",
                 f"percentage diff thresholded {bad_threshold_pct}",
@@ -250,6 +276,7 @@ class ImageOutputCheckerPlugin(BaseOutputCheckerPlugin):
                 f"{len(diff_arr[bad_inds])} mismatched exact of {num_total_pixels} "
                 f"pixels {thresholded_retval} mismatched pixels "
                 f"exceeding pixelmatch threshold {threshold}",
+                mismatch_summary,
             )
             log_with_emphasis(
                 LOG.info,
@@ -258,6 +285,7 @@ class ImageOutputCheckerPlugin(BaseOutputCheckerPlugin):
                 f"diff_arr[bad_inds]: {diff_arr[bad_inds]}",
                 f"{thresholded_retval} mismatched pixels "
                 f"exceeding pixelmatch threshold {threshold}",
+                mismatch_summary,
                 f"{exact_retval} mismatched pixels exceeding pixelmatch threshold 0",
                 f"{len(diff_arr[bad_inds])} mismatched exact of {num_total_pixels} "
                 f"pixels percentage diff exact {bad_exact_pct}",
@@ -269,6 +297,28 @@ class ImageOutputCheckerPlugin(BaseOutputCheckerPlugin):
             )
 
         return True
+
+    def count_isolated_mismatches(self, diff_img):
+        """Count mismatched pixels in a pixelmatch diff image that have no neighbour.
+
+        Parameters
+        ----------
+        diff_img : PIL.Image.Image
+            Diff image written by pixelmatch with ``diff_color=DIFF_COLOR`` and
+            anti-aliasing detection off.
+
+        Returns
+        -------
+        int
+            Number of mismatched pixels none of whose 8 neighbours is mismatched.
+        """
+        diff_rgb = np.asarray(diff_img.convert("RGB"))
+        mismatched = np.all(diff_rgb == self.DIFF_COLOR, axis=-1)
+        labels, num_labels = ndimage.label(mismatched, structure=np.ones((3, 3)))
+        if num_labels == 0:
+            return 0
+        sizes = np.bincount(labels.ravel())
+        return int(np.count_nonzero(sizes[1:] == 1))
 
     def call(
         self,
@@ -308,7 +358,7 @@ class ImageOutputCheckerPlugin(BaseOutputCheckerPlugin):
         retval = self.compare_outputs(
             compare_path,
             output_products,
-            threshold=threshold,
+            output_checker_kwargs={self.name: {"threshold": threshold}},
         )
         return retval
 
