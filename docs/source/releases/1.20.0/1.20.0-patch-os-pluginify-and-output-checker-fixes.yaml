@@ -1,0 +1,71 @@
+bug fix:
+- title: 'Fix output checker call signatures'
+  description: |
+    * compare_outputs: output_checker_kwargs and checker_override are now optional.
+    * image: pass threshold via output_checker_kwargs (was a TypeError).
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/interfaces/class_based/output_checkers.py'
+    - 'geoips/plugins/classes/output_checkers/image.py'
+  date:
+    start: 2026-12-11
+    finish: 2026-12-11
+- title: 'Support pluginify 1.0.3'
+  description: |
+    * Procflows are no longer data_tree by default, so module procflows keep their family.
+    * order_based is data_tree; add data_tree required args/kwargs to procflows.
+    * Do not require family for data_tree class plugins.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/interfaces/class_based/procflows.py'
+    - 'geoips/interfaces/class_based_plugin.py'
+    - 'geoips/plugins/modules/procflows/order_based.py'
+  date:
+    start: 2026-12-11
+    finish: 2026-12-11
+testing:
+- title: 'Tolerate isolated single-pixel image differences'
+  description: |
+    Image comparisons allow isolated mismatched pixels up to threshold / 100 of the
+    image; clustered mismatches keep the threshold / 1000 limit.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - 'tests/unit_tests/plugins/modules/output_checkers/test_image_output_checker.py'
+    modified:
+    - 'geoips/plugins/classes/output_checkers/image.py'
+  date:
+    start: 2026-12-11
+    finish: 2026-12-11
+installation:
+- title: 'Unpin pluginify and markdown-it-py'
+  description: |
+    Remove pins from requirements.txt and the CI pluginify override.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'environments/requirements.txt'
+    - '.github/ci-dependencies.yaml'
+  date:
+    start: 2026-12-11
+    finish: 2026-12-11
