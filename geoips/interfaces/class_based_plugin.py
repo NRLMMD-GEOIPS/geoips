@@ -736,8 +736,13 @@ class BaseClassPlugin(ABC):
             cls.__plugin_abstract__ = True
             return
 
+        # DataTree-native plugins do not need a family (matches pluginify >= 1.0.3).
+        required_attributes = cls.required_attributes
+        if getattr(cls, "data_tree", False):
+            required_attributes = [a for a in required_attributes if a != "family"]
+
         # Enforce required attributes and run attribute checkers if they exist
-        for attr in cls.required_attributes:
+        for attr in required_attributes:
             # Ensure required attributes are defined
             if not hasattr(cls, attr):
                 raise TypeError(f"{cls.__name__} must define '{attr}' attribute")

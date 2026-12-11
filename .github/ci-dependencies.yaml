@@ -34,9 +34,7 @@ v1.20.0-version-release:
     true_color: "v1.20.0-version-release"
   #test_data:
   #  test_data_tiny: "v1.20.0-version-release"
-  python:
-    # pluginify v1.0.2 instead of the release pinned in environments/requirements.txt.
-    # Not 1.0.3 (public main on 2026-11-20): it stops copying "family" from module
-    # plugins whose interface sets data_tree = True, and BaseProcflowPlugin does, so
-    # every procflow fails to load ("ProcflowsPlugin must define family attribute").
-    - "pluginify @ git+https://github.com/NRLMMD-GEOIPS/pluginify.git@90b2f5b8e2ae5ad09af67bcd43a1d757b358701e"
+  # pluginify is no longer pinned (environments/requirements.txt or here), so CI
+  # installs the latest release allowed by pyproject.toml.
+  #python:
+  #  - "pluginify @ git+https://github.com/NRLMMD-GEOIPS/pluginify.git@90b2f5b8e2ae5ad09af67bcd43a1d757b358701e"

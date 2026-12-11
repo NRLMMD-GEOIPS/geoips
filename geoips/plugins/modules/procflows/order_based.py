@@ -40,6 +40,8 @@ class OrderBased(BaseProcflowPlugin):
     family = "order_based"
     name = "order_based"
 
+    data_tree = True
+
     def call(
         self,
         workflow_spec: WorkflowPluginModel | WorkflowSpecModel | dict,

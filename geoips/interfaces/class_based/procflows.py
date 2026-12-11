@@ -10,7 +10,10 @@ from geoips.interfaces.base import BaseClassInterface
 class BaseProcflowPlugin(BaseClassPlugin, abstract=True):
     """Base class for GeoIPS procflow plugins."""
 
-    data_tree = True
+    # Not DataTree-native: pluginify >= 1.0.3 only copies "family" from module
+    # plugins (single_source, config_based) when the base class sets
+    # data_tree = False. DataTree-native procflows (order_based) override this.
+    data_tree = False
 
     pass
 
