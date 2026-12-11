@@ -32,8 +32,8 @@ v1.20.0-version-release:
     tc_mint: "v1.20.0-version-release"
     template_basic_plugin: "v1.20.0-version-release"
     true_color: "v1.20.0-version-release"
-  test_data:
-    test_data_tiny: "v1.20.0-version-release"
+  #test_data:
+  #  test_data_tiny: "v1.20.0-version-release"
   python:
     # pluginify v1.0.2 instead of the release pinned in environments/requirements.txt.
     # Not 1.0.3 (public main on 2026-11-20): it stops copying "family" from module
