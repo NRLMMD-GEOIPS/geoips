@@ -218,7 +218,7 @@ def set_log_filename(expanded_call):
     for curr_arg in expanded_call[1:]:
         if "/" in curr_arg:
             curr_arg = os.path.basename(curr_arg)
-        args_str = f"{args_str}_{curr_arg}".replace("*", "-")
+        args_str = f"{args_str}_{curr_arg}".replace("*", "-").replace(" ", "_")
     curr_datetime = datetime.utcnow().strftime("%Y%m%d.%H%M%S")
     basename_str = os.path.basename(script_name)
     log_fname = f"{os.environ['GEOIPS_OUTDIRS']}/logs/pytests/integration"
