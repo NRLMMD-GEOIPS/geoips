@@ -3,16 +3,49 @@
 
 """Tests for dask-based step output tokenization."""
 
+from datetime import datetime, timezone
 from unittest.mock import patch
 
+import dask.array as da
+import matplotlib
 import numpy as np
+import pytest
 import xarray as xr
+from PIL import Image
+from pyresample.geometry import AreaDefinition
 
 from geoips.utils.types.tokenization import (
     compute_token,
     compute_arguments_hash,
     compute_step_output_token,
 )
+
+# Fixed result of compute_step_output_token(*_golden_case()). It must be the same
+# on every machine and Python process; update it only on purpose.
+GOLDEN_TOKEN = "dask:24f47c7539e2ffed68133e7f66d34bd0"
+
+
+def _golden_case():
+    x = np.linspace(0.0, 1.0, 7)
+    tb = np.outer(x, x) * 300.0
+    tb[0, 0] = np.nan
+    times = np.datetime64("2020-09-18T19:50") + np.arange(7) * np.timedelta64(1, "m")
+    ds = xr.Dataset(
+        {
+            "tb": (("y", "x"), tb, {"units": "K"}),
+            "flag": (("y", "x"), (np.outer(x, x) > 0.5).astype("u1")),
+        },
+        coords={"time": ("y", times)},
+        attrs={
+            "platform_name": "goes-16",
+            "channels": {"B13", "B14", "B15"},  # set order varies by process
+            "start_datetime": datetime(2020, 9, 18, 19, 50),
+            "start_time": "runtime value, excluded",
+        },
+    )
+    tree = xr.DataTree(name="algo")
+    tree["read"] = xr.DataTree(ds)
+    return tree, "golden", "algorithm", {"a": 1.5, "b": [1, 2]}, {"read": "dask:0"}
 
 
 class TestComputeToken:
@@ -140,3 +173,108 @@ class TestComputeStepOutputToken:
                 arguments={},
             )
             assert token.startswith("untokenizable:")
+
+    def test_unpicklable_object_is_untokenizable(self):
+        """Objects without a tokenizer get a sentinel, never a random token."""
+        token = compute_step_output_token(
+            object(), plugin_name="p", plugin_kind="reader", arguments={}
+        )
+        assert token == "untokenizable:TokenizationError"
+
+
+def _ds(values, **attrs):
+    return xr.Dataset({"v": ("x", np.asarray(values, dtype=float))}, attrs=attrs)
+
+
+class TestDeterministicTokens:
+    """Tokens depend on content only, so they can be stored as goldens."""
+
+    def test_golden_token(self):
+        """The token of a fixed DataTree matches the stored value."""
+        assert compute_step_output_token(*_golden_case()) == GOLDEN_TOKEN
+
+    def test_runtime_attrs_and_attr_order_ignored(self):
+        """Copied provenance attrs and attr order do not change the token."""
+        upstream = _ds([1, 2], source_name="abi", start_time="t0", output_token="a")
+        copied = _ds([1, 2], start_time="t1", gc_status="kept", source_name="abi")
+        assert compute_token(upstream) == compute_token(copied)
+        assert compute_token(upstream) != compute_token(_ds([1, 2], source_name="x"))
+
+    def test_float_precision(self):
+        """Noise below the precision is ignored; real changes are not."""
+        base = np.linspace(-1.0, 1.0, 101)
+        noisy = base * (1 + 1e-12)
+        assert compute_token(base) == compute_token(noisy)
+        assert compute_token(1.0) == compute_token(1.0 + 1e-12)
+        assert compute_token(base) != compute_token(base * 1.001)
+        assert compute_token(base, precision=None) != compute_token(
+            noisy, precision=None
+        )
+        with pytest.raises(ValueError):
+            compute_token(base, precision=16)
+
+    def test_special_and_masked_values(self):
+        """-0.0 equals 0.0, NaN differs from inf, masked values are ignored."""
+        assert compute_token(np.array([0.0, np.nan])) == compute_token(
+            np.array([-0.0, np.nan])
+        )
+        assert compute_token(np.array([np.nan])) != compute_token(np.array([np.inf]))
+        hidden_a = np.ma.masked_array([1.0, 2.0], mask=[False, True])
+        hidden_b = np.ma.masked_array([1.0, 9.0], mask=[False, True])
+        assert compute_token(hidden_a) == compute_token(hidden_b)
+
+    def test_lazy_values_hashed(self):
+        """Chunked xarray data hashes by value, like the loaded data."""
+        ds = _ds(np.arange(100.0))
+        assert compute_token(ds.chunk(10)) == compute_token(ds)
+
+    def test_dask_graph_names_unaffected(self):
+        """Outside compute_token, dask keeps its own exact tokenization."""
+        base = np.linspace(0.0, 1.0, 10)
+        assert da.from_array(base).name != da.from_array(base * (1 + 1e-12)).name
+
+    def test_container_uses_child_tokens(self):
+        """A tokenized child stands in for its data, so retention is irrelevant."""
+        kept = xr.DataTree(_ds([1, 2], output_token="dask:child"))
+        dropped = xr.DataTree(xr.Dataset(attrs={"output_token": "dask:child"}))
+        other = xr.DataTree(xr.Dataset(attrs={"output_token": "dask:other"}))
+
+        def split(child):
+            node = xr.DataTree(xr.Dataset(attrs={"split_scopes": ["a"]}))
+            node["a"] = child
+            return compute_token(node)
+
+        assert split(kept) == split(dropped)
+        assert split(kept) != split(other)
+
+    def test_output_formatter_paths_and_content(self, tmp_path, monkeypatch):
+        """Formatter tokens hash file content relative to the output root."""
+
+        def formatter_token(root, pixel):
+            monkeypatch.setenv("GEOIPS_OUTDIRS", str(root))
+            png = root / "out" / "image.png"
+            png.parent.mkdir(parents=True, exist_ok=True)
+            Image.new("RGB", (4, 4), pixel).save(png)
+            out = xr.DataTree(xr.Dataset(attrs={"output_products": [str(png)]}))
+            return compute_step_output_token(
+                out, "imagery", "output_formatter", {"dir": str(root / "out")}
+            )
+
+        black = formatter_token(tmp_path / "a", (0, 0, 0))
+        assert black == formatter_token(tmp_path / "b", (0, 0, 0))
+        assert black != formatter_token(tmp_path / "c", (1, 0, 0))
+
+    def test_geo_and_plot_objects(self):
+        """Areas, colormaps and timezones have explicit tokenizers."""
+
+        def area(extent):
+            return AreaDefinition("t", "d", "p", {"proj": "eqc"}, 3, 3, extent)
+
+        extent = (-1.0, -1.0, 1.0, 1.0)
+        assert compute_token(area(extent)) == compute_token(area(extent))
+        assert compute_token(area(extent)) != compute_token(area((-2.0, -1, 1, 1)))
+        viridis = matplotlib.colormaps["viridis"]
+        assert compute_token(viridis) == compute_token(viridis.copy())
+        assert compute_token(viridis) != compute_token(matplotlib.colormaps["magma"])
+        utc = datetime(2020, 1, 1, 12, tzinfo=timezone.utc)
+        assert compute_token(utc) == compute_token(utc.astimezone())

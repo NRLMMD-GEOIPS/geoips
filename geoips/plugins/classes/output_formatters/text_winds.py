@@ -56,7 +56,7 @@ class TextWindOutputFormatterPlugin(BaseOutputFormatterPlugin):
             )
 
         # Remove any duplicates - they would have been overwritten
-        return list(set(output_products))
+        return sorted(set(output_products))
 
     def write_text_winds(
         self,
