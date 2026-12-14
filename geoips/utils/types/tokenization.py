@@ -206,7 +206,9 @@ def _array_token(arr, ctx: _Context) -> tuple:
     if kind in "mM":
         return head + (np.datetime_data(arr.dtype)[0], _sha256(arr.astype("<i8")))
     if kind in "OUS":
-        return head + tuple(normalize_token(item) for item in arr.ravel().tolist())
+        # no itemsize: it is the longest raw string, e.g. an absolute path
+        items = tuple(normalize_token(item) for item in arr.ravel().tolist())
+        return (kind, arr.shape) + items
     raise TokenizationError(f"Cannot deterministically tokenize {arr.dtype} arrays")
 
 

@@ -255,13 +255,19 @@ class TestDeterministicTokens:
             png = root / "out" / "image.png"
             png.parent.mkdir(parents=True, exist_ok=True)
             Image.new("RGB", (4, 4), pixel).save(png)
-            out = xr.DataTree(xr.Dataset(attrs={"output_products": [str(png)]}))
+            out = xr.DataTree(
+                xr.Dataset(
+                    {"output_path": ("path", [str(png)])},
+                    attrs={"output_products": [str(png)]},
+                )
+            )
             return compute_step_output_token(
                 out, "imagery", "output_formatter", {"dir": str(root / "out")}
             )
 
         black = formatter_token(tmp_path / "a", (0, 0, 0))
-        assert black == formatter_token(tmp_path / "b", (0, 0, 0))
+        # a longer root widens the raw path array's dtype
+        assert black == formatter_token(tmp_path / "longer", (0, 0, 0))
         assert black != formatter_token(tmp_path / "c", (1, 0, 0))
 
     def test_geo_and_plot_objects(self):
