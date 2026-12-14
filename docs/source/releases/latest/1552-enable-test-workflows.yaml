@@ -1,0 +1,65 @@
+bug fix:
+- title: 'Fix OBP workflow test failures and triage remaining known failures'
+  description: |
+    Fixed shared OBP pipeline bugs so most of the 22 workflow test failures
+    in integration tests now pass:
+
+    * Product expansion carries product variables and product_name into
+      generated sub-workflows, and algorithm-first families expose parent
+      sector/reader inputs to the interpolator and interpolate the product
+      variable.
+    * Interpolator uses product variables for varlist, falls back to the
+      dataset's area_definition for self-registered readers, and interpolates
+      multi-dataset reader variables from their own source datasets.
+    * Reader self-registration builds the area definition in OBP post-call.
+    * Coverage checkers prefer explicit variable_name/product_name and no
+      longer override them with global input variables.
+    * OBP conduit extraction selects reader children by requested variables,
+      passes reader dictionaries to xarray_dict output formatters, and keeps
+      root metadata attrs over child attrs.
+    * Algorithm input list conversion preserves masked arrays and product
+      variable order.
+    * AWS reader filters bands by requested channels; GFS reader sanitizes
+      '/' in variable names; windbarbs DMW output dims no longer share the
+      product variable name; xrdict output formatter families no longer
+      convert output filename lists as dicts.
+    * Updated test workflow YAML files (full VIIRS test data globs, corrected
+      formatter dependencies for product/interpolator outputs, and output
+      image size).
+  files:
+    added:
+    - docs/source/releases/latest/1552-enable-test-workflows.yaml
+    modified:
+    - geoips/interfaces/class_based/algorithms.py
+    - geoips/interfaces/class_based/coverage_checkers.py
+    - geoips/interfaces/class_based/filename_formatters.py
+    - geoips/interfaces/class_based/interpolators.py
+    - geoips/interfaces/class_based/readers.py
+    - geoips/interfaces/class_based/workflow.py
+    - geoips/interfaces/class_based_plugin.py
+    - geoips/plugins/classes/algorithms/pressure_winds/windbarbs_dmw.py
+    - geoips/plugins/classes/readers/aws_netcdf.py
+    - geoips/plugins/classes/readers/gfs_grib.py
+    - geoips/plugins/yaml/workflows/tests/ami_static_mst_absdiff_ir_bd_imagery_clean.yaml
+    - geoips/plugins/yaml/workflows/tests/gfs_static_waveheight_imagery_clean.yaml
+    - geoips/plugins/yaml/workflows/tests/gfs_static_windspeed_imagery_clean.yaml
+    - geoips/plugins/yaml/workflows/tests/sgli_static_ir_rgb_imagery_clean.yaml
+    - geoips/plugins/yaml/workflows/tests/smap_unsectored_text_winds.yaml
+    - geoips/plugins/yaml/workflows/tests/viirs_static_visible_imagery_clean.yaml
+    - geoips/plugins/yaml/workflows/tests/viirsclearnight_night_vis_ir_geoips1_imagery_annotated.yaml
+    - geoips/plugins/yaml/workflows/tests/viirsclearnight_night_vis_ir_geoips1_unprojected_image.yaml
+    - geoips/plugins/yaml/workflows/tests/viirsday_global_night_vis_ir_cogeotiff_rgba.yaml
+    - geoips/pydantic_models/v1/workflows.py
+    - geoips/utils/types/converters.py
+    - geoips/utils/types/datatree_helpers.py
+    - geoips/utils/types/family_conversions.py
+    - geoips/utils/types/obp_conduits.py
+    - tests/integration_tests/test_obp_token_workflows.py
+    - tests/unit_tests/pydantic_models/v1/workflows/test_workflows.py
+    - tests/unit_tests/utils/types/test_datatree_converters.py
+  related-issue:
+    number: 1552
+    repo_url: 'https://github.com/NRLMMD-GEOIPS/geoips'
+  date:
+    start: 2026-12-14
+    finish: 2026-12-14

@@ -15,7 +15,7 @@ name: viirsday_global_night_vis_ir_cogeotiff_rgba
 docstring: ADD THIS.
 package: geoips
 test:
-  fnames: !ENV ${GEOIPS_TESTDATA_DIR}/test_data_viirs/data/jpss/20210209/073600/VJ102DNB.A2021040.0736.002.2021040145245.nc
+  fnames: !ENV ${GEOIPS_TESTDATA_DIR}/test_data_viirs/data/jpss/20210209/*/*
   outputs:
     output_formatter:
       full_test_policy: on_token_mismatch # always | never

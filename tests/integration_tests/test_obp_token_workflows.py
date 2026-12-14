@@ -22,33 +22,24 @@ from geoips.pydantic_models.v1.tokens import TokenManifestModel, update_golden
 TEST_WORKFLOWS = sorted(wf["name"] for wf in workflows.get_plugins() if wf.get("test"))
 
 # Triaged in #1552. strict: a workflow that starts passing must leave this list.
-_CHECKER = "#1552: output checker mismatch"
-_LIST_INDEX = "#1552: IndexError, list index out of range"
-_MWR_MERGE = "#1552: MergeError, conflicting 'latitude'"
-_NO_ALG_ARGS = "#1552: algorithm missing 'variables' and 'product_name'"
+_NO_GOLDEN = "#1552: no golden tokens and no test.outputs output checker"
 KNOWN_FAILURES = {
-    "abi.static.dmw.imagery.windbarbs": "#1552: IndexError, 1-D array given 3 indices",
-    "abi_static_nasa_dust_rgb_imagery_clean": "#1552: ndarray has no 'fill_value'",
-    "abi_static_test_visible_logarithmic_imagery_clean": _CHECKER,
-    "abi_static_visible_imagery_clean": _CHECKER,
-    "ami_static_mst_absdiff_ir_bd_imagery_clean": _NO_ALG_ARGS,
-    "dmw_high": "#1552: windbarbs coverage checker needs 'variable_name'",
-    "fci_static_visible_imagery_annotated": "#1552: concatenate dimension mismatch",
-    "gfs_static_waveheight_imagery_clean": _NO_ALG_ARGS,
-    "gfs_static_windspeed_imagery_clean": "#1552: '/' in a DataTree variable name",
-    "mwr_tb165_imagery_clean": _MWR_MERGE,
-    "mwr_tb180_imagery_clean": _MWR_MERGE,
-    "mwr_tb325_15_imagery_clean": _MWR_MERGE,
-    "mwr_tb50_imagery_clean": _MWR_MERGE,
-    "mwr_tb89_imagery_clean": _MWR_MERGE,
-    "output_checker": _CHECKER,
-    "seviri_wv_upper_unprojected_image": "#1552: interpolator has no area_def",
-    "smap_unsectored_text_winds": "#1552: MergeError, conflicting 'wind_speed_kts'",
-    "test_workflow": _CHECKER,
-    "viirs_static_visible_imagery_clean": "#1552: 'xarray_obj' not filled",
-    "viirsclearnight_night_vis_ir_geoips1_imagery_annotated": _LIST_INDEX,
-    "viirsclearnight_night_vis_ir_geoips1_unprojected_image": _LIST_INDEX,
-    "viirsday_global_night_vis_ir_cogeotiff_rgba": _LIST_INDEX,
+    "abi.static.dmw.imagery.windbarbs": _NO_GOLDEN,
+    "ami_static_mst_absdiff_ir_bd_imagery_clean": (
+        "#1552: stale golden output (sector 'geokompsat-subsector-27deg' was "
+        "removed in 1.16.2; workflow sector is 'geokompsat')"
+    ),
+    "dmw_high": _NO_GOLDEN,
+    "gfs_static_windspeed_imagery_clean": (
+        "#1552: golden matches legacy single_source presectoring; OBP full-grid "
+        "output matches legacy --no_presectoring (differs at poles)"
+    ),
+    "smap_awips_netcdf": _NO_GOLDEN,
+    "viirs_static_visible_imagery_clean": (
+        "#1552: stale golden output (legacy single_source matches OBP output; "
+        "differs from golden in 28088 px, 5069 over threshold)"
+    ),
+    "viirsclearnight_night_vis_ir_geoips1_imagery_annotated": _NO_GOLDEN,
 }
 assert KNOWN_FAILURES.keys() <= set(TEST_WORKFLOWS), "stale KNOWN_FAILURES entry"
 
