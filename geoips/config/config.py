@@ -593,6 +593,7 @@ class GeoIPSConfig:
                 te.sector_create_geotiff_outputs
             ),
             "GEOIPS_TOKEN_DIR": te.token_dir,
+            "GEOIPS_UPDATE_TOKENS": te.update_tokens,
             "GEOIPS_TESTDATA_DIR": s.testdata_dir,
             "GEOIPS_DEPENDENCIES_DIR": s.dependencies_dir,
             "PRESECTORED_DATA_PATH": op.presectored_data,

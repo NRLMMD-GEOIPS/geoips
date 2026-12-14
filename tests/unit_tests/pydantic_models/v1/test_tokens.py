@@ -16,6 +16,8 @@ from geoips.pydantic_models.v1.tokens import (
     TokenManifestModel,
     compare_tokens,
     golden_token_path,
+    token_diff,
+    update_golden,
 )
 
 TOKEN = "dask:" + "0123456789abcdef" * 2
@@ -244,3 +246,45 @@ def test_compare_untokenizable_extra_and_missing():
     assert result["missing"] == ["split/goes_east/algorithm"]
     assert result["first_divergence"]["actual"] is None
     assert not result["match"]
+
+
+def test_token_diff_reports_only_changed_steps():
+    """Only the changed step is listed, with its old and new token and parents."""
+    old = TokenManifestModel.model_validate(MANIFEST)
+    new = TokenManifestModel.model_validate(
+        _with("steps.split/goes_east/algorithm.token", OTHER)
+    )
+    assert token_diff(old, new) == [
+        ("split/goes_east/algorithm", TOKEN, OTHER, "reader")
+    ]
+    assert token_diff(old, old) == []
+    assert [row[0] for row in token_diff(None, old)] == [*old.steps, *old.containers]
+
+
+def test_update_golden_keeps_unchanged_manifest(monkeypatch, tmp_path):
+    """Same tokens and precision: the golden, env included, stays untouched."""
+    monkeypatch.delenv("CI", raising=False)
+    monkeypatch.setattr(
+        tokens, "config", SimpleNamespace(test=SimpleNamespace(token_dir=tmp_path))
+    )
+    path, diff = update_golden(TokenManifestModel.model_validate(MANIFEST))
+    assert path == tmp_path / "abi_infrared" / "intel.json"
+    assert len(diff) == 3
+    before = path.read_bytes()
+    newer = TokenManifestModel.model_validate(_with("env.numpy", "2.5.0"))
+    assert update_golden(newer) == (path, None)
+    assert path.read_bytes() == before
+
+
+def test_update_golden_refused_in_ci(monkeypatch, tmp_path):
+    """CI never writes a golden; an explicit path is still allowed."""
+    monkeypatch.setenv("CI", "true")
+    monkeypatch.setattr(
+        tokens, "config", SimpleNamespace(test=SimpleNamespace(token_dir=tmp_path))
+    )
+    manifest = TokenManifestModel.model_validate(MANIFEST)
+    with pytest.raises(RuntimeError, match="CI"):
+        update_golden(manifest)
+    assert list(tmp_path.iterdir()) == []
+    out = tmp_path / "out.json"
+    assert update_golden(manifest, out) == (out, token_diff(None, manifest))

@@ -12,6 +12,7 @@ enter a token.
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 from importlib import resources
@@ -28,6 +29,10 @@ from geoips.utils.types.architecture import capture_env, detect_arch_set
 SCHEMA_VERSION = 1
 TOKEN_PATTERN = r"^dask:[0-9a-f]+$"
 CONTAINER_KINDS = ("split", "join", "workflow")
+# Packages whose version can change a token; geoips itself is what tests test.
+TOKEN_ENV_FIELDS = ("python", "numpy", "dask", "xarray")
+
+LOG = logging.getLogger(__name__)
 
 
 class ArchModel(FrozenModel):
@@ -358,4 +363,85 @@ def load_golden(
             f"golden tokens {path} have precision {golden.precision}, this run "
             f"{precision}"
         )
+    drift = [
+        f"{field} {getattr(golden.env, field)} (now {now})"
+        for field, now in capture_env().items()
+        if field in TOKEN_ENV_FIELDS and getattr(golden.env, field) != now
+    ]
+    if drift:
+        LOG.warning(
+            "Golden tokens %s were made with %s; a token mismatch may come from "
+            "the environment.",
+            path,
+            ", ".join(drift),
+        )
     return golden, None
+
+
+def token_diff(
+    old: TokenManifestModel | None, new: TokenManifestModel
+) -> list[tuple[str, str | None, str | None, str]]:
+    """Return ``(step, old token, new token, parents)`` of every changed step.
+
+    Steps follow *new*'s order, then the removed ones; a token is ``None``
+    where its manifest lacks the step.
+    """
+    before = {**old.steps, **old.containers} if old else {}
+    after = {**new.steps, **new.containers}
+    rows = []
+    for path in dict.fromkeys([*after, *before]):
+        was, now = before.get(path), after.get(path)
+        if (was and was.token) != (now and now.token):
+            parents = ", ".join((now or was).parents)
+            rows.append((path, was and was.token, now and now.token, parents))
+    return rows
+
+
+def update_golden(
+    manifest: TokenManifestModel, path: str | os.PathLike | None = None
+) -> tuple[Path, list[tuple] | None]:
+    """Save *manifest* as the golden of its workflow on its architecture set.
+
+    The set is the one detected on this machine (see ``from_tree``), so a
+    machine never writes another architecture's goldens. Goldens are never
+    written in CI (``$CI`` set). An existing manifest with the same tokens and
+    precision is left untouched, so unchanged workflows keep their ``env``.
+
+    Parameters
+    ----------
+    manifest : TokenManifestModel
+        Manifest of a run whose output checks passed.
+    path : str or os.PathLike, optional
+        Write here instead of the golden manifest path; allowed in CI.
+
+    Returns
+    -------
+    tuple
+        The path, and the :func:`token_diff` rows against its previous
+        manifest, or ``None`` when it was left untouched.
+
+    Raises
+    ------
+    RuntimeError
+        When asked to write a golden in CI.
+    """
+    if path is None:
+        if os.environ.get("CI"):
+            raise RuntimeError(
+                "golden tokens are never updated in CI; refresh them on a "
+                "developer machine of each architecture set"
+            )
+        path = golden_token_path(manifest.workflow, manifest.arch.set)
+    path = Path(path)
+    old = None
+    if path.exists():
+        try:
+            old = TokenManifestModel.load(path)
+        except ValueError as err:
+            LOG.warning("Replacing unusable golden tokens %s: %s", path, err)
+    fields = ("steps", "containers", "precision")
+    if old and all(getattr(old, f) == getattr(manifest, f) for f in fields):
+        return path, None
+    diff = token_diff(old, manifest)
+    manifest.save(path)
+    return path, diff

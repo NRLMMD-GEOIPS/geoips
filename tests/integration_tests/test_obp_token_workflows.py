@@ -13,9 +13,11 @@ from pathlib import Path
 
 import pytest
 
-from geoips.commandline.geoips_test import run_workflow_test
+from geoips.commandline.geoips_test import resolve_token_precision, run_workflow_test
+from geoips.config import config
 from geoips.filenames.base_paths import PATHS
 from geoips.interfaces import workflows
+from geoips.pydantic_models.v1.tokens import TokenManifestModel, update_golden
 
 TEST_WORKFLOWS = sorted(wf["name"] for wf in workflows.get_plugins() if wf.get("test"))
 
@@ -76,6 +78,7 @@ def workflow_log(name, caplog):
     handler.close()
 
 
+@pytest.mark.token
 @pytest.mark.full
 @pytest.mark.integration
 @pytest.mark.parametrize(
@@ -91,8 +94,12 @@ def workflow_log(name, caplog):
         for n in TEST_WORKFLOWS
     ],
 )
-def test_obp_workflow(name, fail_on_missing_data, workflow_log):
-    """Run a workflow's test section in-process; its output checks must pass."""
+def test_obp_workflow(name, fail_on_missing_data, workflow_log, request):
+    """Run a workflow's test section in-process; its output checks must pass.
+
+    With ``--update-tokens`` (or ``GEOIPS_UPDATE_TOKENS=1``) every output check
+    runs, then the step tokens are written as this architecture's golden.
+    """
     # Expanded like `geoips test workflow`; no rebuild, so xdist workers never race.
     workflow = workflows.get_plugin(name, _expand=True, rebuild_registries=False)
     if not workflow["test"]["filenames"]:
@@ -102,7 +109,16 @@ def test_obp_workflow(name, fail_on_missing_data, workflow_log):
         if fail_on_missing_data:
             raise FileNotFoundError(msg)
         pytest.xfail(msg)
-    result = run_workflow_test(workflow)
+    update = request.config.getoption("--update-tokens") or config.test.update_tokens
+    result = run_workflow_test(workflow, policy="always" if update else None)
     log = f"\nLog file: {workflow_log}"
-    assert not result.error, result.error + log
     assert not result.failed, f"Output checks failed: {result.failed}{log}"
+    if update:
+        manifest = TokenManifestModel.from_tree(
+            result.tree, workflow=name, precision=resolve_token_precision(workflow)
+        )
+        path, diff = update_golden(manifest)
+        changed = "unchanged" if diff is None else f"{len(diff)} changed"
+        logging.getLogger(__name__).warning("Golden %s: %s step tokens", path, changed)
+        return
+    assert not result.error, result.error + log
