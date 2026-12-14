@@ -228,6 +228,37 @@ Run tests matching class patterns::
 
     pytest -k "TestReader or TestWriter"
 
+Token-Based Workflow Tests
+--------------------------
+
+Run order-based processing (OBP) workflow token tests::
+
+    pytest -m token
+
+Run one workflow::
+
+    pytest -m token -k abi_infrared_test
+
+Run in parallel with pytest-xdist::
+
+    pytest -m token -n auto
+
+Refresh golden token manifests for the detected CPU architecture set after
+every output check passes (refused when ``$CI`` is set)::
+
+    pytest -m token -k abi_infrared_test --update-tokens
+
+The same refresh with the CLI::
+
+    geoips test workflow abi_infrared_test --update-tokens
+
+``GEOIPS_UPDATE_TOKENS=1`` enables the update for both commands.
+``GEOIPS_TOKEN_DIR`` overrides the golden token directory.
+
+See :ref:`token testing documentation <token-integration-tests>` for how
+tokens work, precision, architecture sets, the workflow ``test:`` section,
+and the reviewer checklist for golden manifest diffs.
+
 Coverage and Output Options
 ---------------------------
 

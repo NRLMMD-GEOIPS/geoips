@@ -39,8 +39,9 @@ This is the full, RFC-style internal specification for the GeoIPS 2.0 DataTree r
 >   branch's `AreaDefinition` seeded in so body steps receive it as `area_def`.
 > - §5  Process flow — class-based `OrderBased` procflow (readers returning the
 >   standard `{key: Dataset}` dict are merged to a `DataTree` end-to-end)
-> - §7  Tokenization — per-step `output_token` using `dask.base.tokenize`
->   with `dask:` prefix
+> - §7  Tokenization — per-step and container `output_token` via GeoIPS
+>   deterministic tokenization (`dask:` prefix, float precision, architecture
+>   sets, golden manifests); normative rules in §7.6
 >
 > The following are **deferred to follow-up work**:
 >
@@ -48,11 +49,12 @@ This is the full, RFC-style internal specification for the GeoIPS 2.0 DataTree r
 > - §4.5 `when:` expression evaluation (rejected at validation for now)
 > - §5.3 `processing_history` table
 > - §5.4 `inputs` / `products` manifests
-> - §7.5 workflow-level output token
+> - Workflow-level output token (step and container nodes carry
+>   `output_token`; the workflow root does not)
 > - §8  v2alpha1 pydantic models
 > - §9  CLI override system from `geoips-obp-cli-updates`
 
-Every step in a workflow takes a `DataTree` and returns a `DataTree`. The workflow itself is a `DataTree` whose children are the per-step DataTrees. Provenance (processing history, tokens, quality flags, input manifests, product artifacts) is stored as native xarray attributes (`attrs`) on the DataTree and its step nodes. Workflows are themselves callable as steps — the `Workflow` class IS a `Plugin`, implementing the Composite pattern. Steps are required to be deterministic, (ideally) side-effect-free with respect to global state, declaratively composed via YAML, validated by Pydantic schemas, and hashable via `dask.base.tokenize`. Tokenization enables content-addressable caching, fast regression tests, and a straightforward path to auto-parallel execution via `split`/`join` operators and declared `depends_on` edges. In other words..... DataTrees, DataTrees, DataTrees!! All the way down!!!
+Every step in a workflow takes a `DataTree` and returns a `DataTree`. The workflow itself is a `DataTree` whose children are the per-step DataTrees. Provenance (processing history, tokens, quality flags, input manifests, product artifacts) is stored as native xarray attributes (`attrs`) on the DataTree and its step nodes. Workflows are themselves callable as steps — the `Workflow` class IS a `Plugin`, implementing the Composite pattern. Steps are required to be deterministic, (ideally) side-effect-free with respect to global state, declaratively composed via YAML, validated by Pydantic schemas, and hashable via deterministic content tokens (§7). Tokenization enables content-addressable caching, fast regression tests, and a straightforward path to auto-parallel execution via `split`/`join` operators and declared `depends_on` edges. In other words..... DataTrees, DataTrees, DataTrees!! All the way down!!!
 
 ---
 
@@ -79,7 +81,7 @@ Pre-OBP procflows have accumulated two kinds of implicit complexity:
 - **G3: One container.** Every step's input and output is an `xarray.DataTree`.
 - **G4: Each step is a node.** A workflow is a `DataTree` whose children are the per-step DataTrees. You can drop intermediate data and keep only metadata.
 - **G5: Functional steps.** Steps are pure-ish functions `DataTree → DataTree`, with all configuration supplied explicitly via kwargs.
-- **G6: Tokenizable.** Inputs, outputs, and step invocations (the calling arguments for each step — its input DataTree plus its configuration kwargs) are hashable via `dask.base.tokenize`, enabling content-addressable caching and fast regression tests.
+- **G6: Tokenizable.** Inputs, outputs, and step invocations (the calling arguments for each step — its input DataTree plus its configuration kwargs) are hashable via deterministic content tokens (§7), enabling content-addressable caching and fast regression tests.
 - **G7: Parallel-ready.** `split`/`join` operators and `depends_on` edges define a DAG that a scheduler can (theoretically, in the future) execute in parallel.
 - **G8: Testable first.** Every step should ship with unit tests built on synthetic `DataTree` fixtures and be able to participate in token-based integration tests.
 - **G9: Rich, machine-readable provenance.** Every output `DataTree` carries enough metadata to reproduce itself, even if intermediate data has been garbage collected (GC'd).
@@ -103,7 +105,7 @@ The words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, **MAY**, and **REQ
 | **Operator** | A special step kind (`split`, `join`) that changes the _shape_ of the DAG rather than transforming data. |
 | **Branch** | A named child `DataTree` inside a `split` step's node. |
 | **Output** | A step id named in the workflow's top-level `outputs:` list; survives GC unconditionally. **Default:** the last step id in `spec.steps` (Python 3.7+ dict insertion order). |
-| **Token** | The output of `dask.base.tokenize(obj)` — a deterministic tokenization (hash-like output) of an object's content. Tokens enable content-addressable caching (skip recomputation when inputs haven't changed) and fast regression tests (compare output token instead of pixel-by-pixel diffing). Tokens are stored in each step node's `attrs`. |
+| **Token** | A `dask:<hex>` (or `untokenizable:<Exception>`) content token for a node's produced data, computed by GeoIPS `compute_token` wrapping `dask.base.tokenize` with GeoIPS normalizers. Tokens enable content-addressable caching and fast regression tests against per-architecture golden manifests. Tokens are stored in each step node's `attrs["output_token"]`; see §7.6. |
 | **Provenance** | The structured record of what software, steps, arguments, and inputs produced a `DataTree`. |
 | **Boundary step** | A step at the workflow's I/O edge (reader, output_formatter) that is explicitly permitted controlled side effects. |
 | **Retention** | The policy that decides whether step data variables are kept after downstream steps consume them. Applies to data variables only; metadata (including tokens) always survives. |
@@ -245,19 +247,19 @@ When executed using `geoips run`, the workflow described in section 3.1 would re
 │     │   └── B14BT (data_var)
 │     ├── coords: latitude, longitude, time
 │     └── attrs: { source_name: "abi", platform_name: "goes-16",
-│                  wavelength: 11.2, output_token: "blake2b:1a2b...",
+│                  wavelength: 11.2, output_token: "dask:1a2b...",
 │                  start_time: <datetime>, end_time: <datetime>,
 │                  plugin_name: "abi_netcdf", plugin_version: "1.0.0" }
 ├── /sector                (GC'd: data dropped, attrs kept)
 │     └── attrs: { gc_status: "data_dropped",
-│                  output_token: "blake2b:3c4d..." }
+│                  output_token: "dask:3c4d..." }
 ├── /single_channel        (kept: write_nc still consumes it)
 │     ├── B14BT_clipped (data_var)
-│     └── attrs: { output_token: "blake2b:5e6f...",
+│     └── attrs: { output_token: "dask:5e6f...",
 │                  arguments_hash: "..." }
 ├── /colorize              (GC'd)
 │     └── attrs: { gc_status: "data_dropped",
-│                  output_token: "blake2b:7a8b..." }
+│                  output_token: "dask:7a8b..." }
 ├── /render_png            (kept: declared output)
 │     └── attrs: { artifacts: ["out/abi_infrared.png"],
 │                  sha256: "0a1b2c..." }
@@ -266,7 +268,7 @@ When executed using `geoips run`, the workflow described in section 3.1 would re
                    sha256: "f8e7d6..." }
 ```
 
-Note: GC'd nodes still carry their tokens (computed before GC). The workflow's overall token is unchanged whether intermediates were GC'd or kept. Tokens are stored in each step node's `attrs`, not at the workflow root.
+Note: GC'd nodes still carry their tokens (computed before GC). Container tokens (`split`, `join`, nested `workflow`) are unchanged whether intermediates were GC'd or kept, because a child node with an `output_token` is represented by that token (§7.4). Tokens are stored in each step node's `attrs`, not at the workflow root; there is no workflow-level token yet.
 
 > **Annotation Note:** `source_name`, `platform_name`, and `data_provider` are per-step attributes populated by reader plugins. They live in the reader step node's `attrs`. Processed intermediates (algorithms, colormappers) also carry tokens, hashes, and timing in their step-node `attrs`.
 
@@ -365,7 +367,7 @@ test:
     logging_level: debug
 ```
 
-Three independent checks exist, each optional: (a) dask token for strict regression, (b) per-artifact sha256 for output files, and (c) tolerance-based numerical comparison.
+Three independent checks exist: (a) per-step content tokens compared with a per-architecture golden manifest (§7.6), (b) per-artifact sha256 for output files, and (c) tolerance-based numerical comparison by output checkers. Tokens are the fast path; any mismatch, missing golden or unknown architecture runs the output checkers ({ref}`integration tests <token-integration-tests>`).
 
 > **Implementation Note:** Artifact sha256 hashes are **optional** and are computed by the **OBP test runner**, not by individual plugins. If omitted, the test runner only checks file existence. The `sha256` field exists for CI-level strict validation.
 
@@ -873,48 +875,187 @@ An `output_formatter` step's node **SHOULD NOT** duplicate the data it wrote. It
 
 ---
 
-## 7. Dask Tokenization (For Testing & Reproducibility)
+## 7. Tokenization (For Testing & Reproducibility)
 
 ### 7.1 Why Tokenize
 
-Given `token = dask.base.tokenize(obj)`, two objects with the same token are interchangeable. OBP uses tokens to compare a workflow's output against a golden value (instead of pixel-by-pixel diffing) and to verify reproducibility in `root.attrs["processing_history"]`.
+Two objects with the same token are interchangeable. OBP uses tokens to compare
+a workflow run with a golden value (instead of pixel-by-pixel diffing) and to
+verify reproducibility. Tokens are computed by GeoIPS `compute_token`, which
+wraps `dask.base.tokenize` with GeoIPS normalizers active only for the duration
+of that call, so dask graph names elsewhere are unaffected.
 
-### 7.2 What Must Be Tokenizable
+### 7.2 What Is Tokenized
 
-| Object | Tokenization status | Requirement |
-| --- | --- | --- |
-| `xarray.DataArray` | Native via dask | Given |
-| `xarray.Dataset` | Native | Given |
-| `xarray.DataTree` | Native | Given |
-| Step argument dicts | MUST be JSON-serializable (scalars, lists, dicts, strings) | Pydantic enforces |
-| Step callable | Tokenized via module path + version (not source bytes) | §7.3 |
-| Other objects | **NOT** tokenizable by default | **MUST** register `__dask_tokenize__` or convert to canonical dict |
+A step's `output_token` is computed by `compute_step_output_token` from:
+
+1. the plugin name and plugin kind;
+2. `arguments_hash`, the token of the step's arguments dict with sorted keys;
+3. upstream tokens: `{dependency step id: output_token}` for every real
+   `depends_on` reference (excluding `_input`), sorted by key;
+4. the step output content;
+5. for `output_formatter` steps, every file in
+   `step_output.attrs["output_products"]` (image pixels, netCDF dataset, or
+   file bytes with output roots rebased for text).
+
+The result is `"dask:<hex>"`. If tokenization raises, the result is
+`"untokenizable:<ExceptionType>"` and a warning is logged. Untokenizable tokens
+MUST NOT be stored in a golden manifest.
+
+| Object | Tokenization |
+| --- | --- |
+| `xarray.Variable`, `DataArray`, `Dataset`, `DataTree` | GeoIPS normalizers hash names, dims, coords, values, sorted children and attrs minus `TOKEN_EXCLUDED_ATTRS`. Lazy arrays are loaded and hashed by value. |
+| numpy arrays and scalars | dtype, shape and bytes; floats are quantized to the run's precision relative to the largest finite magnitude. Masked arrays hash the mask and ignore values under it. NaN/inf use a marker digest; `-0.0` becomes `0.0`. |
+| dicts, lists, sets | Dict keys sorted; sets sorted; sequence order preserved. |
+| strings and paths | Paths under `GEOIPS_OUTDIRS`, `GEOIPS_TESTDATA_DIR` and `GEOIPS_PACKAGES_DIR` are rebased to `$KEY/`; other strings are hashed as-is. |
+| `datetime` | Timezone-aware values are converted to naive UTC ISO format. |
+| `AreaDefinition`, `SwathDefinition` | Explicit tokenizers: PROJ parameters, extent, dimensions and sector extras; swath lons/lats. |
+| matplotlib `Colormap`, `Normalize` | Explicit tokenizers: lookup table and special colors; norm fields. |
+| `OutputFile` | Decoded content: image pixels, netCDF dataset, or bytes/text. |
+| Other objects | **NOT** tokenizable by default: MUST define `__dask_tokenize__` or raise `TokenizationError`. |
 
 ### 7.3 Token Stability Rules
 
 A step's output token **MUST** change when any of these change:
 
-1. The plugin's `name` or `version`.
-2. Any argument's canonical JSON value.
-3. The input `DataTree`'s token.
+1. The plugin's `name` or `kind`.
+2. Its arguments (as tokenized by `compute_arguments_hash`).
+3. The `output_token` of any step named in its `depends_on`.
+4. Its output content, including output files for `output_formatter` steps.
+5. Numeric output values beyond the declared precision.
 
-A step's token **MUST NOT** change when only:
+A step's output token **MUST NOT** change when only:
 
-- The plugin's source formatting changes (no semantic diff).
-- Log messages change.
-- Runner scheduling changes (single- vs. multi-worker).
+- Wall-clock timestamps, `geoips_version`, `api_version`, or other
+  `TOKEN_EXCLUDED_ATTRS` provenance changes.
+- Paths under the three GeoIPS roots move to another root.
+- Float noise below the declared precision changes, or masked values change.
+- The plugin's source formatting changes (no semantic diff), log messages
+  change, or runner scheduling changes (single- vs. multi-worker).
+- A child node's retention state changes (a child with `output_token` is
+  represented by that token).
 
 ### 7.4 Tokens Survive Garbage Collection
 
-**GC'd step nodes still carry their output token** in `/<step_id>.attrs["output_token"]`. This means:
+**GC'd step nodes still carry their output token** in
+`/<step_id>.attrs["output_token"]`. This means:
 
-- The workflow-level token is stable regardless of retention policy.
-- A workflow run with `keep_referenced` produces the same workflow-level token as a run with `keep_all`, given the same inputs and code.
+- A node's token is computed before data may be dropped and survives retention.
+- Container (`split`, `join`, nested `workflow`) tokens are stable regardless
+  of retention policy, because a child node carrying `output_token` stands in
+  for its content when tokenized.
 - Reproducibility attestation does not require keeping intermediate data.
+
+There is no workflow-level output token yet; tokens live on step and container
+nodes.
 
 ### 7.5 Token-Based Integration Tests
 
-When tests fail, they emit a per-step token diff so the failing step is localized.
+Golden token manifests store one workflow's step tokens per architecture set
+at `<token dir>/<workflow>/<arch set>.json`. `geoips test workflow` and the
+in-process tests (`pytest -m token`) compare a run against its golden manifest,
+report the first diverging step, equal tokens skip `on_token_mismatch` output
+checkers, and any mismatch, missing golden, unknown architecture or unusable
+manifest runs the full output checkers. A token mismatch alone never fails a
+test. See {ref}`Integration Tests: token testing <token-integration-tests>`
+for commands and the refresh workflow.
+
+(datatree-token-semantics)=
+
+### 7.6 Token semantics
+
+1. **Definition.** Every step node MUST carry its content token in
+   `attrs["output_token"]`. A usable token MUST be a `"dask:<hex>"` string
+   (a failed tokenization yields `"untokenizable:<Exception>"`, which MUST NOT
+   appear in a golden manifest). The token MUST be a content address of the
+   node's produced data, stable across processes, runs, machines of the same
+   architecture set, and path layouts under the GeoIPS roots.
+2. **Excluded inputs.** Wall-clock times, provenance copied from parents
+   (`plugin_name`, `gc_status`, raw upstream `output_token` attrs),
+   `geoips_version`, `api_version`, and absolute paths under `GEOIPS_OUTDIRS`,
+   `GEOIPS_TESTDATA_DIR` or `GEOIPS_PACKAGES_DIR` (rebased to `$KEY/`) MUST NOT
+   affect a token when they appear in attrs. The step's own plugin name and
+   kind enter only through the defined token inputs (§7.2). Upstream tokens
+   MUST enter only via the step's defined parent list (`depends_on`), not by
+   copying arbitrary parent attrs. Absolute paths outside those three roots
+   are not rebased and can affect a token.
+3. **Container tokens.** `split`, `join` and nested `workflow` nodes MUST carry
+   a token derived from child and branch names, branch scopes (`split_scopes` /
+   `joined_scopes`), arguments and upstream tokens, and child nodes keyed by
+   name using sorted child tokens (the container node's own name is cosmetic).
+   A child that already carries an `output_token` MUST be represented by that
+   token. Container tokens MUST NOT depend on child timestamps or
+   `geoips_version`.
+4. **Numeric precision.** Tokenized output values MUST be quantized to a
+   declared precision: significant digits 1-15 relative to each array's
+   largest finite magnitude, or `null` for bit-for-bit floats. Precision MUST
+   be part of token identity and MUST be recorded with stored golden tokens
+   (manifest `precision`); the run precision comes from workflow
+   `test.tokens.precision`, CLI `--token-precision`, or the default 6. Tokens
+   made at different precisions are not comparable. Step argument floats are
+   hashed by `compute_arguments_hash` at `compute_token`'s default precision
+   6; the declared precision applies to output content.
+5. **Architecture scoping.** Tokens MUST be compared only within an
+   architecture set (`arm` or `x86_64`; AMD and Intel share `x86_64`).
+   Cross-set comparison is undefined and MUST fall back to full output
+   comparison. A machine with no architecture set MUST run the full output
+   checks and MUST NOT write goldens.
+6. **Versioning.** A manifest MUST declare `schema_version` (currently 1).
+   Readers MUST treat an unknown `schema_version` as unusable and fall back to
+   full output comparison. `schema_version` MUST be bumped when the manifest
+   JSON schema changes incompatibly or the stored token format or derivation
+   contract changes incompatibly. A `geoips_version` change alone MUST NOT
+   invalidate tokens and MUST NOT require a `schema_version` bump.
+7. **Consumer contract.** Tokens are a fast path. Any token mismatch, an
+   untokenizable step, a missing manifest for the arch set, an unknown
+   architecture, or an unusable manifest (wrong `schema_version`, precision
+   mismatch or validation failure) MUST require the full numeric/imagery
+   output check. A token mismatch alone MUST NOT fail a test. When no output
+   check can verify the outputs and the run is not writing new goldens, the
+   test MUST fail as unverifiable.
+
+**Compatibility rule.** `TokenManifestModel` in
+`geoips/pydantic_models/v1/tokens.py` freezes the manifest format: unknown
+keys are rejected, `schema_version` is the literal `1`, `precision` is 1-15 or
+`null`, and `arch.set` is `arm` or `x86_64`. A future incompatible change to
+manifest fields, or to stored token format or derivation, MUST bump
+`schema_version`; a manifest with any other version is rejected as unusable and
+falls back to the output checks. A `geoips_version` change alone never
+invalidates tokens; refresh goldens only when tokens differ for an intended
+reason.
+
+**Manifest format.** One manifest per workflow and architecture set is stored
+at `<token dir>/<workflow>/<arch set>.json`, where the token dir is
+`GEOIPS_TOKEN_DIR` (config `test.token_dir`) or, by default, the workflow
+package repository's `tests/tokens` (requires an editable install).
+
+| Field | Contents |
+| --- | --- |
+| `schema_version` | Manifest format version (1). |
+| `workflow` | Workflow plugin name. |
+| `arch` | `set` (`arm` or `x86_64`), `machine`, `vendor`, `cpu`. |
+| `env` | `geoips`, `python`, `numpy`, `dask`, `xarray`, `platform`, `byteorder`, `blas` (`name`, `version`, `threads`). |
+| `precision` | Significant digits of hashed output floats (1-15), or `null` for exact. |
+| `steps` | `{path: {kind, plugin, token, parents}}`, keyed by DataTree path. |
+| `containers` | Split, join and nested workflow tokens, same fields plus `scopes`. |
+
+Steps inside a split branch or nested workflow are keyed by their path
+(`<split>/<scope>/<step>`, `<workflow step>/<step>`); a join's branches repeat
+its split's and are not duplicated. `parents` lists the step's `depends_on`
+ids. `output_checker` steps are test scaffolding with a machine-specific
+`compare_path` and are not recorded. The JSON is written with sorted keys,
+two-space indent, a trailing newline, and atomic replacement, so unchanged
+token sets produce byte-identical files.
+
+**Parallelism (#1399).** Tokens MUST NOT include mutable root timestamps
+(`start_time`, `end_time`) or other run-time state; these are in
+`TOKEN_EXCLUDED_ATTRS`. Root timestamps are stamped on the workflow tree but
+never hashed, so parallel branches and concurrent runs over the same inputs
+agree.
+
+See {ref}`Integration Tests: token testing <token-integration-tests>` for CLI
+flags, pytest commands, precision and architecture handling, and the golden
+refresh workflow.
 
 ---
 
@@ -1129,7 +1270,7 @@ A GC'd node is _transparent_:
 
 - Its output token is preserved.
 - Its provenance row in `processing_history` is preserved.
-- Tokenizing the workflow tree yields the same workflow-level token whether the node was GC'd or kept (§7.4).
+- Container (`split`/`join`/nested `workflow`) tokens are unchanged whether the node was GC'd or kept, because a child node's `output_token` stands in for its content (§7.4).
 
 ### 10.5 GC Algorithm
 
@@ -1198,7 +1339,7 @@ Fixtures **SHOULD**:
 
 ### 11.2 Integration Tests (Token-Based)
 
-Each workflow's `test` block is itself an integration test. CI **MUST** run `geoips test workflows/**.yaml` before each merge to `main`.
+Each workflow's `test` block is itself an integration test. `geoips test workflow <name>` and the in-process pytest suite (`pytest -m token`) compare the run's per-step tokens with the golden manifest for this machine's architecture set and run the workflow's output checkers when tokens cannot verify the outputs (§7.6). CI **MUST** run the token tests before each merge to `main`. See {ref}`Integration Tests: token testing <token-integration-tests>`.
 
 ### 11.3 Tolerance-Based Numerical Tests
 
@@ -1329,11 +1470,11 @@ stateDiagram-v2
 ```{mermaid}
 graph LR
     T0[input token] --> S1[step A]
-    S1 -->|args_A, plugin_A@v1| T1[token 1]
+    S1 -->|plugin_A, args_A, upstream tokens| T1[token 1]
     T1 --> S2[step B]
-    S2 -->|args_B, plugin_B@v2| T2[token 2]
+    S2 -->|plugin_B, args_B, upstream tokens| T2[token 2]
     T2 --> S3[step C]
-    S3 -->|args_C, plugin_C@v1| TN[final token]
+    S3 -->|plugin_C, args_C, upstream tokens| TN[final token]
     note1[Tokens survive GC]
     T1 -.- note1
     T2 -.- note1
