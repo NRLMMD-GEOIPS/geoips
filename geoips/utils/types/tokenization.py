@@ -13,7 +13,7 @@ reproducible across processes, output roots and CPU architectures:
   only moves when the maximum crosses one). NaN, +/-inf and -0.0 are
   canonicalized; values underneath a mask are ignored.
 * xarray objects hash variables, coordinates and children in sorted order and
-  skip runtime provenance attrs (:data:`TOKEN_EXCLUDED_ATTRS`). Lazy (dask or
+  skip runtime provenance attrs (``TOKEN_EXCLUDED_ATTRS``). Lazy (dask or
   backend) arrays are loaded and hashed by value.
 * A DataTree child that already carries an ``output_token`` is represented by
   that token, so container (split/join/workflow) tokens do not depend on the
@@ -502,7 +502,7 @@ def compute_step_output_token(
     *upstream tokens* or the output content change. It MUST NOT change for
     runtime provenance (timestamps, versions), the output root, or float
     noise below the :func:`token_precision` in effect (default
-    :data:`DEFAULT_TOKEN_PRECISION`). Output formatter steps also
+    ``DEFAULT_TOKEN_PRECISION``). Output formatter steps also
     hash the decoded content of every file in ``attrs["output_products"]``.
 
     Parameters
