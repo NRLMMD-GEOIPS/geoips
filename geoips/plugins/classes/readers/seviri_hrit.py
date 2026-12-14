@@ -24,6 +24,8 @@ from geoips.interfaces.class_based.readers import BaseReaderPlugin
 # Python Standard Libraries
 import os
 import logging
+import shutil
+import tempfile
 import numpy as np
 from geoips.plugins.classes.readers.utils.hrit_reader import HritFile, HritError
 from pathlib import Path
@@ -901,8 +903,10 @@ class SeviriHritReaderPlugin(BaseReaderPlugin):
                     )
             return geo_xarrays
 
-        # Drop files for channels other than those requested and decompress
-        outdir = os.path.join(
+        # Drop files for channels other than those requested and decompress.
+        # Decompress into a private dir: concurrent reads of the same scene
+        # sharing one dir read each other's half-written segments.
+        scene_dir = os.path.join(
             gpaths["LOCALSCRATCH"],
             xarray_obj.attrs["source_name"],
             xarray_obj.attrs["platform_name"],
@@ -911,7 +915,8 @@ class SeviriHritReaderPlugin(BaseReaderPlugin):
 
         from geoips.filenames.base_paths import make_dirs
 
-        make_dirs(outdir)
+        make_dirs(scene_dir)
+        outdir = tempfile.mkdtemp(dir=scene_dir)
 
         # Can not change dictionary size during iteration for Python 3
         skip_bands = []
@@ -988,6 +993,7 @@ class SeviriHritReaderPlugin(BaseReaderPlugin):
                 resource_tracker.track_resource_usage(
                     logstr="MEMUSG", verbose=False, key=key
                 )
+        shutil.rmtree(outdir, ignore_errors=True)
 
         datavars[adname] = {}
         radiances = {}
