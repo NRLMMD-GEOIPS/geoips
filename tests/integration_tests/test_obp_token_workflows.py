@@ -102,5 +102,7 @@ def test_obp_workflow(name, fail_on_missing_data, workflow_log):
         if fail_on_missing_data:
             raise FileNotFoundError(msg)
         pytest.xfail(msg)
-    _, failed = run_workflow_test(workflow)
-    assert not failed, f"Output checks failed: {failed}\nLog file: {workflow_log}"
+    result = run_workflow_test(workflow)
+    log = f"\nLog file: {workflow_log}"
+    assert not result.error, result.error + log
+    assert not result.failed, f"Output checks failed: {result.failed}{log}"

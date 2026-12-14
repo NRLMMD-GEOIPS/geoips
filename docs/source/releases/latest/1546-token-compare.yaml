@@ -1,0 +1,43 @@
+enhancement:
+- title: 'Compare workflow step tokens with golden manifests in geoips test workflow'
+  description: |
+    geoips test workflow now compares every step token of a run with the
+    workflow's golden token manifest for this CPU architecture set, and runs
+    the existing output checkers only when the tokens cannot vouch for the
+    outputs. A token mismatch alone never fails a test.
+
+    * Output checkers with full_test_policy on_token_mismatch (the default)
+      are skipped when every token matches. On a mismatch, an untokenizable
+      step, a missing manifest, an unknown architecture, or a manifest made at
+      another precision or schema version, the workflow runs with every output
+      checker. Checkers with full_test_policy always run on every run.
+    * full_test_policy never is deprecated: it warns and acts as
+      on_token_mismatch.
+    * --full-test-policy overrides the policy of every output checker.
+    * A mismatch is reported at the first diverging step in execution order,
+      with its expected and actual tokens and any parent steps whose tokens
+      also differ. --token-report PATH writes the comparison and the output
+      check result as JSON.
+    * Exit codes: 0 when the outputs are verified, 1 when an output check
+      fails, 2 when nothing can verify them (no matching golden and no output
+      check).
+    * --write-tokens runs every output check before writing.
+    * Output checker steps are no longer recorded in token manifests: their
+      compare_path differs between machines.
+    * The in-process OBP integration tests share this comparison.
+  files:
+    added:
+    - docs/source/releases/latest/1546-token-compare.yaml
+    modified:
+    - geoips/commandline/geoips_test.py
+    - geoips/pydantic_models/v1/tokens.py
+    - geoips/pydantic_models/v1/workflows.py
+    - tests/integration_tests/test_obp_token_workflows.py
+    - tests/unit_tests/commandline/test_geoips_test_workflow.py
+    - tests/unit_tests/pydantic_models/v1/test_tokens.py
+  related-issue:
+    number: 1546
+    repo_url: 'https://github.com/NRLMMD-GEOIPS/geoips'
+  date:
+    start: 2026-12-14
+    finish: 2026-12-14

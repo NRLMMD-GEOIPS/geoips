@@ -187,7 +187,8 @@ def collect_step_tokens(tree) -> dict[str, dict]:
         ``{path: {"kind", "plugin", "token", "parents"}}`` in execution order;
         splits and joins also have ``"scopes"``. Steps inside a split branch or
         nested workflow are included under their path. A join's branches repeat
-        its split's, so they are not.
+        its split's, so they are not. Output checker steps are test scaffolding
+        whose arguments hold a machine-specific ``compare_path``, so neither.
     """
     entries: dict[str, dict] = {}
 
@@ -195,8 +196,8 @@ def collect_step_tokens(tree) -> dict[str, dict]:
         for name, child in node.children.items():
             attrs = child.attrs
             kind = attrs.get("plugin_kind")
-            if kind is None:
-                continue  # not a step node
+            if kind is None or kind == "output_checker":
+                continue  # not a step node, or test scaffolding
             path = prefix + name
             entry = entries[path] = {
                 "kind": kind,
@@ -215,6 +216,76 @@ def collect_step_tokens(tree) -> dict[str, dict]:
 
     visit(tree, "")
     return entries
+
+
+def compare_tokens(golden: TokenManifestModel, entries: dict[str, dict]) -> dict:
+    """Compare a run's step tokens with its golden manifest.
+
+    Parameters
+    ----------
+    golden : TokenManifestModel
+        Golden manifest of the workflow on this architecture set.
+    entries : dict
+        The run's step tokens, from :func:`collect_step_tokens`.
+
+    Returns
+    -------
+    dict
+        ``match``; the ``changed``, ``untokenizable``, ``extra`` (not in the
+        golden) and ``missing`` (not in the run) step paths, in run order; and
+        ``first_divergence``, ``None`` on a match. That is the first diverging
+        plugin step in execution order (a container only diverges with one of
+        its steps, unless it changed alone), else the first missing step, with
+        its ``kind``, ``plugin``, ``expected`` and ``actual`` token and the
+        ``parents`` whose tokens also differ.
+    """
+    expected = {
+        p: e.model_dump() for p, e in {**golden.steps, **golden.containers}.items()
+    }
+    expected_tokens = {p: e["token"] for p, e in expected.items()}
+    actual_tokens = {p: e["token"] for p, e in entries.items()}
+    diverged = [p for p, t in actual_tokens.items() if expected_tokens.get(p) != t]
+    untokenizable = [
+        p for p in diverged if not re.fullmatch(TOKEN_PATTERN, actual_tokens[p])
+    ]
+    extra = [p for p in diverged if p not in expected and p not in untokenizable]
+    changed = [p for p in diverged if p not in extra and p not in untokenizable]
+    missing = [p for p in expected if p not in entries]
+
+    first = next(
+        (p for p in diverged if entries[p]["kind"] not in CONTAINER_KINDS),
+        diverged[0] if diverged else (missing[0] if missing else None),
+    )
+    divergence = None
+    if first is not None:
+        entry = entries.get(first) or expected[first]
+        prefix = first.rpartition("/")[0]
+        parents = {}
+        for dep in entry["parents"]:
+            path = f"{prefix}/{dep.replace('.', '/')}".lstrip("/")
+            if path not in expected and path not in entries:
+                path = dep.replace(".", "/")  # a reference to a top-level step
+            if expected_tokens.get(path) != actual_tokens.get(path):
+                parents[path] = {
+                    "expected": expected_tokens.get(path),
+                    "actual": actual_tokens.get(path),
+                }
+        divergence = {
+            "step": first,
+            "kind": entry["kind"],
+            "plugin": entry["plugin"],
+            "expected": expected_tokens.get(first),
+            "actual": actual_tokens.get(first),
+            "parents": parents,
+        }
+    return {
+        "match": first is None,
+        "first_divergence": divergence,
+        "changed": changed,
+        "untokenizable": untokenizable,
+        "extra": extra,
+        "missing": missing,
+    }
 
 
 def golden_token_path(workflow: str, arch_set: str, package: str = "geoips") -> Path:
@@ -244,3 +315,47 @@ def golden_token_path(workflow: str, arch_set: str, package: str = "geoips") -> 
             )
         token_dir = Path(str(resources.files(package))).parent / "tests" / "tokens"
     return Path(token_dir) / workflow / f"{arch_set}.json"
+
+
+def load_golden(
+    workflow: str, precision: int | None
+) -> tuple[TokenManifestModel | None, str | None]:
+    """Load the golden manifest of *workflow* for this machine's architecture set.
+
+    Parameters
+    ----------
+    workflow : str
+        Workflow plugin name.
+    precision : int or None
+        Token precision of the run the golden will be compared with.
+
+    Returns
+    -------
+    tuple
+        ``(manifest, None)``, or ``(None, reason)`` when there is no usable
+        golden: unknown architecture, no manifest for this set, one that does not
+        validate (e.g. another ``schema_version``), or one made at another
+        precision.
+    """
+    arch_set, arch = detect_arch_set()
+    if arch_set is None:
+        return None, f"no golden token set for this CPU architecture: {arch}"
+    try:
+        path = golden_token_path(workflow, arch_set)
+    except ValueError as err:
+        return None, str(err)
+    if not path.exists():
+        return None, (
+            f"no {arch_set} golden tokens at {path}; create them with "
+            f"'geoips test workflow {workflow} --write-tokens'"
+        )
+    try:
+        golden = TokenManifestModel.load(path)
+    except ValueError as err:  # pydantic's ValidationError is a ValueError
+        return None, f"unusable golden tokens {path}: {err}"
+    if golden.precision != precision:
+        return None, (
+            f"golden tokens {path} have precision {golden.precision}, this run "
+            f"{precision}"
+        )
+    return golden, None

@@ -6,10 +6,13 @@
 Runs the appropriate tests based on the arguments provided.
 """
 
+from dataclasses import asdict, dataclass
 from importlib import resources
+import json
 import logging
 from os import makedirs
 from os.path import exists, join
+from pathlib import Path
 import sys
 
 from subprocess import call
@@ -28,7 +31,9 @@ from geoips.interfaces import procflows, sectors, workflows
 from geoips.pydantic_models.v1.tokens import (
     TokenManifestModel,
     collect_step_tokens,
+    compare_tokens,
     golden_token_path,
+    load_golden,
 )
 from geoips.utils.types.tokenization import DEFAULT_TOKEN_PRECISION, token_precision
 
@@ -233,8 +238,8 @@ class GeoipsTestWorkflow(GeoipsWorkflowCommand):
             action="store_true",
             help=(
                 "Write the step tokens of this run to the workflow's golden token "
-                "manifest for this CPU architecture set. Nothing is written if an "
-                "output check fails or a step has no usable token."
+                "manifest for this CPU architecture set. Runs every output check; "
+                "nothing is written if one fails or a step has no usable token."
             ),
         )
         self.parser.add_argument(
@@ -251,6 +256,22 @@ class GeoipsTestWorkflow(GeoipsWorkflowCommand):
             "--list-tokens",
             action="store_true",
             help="Print a table of every step's token.",
+        )
+        self.parser.add_argument(
+            "--full-test-policy",
+            choices=FULL_TEST_POLICIES,
+            default=None,
+            help=(
+                "Overrides the full_test_policy of every output check. "
+                "'on_token_mismatch' runs output checks only when step tokens differ "
+                "from the golden manifest or there is none; 'always' on every run. "
+                "'never' is deprecated and acts as 'on_token_mismatch'."
+            ),
+        )
+        self.parser.add_argument(
+            "--token-report",
+            default=None,
+            help="Write the token comparison and output check result here as JSON.",
         )
 
     def __call__(self, args):
@@ -287,7 +308,14 @@ class GeoipsTestWorkflow(GeoipsWorkflowCommand):
 
         name = workflow["name"]
         precision = resolve_token_precision(workflow, args.token_precision)
-        tree, failed = run_workflow_test(workflow, precision=precision)
+        write = args.write_tokens or args.token_file
+        # Goldens are written only after every output check has passed.
+        result = run_workflow_test(
+            workflow,
+            precision=precision,
+            policy="always" if write else args.full_test_policy,
+        )
+        tree = result.tree
         if args.list_tokens:
             entries = collect_step_tokens(tree)
             print(
@@ -299,7 +327,10 @@ class GeoipsTestWorkflow(GeoipsWorkflowCommand):
                     headers=["step", "kind", "plugin", "token"],
                 )
             )
-        write = args.write_tokens or args.token_file
+        if args.token_report:
+            Path(args.token_report).write_text(
+                json.dumps(result.report(), indent=2, sort_keys=True) + "\n"
+            )
         if write or args.stdout:
             try:
                 manifest = TokenManifestModel.from_tree(
@@ -309,8 +340,13 @@ class GeoipsTestWorkflow(GeoipsWorkflowCommand):
                 raise SystemExit(f"No token manifest for {name!r}: {err}")
             if args.stdout:
                 print(manifest.to_json(), end="")
-        if failed:
-            raise SystemExit(f"Workflow {name!r} failed output checks: {failed}")
+        if result.failed:
+            raise SystemExit(f"Workflow {name!r} failed output checks: {result.failed}")
+        if result.error:
+            if not write:
+                self.parser.exit(2, f"Error: {result.error}\n")
+            # No output check to fail: these tokens become the only check.
+            LOG.warning(result.error)
         if write:
             path = args.token_file or golden_token_path(name, manifest.arch.set)
             manifest.save(path)
@@ -339,25 +375,123 @@ def resolve_token_precision(workflow, precision=None):
     return precision
 
 
-def run_workflow_test(workflow, precision=None):
-    """Run *workflow* in-process with its ``test`` section applied.
+FULL_TEST_POLICIES = ("on_token_mismatch", "always", "never")
+
+
+@dataclass
+class WorkflowTestResult:
+    """Outcome of :func:`run_workflow_test`.
+
+    Attributes
+    ----------
+    workflow : str
+        Workflow plugin name.
+    tree : xarray.DataTree
+        Tree of the last run.
+    arch_set : str or None
+        Architecture set of the golden manifest compared with, if any.
+    comparison : dict or None
+        :func:`~geoips.pydantic_models.v1.tokens.compare_tokens` result, or
+        ``None`` when there was no usable golden manifest.
+    full_check : str or None
+        Why every output check ran, or ``None`` if only ``always`` ones did.
+    failed : list of str
+        Output checker steps that reported a mismatch.
+    error : str or None
+        Why the outputs could not be verified at all.
+    """
+
+    workflow: str
+    tree: object
+    arch_set: str | None
+    comparison: dict | None
+    full_check: str | None
+    failed: list
+    error: str | None = None
+
+    @property
+    def exit_code(self):
+        """0 when the outputs are verified, 1 when checks failed, 2 on an error."""
+        return 2 if self.error else 1 if self.failed else 0
+
+    def report(self):
+        """Return the result as a JSON-serializable dict."""
+        report = asdict(self)
+        del report["tree"]
+        report["exit_code"] = self.exit_code
+        return report
+
+
+def run_workflow_test(workflow, precision=None, policy=None):
+    """Test *workflow*: compare its step tokens with its golden manifest.
 
     Shared by ``geoips test workflow`` and the in-process integration tests.
+    Output checker steps run according to their ``full_test_policy``, or
+    *policy* when given. ``always`` checkers run on every run. The others
+    (``on_token_mismatch``, and ``never``, a deprecated alias of it) run only
+    when the tokens cannot vouch for the outputs: when there is no usable golden
+    manifest, the workflow runs once with every checker; when a step token
+    differs from the golden or is untokenizable, it runs again with every
+    checker. A token mismatch alone never fails a test.
 
     Parameters
     ----------
     workflow : dict
-        Workflow plugin with a ``test`` section.
+        Expanded workflow plugin with a ``test`` section.
     precision : int, optional
         Significant digits kept when hashing step output floats. Defaults to
         the workflow's ``test.tokens.precision``, then
         ``DEFAULT_TOKEN_PRECISION``.
+    policy : {"on_token_mismatch", "always", "never"}, optional
+        Overrides every output checker's ``full_test_policy``.
 
     Returns
     -------
-    tuple of (xarray.DataTree, list of str)
-        The workflow tree and the output checker steps that reported a mismatch.
+    WorkflowTestResult
     """
+    name = workflow["name"]
+    precision = resolve_token_precision(workflow, precision)
+    golden, reason = load_golden(name, precision)
+    workflow = workflows._override_expanded_workflow(workflow)
+    steps = workflow["spec"]["steps"]
+    policies = _checker_policies(steps, policy)
+    if "never" in policies:
+        LOG.warning(
+            "full_test_policy 'never' is deprecated and treated as "
+            "'on_token_mismatch': output checks still run when tokens do not match."
+        )
+    run_steps = steps if golden is None else _skip_checkers(steps, policy)
+    tree = _run(workflow, run_steps, precision)
+    result = WorkflowTestResult(
+        name, tree, golden and golden.arch.set, None, reason, []
+    )
+    if golden is not None:
+        result.comparison = compare_tokens(golden, collect_step_tokens(tree))
+        if result.comparison["match"]:
+            LOG.interactive(
+                "Step tokens of %r match its %s golden.", name, golden.arch.set
+            )
+            result.failed = failed_output_checks(tree)
+            return result
+        result.full_check = _divergence_message(
+            name, golden.arch.set, result.comparison
+        )
+        LOG.warning(result.full_check)
+    if not policies:
+        result.error = (
+            f"{result.full_check}; and workflow {name!r} has no output check "
+            "(test.outputs compare_path) to verify its outputs"
+        )
+        return result
+    if run_steps != steps:
+        LOG.interactive("Running every output check of %r.", name)
+        result.tree = _run(workflow, steps, precision)
+    result.failed = failed_output_checks(result.tree)
+    return result
+
+
+def _run(workflow, steps, precision):
+    """Run the test-overridden *workflow*, with *steps*, on its test files."""
     test_section = workflow["test"]
     fnames = test_section.get("filenames", test_section.get("fnames", []))
     LOG.info(
@@ -366,17 +500,72 @@ def run_workflow_test(workflow, precision=None):
         len(fnames),
     )
     LOG.debug("Workflow test input files: %s", fnames)
-    workflow = workflows._override_expanded_workflow(workflow)
-
     obp = procflows.get_plugin("order_based")
-
-    # TODO: Add additional logic here for other parameters included in a workflow
-    # test section, such as 'compare_path'. 'overrides' section not passed to obp
-    # as the override has already been applied to the workflow plugin.
-    precision = resolve_token_precision(workflow, precision)
     with token_precision(precision):
-        tree = obp(workflow_spec=workflow, filenames=fnames)
-    return tree, failed_output_checks(tree)
+        return obp(
+            workflow_spec={**workflow, "spec": {**workflow["spec"], "steps": steps}},
+            filenames=fnames,
+        )
+
+
+def _policy(step, policy=None):
+    """Return the effective ``full_test_policy`` of an output checker step."""
+    return policy or step.get("full_test_policy") or "on_token_mismatch"
+
+
+def _substeps(step):
+    """Return the steps of a split or nested workflow step, else ``{}``."""
+    return (step.get("spec") or {}).get("steps") or {}
+
+
+def _checker_policies(steps, policy=None):
+    """Return the effective policy of every output checker step in *steps*."""
+    found = []
+    for step in steps.values():
+        if step.get("kind") == "output_checker":
+            found.append(_policy(step, policy))
+        found += _checker_policies(_substeps(step), policy)
+    return found
+
+
+def _skip_checkers(steps, policy=None):
+    """Return *steps* without the output checkers that wait for a token mismatch.
+
+    Checkers run last and nothing reads their result, so dropping them leaves
+    every other step's inputs and token unchanged. One that a step depends on
+    is kept anyway.
+    """
+    needed = {dep for step in steps.values() for dep in step.get("depends_on") or ()}
+    kept = {}
+    for sid, step in steps.items():
+        if step.get("kind") == "output_checker" and sid not in needed:
+            if _policy(step, policy) != "always":
+                continue
+        if _substeps(step):
+            step = {
+                **step,
+                "spec": {
+                    **step["spec"],
+                    "steps": _skip_checkers(step["spec"]["steps"], policy),
+                },
+            }
+        kept[sid] = step
+    return kept
+
+
+def _divergence_message(name, arch_set, comparison):
+    """Describe the first step whose token differs from the golden."""
+    first = comparison["first_divergence"]
+    counts = ", ".join(
+        f"{len(comparison[key])} {key}"
+        for key in ("changed", "untokenizable", "extra", "missing")
+    )
+    return (
+        f"Step tokens of {name!r} diverge from its {arch_set} golden at step "
+        f"{first['step']!r} ({first['kind']} {first['plugin']!r}): expected "
+        f"{first['expected']}, got {first['actual']}; differing parents: "
+        f"{', '.join(first['parents']) or 'none'} ({counts} step(s))"
+    )
 
 
 def failed_output_checks(tree):
