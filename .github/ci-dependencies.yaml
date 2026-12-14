@@ -20,7 +20,7 @@ biosafetylvl5-patch-5:
     geoips_nucaps: "v1.20.0-version-release"
     geoips_plugin_example: "v1.20.0-version-release"
     geoips_proxyvis: "v1.20.0-version-release"
-    geoips_satpy: "v1.20.0-version-release"
+    geoips_satpy: "add-version-placeholder"  # geoips_satpy _version.py fix, based on v1.20.0-version-release
     geoips_tomorrowio: "v1.20.0-version-release"
     geoips_wsfm: "v1.20.0-version-release"
     lunarref: "v1.20.0-version-release"
