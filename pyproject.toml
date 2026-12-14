@@ -84,7 +84,8 @@ jsonschema = ">4.18.0" # Provides validation for YAML plugins
 numexpr = "*"          # for efficiency improvements
 psutil = "*"           # Required for memory checks
 pydantic = ">=2.10.0"  # Data validation using Python type hints
-pydantic-extra-types = { version = "*", extras = ["semver"] } # Extra types for pydantic validation
+pydantic-extra-types = { version = ">=2.10.0,<3.0.0", extras = ["semver"] } # Extra types for pydantic validation
+typing_extensions = ">=4.13.0"  # Backports of Python stdlib typing utils
 pyhdf = "*"            # hdf4 readers (MODIS)
 geoips-yaml-utils = "*"  # Required to reference environment variables in YAML
 pyorbital = "*"        # required by satpy
