@@ -20,9 +20,9 @@ class DynamicSectorArgumentsModel(PermissiveFrozenModel):
     Pydantic model defining and validating Dynamic Sector step arguments.
     """
 
-    smg: str = Field(
+    sector_metadata_generator: str = Field(
         ...,
-        alias="sector_metadata_generator",
+        alias="smg",
         description=(
             "The name of the Sector Metadata Generator (SMG) plugin to use for parsing"
             "trackfile used for the dynamic sector."

@@ -21,7 +21,14 @@ class DynamicSectorPluginBase(BaseYamlPlugin):
 
     data_tree = True
 
-    def call(self, data, smg, trackfiles, closest_available=False, **kwargs):
+    def call(
+        self,
+        data,
+        sector_metadata_generator,
+        trackfiles,
+        closest_available=False,
+        **kwargs
+    ):
         r"""Return a DataTree with the sector's area-definition metadata.
 
         Parameters
@@ -30,12 +37,17 @@ class DynamicSectorPluginBase(BaseYamlPlugin):
             Upstream DataTree. Needed for dynamic sectors to determine the correct
             area definition based on the trackfile and start / end datetime of the
             input dataset.
-        smg : str
-            The name of the Sector Metadata Generator (SMG) plugin to use for parsing
+        sector_metadata_generator : str
+            The name of the Sector Metadata Generator plugin to use for parsing
             trackfile used for the dynamic sector.
         trackfiles : list[Path] | list[str]
             A list of pathlib.Path objects or strings representing on disk locations
             in which trackfiles for dynamic sectors can be found.
+        closest_available : bool, default=False
+            If True, grab the area definition that is associated with the lowest time
+            difference between start and end datetime. If False, only grab the area
+            definitions that are active during start to end datetime. Only applies if
+            both start and end datetime are set.
         \\*\\*kwargs
             Step arguments (unused).
 
@@ -48,9 +60,13 @@ class DynamicSectorPluginBase(BaseYamlPlugin):
             DataTree spec, this metadata lives in the step node's ``attrs``
             (there is no separate ``/metadata`` node).
         """
-        self.smg = smg
+        self.smg = sector_metadata_generator
         self.trackfiles = trackfiles
         self.closest_available = closest_available
+        # data.reader takes in the xarray.dataset object from the reader plugin. We'll
+        # need to decide how to get this information dynamically and determine whether
+        # or not we always want the dataset object corresponding to the reader, or just
+        # the previous step's data contents.
         self.area_definition = self.get_area_definition(data.reader)
         ad = self.area_definition
 
@@ -73,9 +89,22 @@ class DynamicSectorPluginBase(BaseYamlPlugin):
         )
         return DataTreeDitto(ds, name=self.name)
 
-    def __call__(self, data, smg, trackfiles, **kwargs):
+    def __call__(
+        self,
+        data,
+        sector_metadata_generator,
+        trackfiles,
+        closest_available=False,
+        **kwargs
+    ):
         """See ``call``."""
-        return self.call(data=data, smg=smg, trackfiles=trackfiles, **kwargs)
+        return self.call(
+            data=data,
+            sector_metadata_generator=sector_metadata_generator,
+            trackfiles=trackfiles,
+            closest_available=closest_available,
+            **kwargs
+        )
 
     def get_area_definition(self, data):
         """Return the pyresample AreaDefinition for the sector."""

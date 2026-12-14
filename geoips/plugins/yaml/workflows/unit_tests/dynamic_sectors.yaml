@@ -14,6 +14,8 @@ test:
     - !ENV $GEOIPS_TESTDATA_DIR/test_data_viirs/data/jpss/20210525/191200/VJ103IMG.A2021145.1912.002.2021146002749.nc
     - !ENV $GEOIPS_TESTDATA_DIR/test_data_viirs/data/jpss/20210525/191200/VJ103MOD.A2021145.1912.002.2021146002749.nc
 spec:
+  # globals:
+  #   product_name: Night_Vis_GeoIPS1
   steps:
     reader:
       kind: reader
@@ -25,7 +27,7 @@ spec:
       name: tc_web
       depends_on: [reader]
       arguments:
-        smg: bdeck_parser
+        sector_metadata_generator: bdeck_parser
         trackfiles:
           - !ENV $GEOIPS_PACKAGES_DIR/geoips/tests/sectors/tc_bdecks/bio022021.dat
         closest_available: True
@@ -38,6 +40,7 @@ spec:
     algorithm:
       kind: algorithm
       name: Night_Vis_GeoIPS1
+      depends_on: [interpolator]
       arguments:
         min_outbounds: crop # Mask lower bounds will prevent black images
         max_outbounds: crop
@@ -52,9 +55,12 @@ spec:
     filename_formatter:
       kind: filename_formatter
       name: tc_clean_fname
-      arguments: {}
+      depends_on: [algorithm]
+      arguments:
+        product_name: Night-Vis-GeoIPS1
     output_formatter:
       kind: output_formatter
       name: imagery_clean
-      arguments: {}
       depends_on: [filename_formatter, dynamic_sector, colormapper, algorithm]
+      arguments:
+        product_name: Night-Vis-GeoIPS1

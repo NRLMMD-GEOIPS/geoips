@@ -6,6 +6,8 @@
 This algorithm expects one VIIRS channel (DNBRad) for a single channel image.
 """
 
+import numpy as np
+
 from geoips.interfaces.class_based.algorithms import BaseAlgorithmPlugin
 
 import logging

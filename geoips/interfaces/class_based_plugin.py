@@ -112,6 +112,7 @@ class BaseClassPlugin(ABC):
     # If no family is provided, just assume it works with DT
     data_tree = False
     required_attributes = ["interface", "family", "name"]
+    _normalize_coords = True
 
     def _check_interface_attribute(cls):
         """Check the validity of the 'interface' attribute.
@@ -240,7 +241,7 @@ class BaseClassPlugin(ABC):
             for k, v in pre_call_attrs.items():
                 data.attrs.setdefault(k, v)
 
-        if _obp_initiated:
+        if _obp_initiated and self._normalize_coords:
             data = normalize_geoips_dataset_coords(data)
 
         # Step 2: Wrap into DataTreeDitto if not already (OBP only)
