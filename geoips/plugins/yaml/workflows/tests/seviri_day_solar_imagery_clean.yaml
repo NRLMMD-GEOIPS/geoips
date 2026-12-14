@@ -36,6 +36,8 @@ spec:
     reader:
       kind: reader
       name: seviri_hrit
+      arguments:
+        variables: ["B02Ref", "B03Ref", "B04BT"]  # OBP drops product variables (#1567)
       depends_on: [sector]
     seviri_Day_Solar:
       kind: product

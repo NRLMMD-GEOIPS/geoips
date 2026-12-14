@@ -36,6 +36,7 @@ spec:
       kind: reader
       name: abi_netcdf
       arguments: 
+        variables: ["B11BT", "B13BT", "B14BT", "B15BT"]  # OBP drops product variables (#1567)
         resampled_read: True
       depends_on: [sector]
     abi_nasa_dust_rgb:

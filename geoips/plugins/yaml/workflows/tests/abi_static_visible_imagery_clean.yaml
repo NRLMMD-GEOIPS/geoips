@@ -37,6 +37,7 @@ spec:
       kind: reader
       name: abi_netcdf
       arguments: 
+        variables: ["B03Ref", "solar_zenith_angle"]  # OBP drops product variables (#1567)
         resampled_read: True
       depends_on: [sector]
     abi_Visible:

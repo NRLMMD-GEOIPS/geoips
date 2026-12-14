@@ -37,6 +37,8 @@ spec:
     reader:
       kind: reader
       name: gfs_grib
+      arguments:
+        variables: ["windspeed_kts"]  # OBP drops product variables (#1567)
       depends_on: [sector]
     gfs_Model_Windspeed:
       kind: product

@@ -3,14 +3,17 @@
 
 """Geoips style NetCDF output format."""
 
-from geoips.interfaces.class_based.output_formatters import NetcdfOutputFormatterPlugin
+# 1.19 wrote through netcdf_xarray; the base class copy lacks its kwargs (#1521)
+from geoips.plugins.classes.output_formatters.netcdf_xarray import (
+    NetcdfXarrayOutputFormatterPlugin,
+)
 
 import logging
 
 LOG = logging.getLogger(__name__)
 
 
-class NetcdfGeoipOutputFormatterPlugin(NetcdfOutputFormatterPlugin):
+class NetcdfGeoipOutputFormatterPlugin(NetcdfXarrayOutputFormatterPlugin):
     """Netcdf Geoip Output formatter plugin class."""
 
     interface = "output_formatters"

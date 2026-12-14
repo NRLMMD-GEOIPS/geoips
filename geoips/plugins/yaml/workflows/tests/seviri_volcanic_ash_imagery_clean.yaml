@@ -36,6 +36,8 @@ spec:
     reader:
       kind: reader
       name: seviri_hrit
+      arguments:
+        variables: ["B07BT", "B09BT", "B10BT"]  # OBP drops product variables (#1567)
       depends_on: [sector]
     seviri_Volcanic_Ash:
       kind: product

@@ -928,18 +928,19 @@ class WorkflowSpecModel(FrozenModel):
                     )
 
         if _inputs and kind == "workflow":
-            for step_id, step in steps.items():
-                if step.get("kind") not in [
-                    "feature_annotator",
-                    "gridline_annotator",
-                    "colormapper",
-                ]:
-                    # if _inputs has been provided and is not a step that implicitly has
-                    # no dependencies, set those here. This is useful when expanding a
-                    # product or a workflow step that in itself depends on parent
-                    # steps out of scope.
-                    steps[step_id]["depends_on"] = _inputs
-                    break
+            # The parent's dependencies reach the sub-workflow through ``_input``;
+            # its own step ids are all a sub-workflow spec may reference.
+            if not any(
+                INPUT_REF in (s.get("depends_on") or ()) for s in steps.values()
+            ):
+                for step_id, step in steps.items():
+                    if step.get("kind") not in [
+                        "feature_annotator",
+                        "gridline_annotator",
+                        "colormapper",
+                    ]:
+                        steps[step_id]["depends_on"] = [INPUT_REF]
+                        break
 
         return steps
 
@@ -1113,6 +1114,10 @@ class WorkflowSpecModel(FrozenModel):
                 f"steps can be referenced with a dotted path"
             )
         if step.spec is None:
+            if step.name is not None:
+                # named sub-workflow: nested steps are checked once expansion
+                # inlines its spec and this validator runs again
+                return
             raise PluginResolutionError(
                 f"step '{cur}' depends_on '{dep}': container step '{seg}' has "
                 f"no inline spec to resolve nested steps"

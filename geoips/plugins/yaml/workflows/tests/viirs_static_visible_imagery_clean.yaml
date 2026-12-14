@@ -36,6 +36,8 @@ spec:
     reader:
       kind: reader
       name: viirs_sdr_hdf5
+      arguments:
+        variables: ["M05Ref"]  # OBP drops product variables (#1567)
       depends_on: [sector]
     viirs_Visible:
       kind: product

@@ -37,6 +37,8 @@ spec:
     reader:
       kind: reader
       name: ami_netcdf
+      arguments:
+        variables: ["IR112BT"]  # OBP drops product variables (#1567)
       depends_on: []
     ami_absdiff_IR_BD:
       kind: product

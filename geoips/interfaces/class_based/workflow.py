@@ -161,7 +161,7 @@ class KeepReferencedPolicy(RetentionPolicy):
     def can_gc(self, step_id: str, *, executed: set[str]) -> bool:
         """Return True if the step's data_vars can be dropped."""
         # shortcut: steps nothing depends on stand in for the spec's ``outputs``
-        # (not implemented yet) so sub-workflow/branch results survive for the parent
+        # (not implemented yet) so the workflow's results survive for the caller
         if self._is_kept(step_id) or not self._has_pending_consumers(step_id, set()):
             return False
         return not self._has_pending_consumers(step_id, executed)
@@ -171,6 +171,14 @@ _POLICIES: dict[str, type[RetentionPolicy]] = {
     "keep_all": KeepAllPolicy,
     "keep_referenced": KeepReferencedPolicy,
 }
+
+
+def _nested_spec(spec: WorkflowSpecModel) -> WorkflowSpecModel:
+    """Return *spec* set up to run inside a parent workflow."""
+    # shortcut: nested runs keep all step data because the parent may reference any
+    # nested step (``sub.step``); GC them from the parent once it tracks those refs
+    return spec.model_copy(update={"retention": "keep_all"})
+
 
 GENERATED_WORKFLOW = "GENERATED_WORKFLOW"
 
@@ -344,7 +352,7 @@ class Workflow:
         prov : StepProvenance
             Provenance bundle to record.
         """
-        # ``node.ds`` is a read-only view; with no attrs yet it hands out a throwaway dict
+        # ``node.ds`` is a read-only view; without attrs it returns a throwaway dict
         node.attrs.update(dataclasses.asdict(prov))
 
     def _gc_step_data(self, tree: xr.DataTree, step_id: str) -> None:
@@ -522,7 +530,7 @@ class Workflow:
             elif step_def.kind == "join":
                 step_result = self._run_join(tree, step_def, sid)
             elif step_def.kind == "workflow":
-                sub_spec = self._resolve_workflow_spec(step_def)
+                sub_spec = _nested_spec(self._resolve_workflow_spec(step_def))
                 step_result = Workflow(sub_spec, workflow_name=sid).call(
                     workflow_tree=upstream, filenames=filenames
                 )
@@ -664,7 +672,7 @@ class Workflow:
         split_node = xr.DataTree(name=sid)
         for scope, area_def in branches:
             seed = self._seed_branch_tree(upstream, area_def)
-            branch_wf = Workflow(body_spec, workflow_name=scope)
+            branch_wf = Workflow(_nested_spec(body_spec), workflow_name=scope)
             branch_result = branch_wf.call(workflow_tree=seed, filenames=filenames)
             split_node[scope] = branch_result
 

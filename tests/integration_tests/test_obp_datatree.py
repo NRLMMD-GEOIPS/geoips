@@ -197,6 +197,27 @@ class TestRetention:
         assert algo_node.attrs.get("gc_status") == "kept"
         assert algo_node.attrs.get("output_token", "").startswith("dask:")
 
+    def test_nested_steps_survive_for_parent_refs(self):
+        """A nested step consumed inside its sub-workflow stays for the parent."""
+        sub = _build_linear_spec().model_dump(exclude_none=True)
+        spec = WorkflowSpecModel.model_validate(
+            {
+                "steps": {
+                    "sub": {"kind": "workflow", "depends_on": [], "spec": sub},
+                    "after": {
+                        "kind": "algorithm",
+                        "name": "single_channel",
+                        "arguments": sub["steps"]["algo"]["arguments"],
+                        "depends_on": ["sub.read"],
+                    },
+                },
+            },
+            context=CTX,
+        )
+        result = Workflow(spec, workflow_name="parent").call(fnames=[])
+        assert result["sub/read"].data_vars
+        assert result["sub/read"].attrs["gc_status"] == "kept"
+
 
 class TestInputMagicRef:
     """The ``_input`` magic dependency routes injected data to an entry step."""
