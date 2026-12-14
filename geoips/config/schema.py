@@ -173,6 +173,13 @@ class TestSettings(BaseModel):
     sector_create_geotiff_outputs: bool = Field(
         False, description="Create GeoTIFF outputs during sector tests."
     )
+    token_dir: str | None = Field(
+        None,
+        description=(
+            "Directory of golden step token manifests. Defaults to the workflow "
+            "package repository's tests/tokens."
+        ),
+    )
 
 
 class GeoSettings(BaseModel):
@@ -318,6 +325,7 @@ GEOIPS_ENV_MAP: dict[str, str] = {
         "test.sector_create_annotated_outputs"
     ),
     "GEOIPS_TEST_SECTOR_CREATE_GEOTIFF_OUTPUTS": ("test.sector_create_geotiff_outputs"),
+    "GEOIPS_TOKEN_DIR": "test.token_dir",
     "GEOIPS_VERSION": "version",
     "GEOIPS_COPYRIGHT": "copyright",
     "GEOIPS_COPYRIGHT_ABBREVIATED": "copyright_abbreviated",
