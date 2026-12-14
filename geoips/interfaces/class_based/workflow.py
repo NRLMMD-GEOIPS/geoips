@@ -160,7 +160,9 @@ class KeepReferencedPolicy(RetentionPolicy):
 
     def can_gc(self, step_id: str, *, executed: set[str]) -> bool:
         """Return True if the step's data_vars can be dropped."""
-        if self._is_kept(step_id):
+        # shortcut: steps nothing depends on stand in for the spec's ``outputs``
+        # (not implemented yet) so sub-workflow/branch results survive for the parent
+        if self._is_kept(step_id) or not self._has_pending_consumers(step_id, set()):
             return False
         return not self._has_pending_consumers(step_id, executed)
 
@@ -342,8 +344,8 @@ class Workflow:
         prov : StepProvenance
             Provenance bundle to record.
         """
-        if node.ds is not None:
-            node.ds.attrs.update(dataclasses.asdict(prov))
+        # ``node.ds`` is a read-only view; with no attrs yet it hands out a throwaway dict
+        node.attrs.update(dataclasses.asdict(prov))
 
     def _gc_step_data(self, tree: xr.DataTree, step_id: str) -> None:
         """Drop ``data_vars`` from a step node and re-stamp provenance.
@@ -353,15 +355,14 @@ class Workflow:
         drops data variables and re-writes provenance attrs.
         """
         node = tree.get(step_id)
-        if node is None or node.ds is None:
+        if node is None:
             return
 
-        # Drop data_vars from the underlying dataset
-        for var_name in list(node.ds.data_vars):
-            del node.ds[var_name]
+        for var_name in list(node.data_vars):
+            del node[var_name]
 
         # Reconstruct provenance from existing attrs; mark as GC'd
-        prov = StepProvenance.from_attrs(node.ds.attrs)
+        prov = StepProvenance.from_attrs(node.attrs)
         prov = dataclasses.replace(prov, gc_status="data_dropped")
         self._record_provenance(node, prov)
 

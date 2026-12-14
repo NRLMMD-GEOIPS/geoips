@@ -182,18 +182,20 @@ class TestRetention:
     """Retention policies affect GC behavior."""
 
     def test_keep_referenced_gcs_unreferenced_steps(self):
-        """keep_referenced marks steps as data_dropped after consumers run."""
+        """keep_referenced drops consumed steps and keeps terminal ones."""
         spec = _build_linear_spec()
         result = Workflow(spec, workflow_name="ret").call(fnames=[])
 
         read_node = result.get("read")
         algo_node = result.get("algo")
-        assert algo_node is not None
-        assert algo_node.ds is not None
-
         assert read_node is not None
+        assert algo_node is not None
+
         assert read_node.attrs.get("gc_status") == "data_dropped"
-        assert algo_node.attrs.get("gc_status") == "data_dropped"
+        assert not read_node.data_vars
+        assert read_node.attrs.get("output_token", "").startswith("dask:")
+        assert algo_node.attrs.get("gc_status") == "kept"
+        assert algo_node.attrs.get("output_token", "").startswith("dask:")
 
 
 class TestInputMagicRef:
