@@ -28,6 +28,7 @@ from geoips.interfaces.class_based.algorithms import BaseAlgorithmPlugin
 from geoips.interfaces.class_based.workflow import Workflow
 from geoips.pydantic_models.v1.workflows import WorkflowSpecModel
 
+pytestmark = [pytest.mark.base, pytest.mark.integration]
 CTX = {"skip_plugin_name_validation": True}
 
 

@@ -243,6 +243,10 @@ Run in parallel with pytest-xdist::
 
     pytest -m token -n auto
 
+Run the synthetic plugin token tests, which need no test data::
+
+    pytest -m "token and synthetic"
+
 Refresh golden token manifests for the detected CPU architecture set after
 every output check passes (refused when ``$CI`` is set)::
 

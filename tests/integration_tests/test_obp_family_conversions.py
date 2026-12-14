@@ -33,6 +33,7 @@ from geoips.utils.types.family_conversions import (
     OUTPUT_FORMATTER_FAMILY_CONVERSIONS,
 )
 
+pytestmark = [pytest.mark.base, pytest.mark.integration]
 CTX = {"skip_plugin_name_validation": True}
 LOG = logging.getLogger(__name__)
 

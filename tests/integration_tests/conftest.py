@@ -8,8 +8,10 @@ Provides a ``patch_plugin_registry`` autouse fixture that monkeypatches the
 synthetic reader and coverage-checker plugins at runtime without a real registry.
 """
 
+import collections
 import logging
 import os
+import re
 import sys
 import warnings
 
@@ -18,6 +20,27 @@ import pytest
 import xarray as xr
 
 LOG = logging.getLogger(__name__)
+
+
+def pytest_terminal_summary(terminalreporter):
+    """Print the synthetic token tier's coverage: outcomes per plugin kind (#1550)."""
+    matrix = collections.defaultdict(collections.Counter)
+    for outcome, reports in terminalreporter.stats.items():
+        for rep in reports:
+            when = getattr(rep, "when", None)
+            if when == "call" or (when == "setup" and outcome in ("skipped", "error")):
+                kind = re.search(r"test_synthetic_token\[(\w+)-", rep.nodeid)
+                if kind:
+                    matrix[kind[1]][outcome] += 1
+    if matrix:
+        # Imported here: pytest_configure must run before geoips is imported.
+        from geoips.utils.types.architecture import detect_arch_set
+
+        arch_set, arch = detect_arch_set()
+        terminalreporter.section(f"Synthetic token coverage on {arch_set or arch}")
+        for kind, counts in sorted(matrix.items()):
+            line = ", ".join(f"{n} {o}" for o, n in sorted(counts.items()))
+            terminalreporter.write_line(f"  {kind:<17} {line}")
 
 
 def pytest_configure(config):
