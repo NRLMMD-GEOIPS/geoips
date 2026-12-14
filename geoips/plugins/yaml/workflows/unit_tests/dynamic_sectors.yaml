@@ -52,10 +52,16 @@ spec:
         data_range: [0.0, 1.0] # Normalized algorithm
         cmap_name: Greys_r
         cbar_label: Normalized Radiance
+    coverage_checker:
+      kind: coverage_checker
+      name: masked_arrays
+      depends_on: [algorithm]
+      arguments:
+        minimum_coverage: 10
     filename_formatter:
       kind: filename_formatter
       name: tc_clean_fname
-      depends_on: [algorithm]
+      depends_on: [algorithm, dynamic_sector, coverage_checker]
       arguments:
         product_name: Night-Vis-GeoIPS1
     output_formatter:

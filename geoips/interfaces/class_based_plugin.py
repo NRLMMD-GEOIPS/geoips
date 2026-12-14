@@ -328,7 +328,7 @@ class BaseClassPlugin(ABC):
             return DataTreeDitto(ds, name=getattr(self, "name", "result"))
         # For all types not previously handled, convert whatever we got to a DTD whose
         # name is the same as the calling plugin and return
-        if isinstance(result, xr.Dataset):
+        if isinstance(result, xr.Dataset) and self._normalize_coords:
             result = normalize_geoips_dataset_coords(result)
         plugin_name = getattr(self, "name", "result")
         try:
