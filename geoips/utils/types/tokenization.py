@@ -70,6 +70,7 @@ TOKEN_EXCLUDED_ATTRS = frozenset(
         "output_token",
         "arguments_hash",
         "gc_status",
+        "depends_on",
         "plugin_name",
         "plugin_kind",
         "step_id",

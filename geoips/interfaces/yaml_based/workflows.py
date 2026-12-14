@@ -650,16 +650,24 @@ class WorkflowsInterface(BaseYamlInterface):
         from geoips.pydantic_models.v1.workflows import WorkflowPluginModel
 
         # omit adding 'test' section as that has already been validated. All we care
-        # about is validating the overridden 'steps' section.
+        # about is validating the overridden 'steps' section. Unregistered workflows
+        # (files, dicts) have no relpath and were validated with package
+        # "unregistered"; is_registered is not dumped, so restore it here.
+        keys = (
+            "name",
+            "interface",
+            "family",
+            "docstring",
+            "package",
+            "relpath",
+            "spec",
+        )
         plugin_subset = {
-            "name": expanded_workflow["name"],
-            "interface": expanded_workflow["interface"],
-            "family": expanded_workflow["family"],
-            "docstring": expanded_workflow["docstring"],
-            "package": expanded_workflow["package"],
-            "relpath": expanded_workflow["relpath"],
-            "spec": expanded_workflow["spec"],
+            key: expanded_workflow[key]
+            for key in keys
+            if expanded_workflow.get(key) is not None
         }
+        plugin_subset["is_registered"] = expanded_workflow["package"] != "unregistered"
 
         WorkflowPluginModel(**plugin_subset)
 

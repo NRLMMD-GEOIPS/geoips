@@ -105,6 +105,7 @@ class StepProvenance:
     arguments_hash: str
     output_token: str
     gc_status: str = "kept"
+    depends_on: tuple[str, ...] = ()
 
     @classmethod
     def from_attrs(cls, attrs: dict) -> "StepProvenance":
@@ -117,6 +118,7 @@ class StepProvenance:
             arguments_hash=attrs.get("arguments_hash", ""),
             output_token=attrs.get("output_token", ""),
             gc_status=attrs.get("gc_status", "kept"),
+            depends_on=tuple(attrs.get("depends_on", ())),
         )
 
 
@@ -576,6 +578,9 @@ class Workflow:
                 end_time=end_iso,
                 arguments_hash=arg_hash,
                 output_token=output_token,
+                depends_on=tuple(
+                    dep for dep in step_def.depends_on or () if dep != INPUT_REF
+                ),
             )
 
             self._attach_step_node(tree, sid, step_result)

@@ -1,0 +1,66 @@
+enhancement:
+- title: 'Write and list workflow step tokens from geoips test workflow'
+  description: |
+    geoips test workflow can now save the step tokens of a run as a golden
+    token manifest, print it, or list it.
+
+    * --write-tokens writes <token dir>/<workflow>/<arch set>.json;
+      --token-file PATH writes there instead and implies --write-tokens.
+      Nothing is written if an output check fails, a step's token is empty or
+      untokenizable (the command exits 1 naming those steps), or the CPU has
+      no architecture set.
+    * --stdout prints the manifest as JSON (add '-log error' for JSON only).
+    * --list-tokens prints a table of every step's path, kind, plugin and
+      token.
+    * New TokenManifestModel.from_tree() and collect_step_tokens() walk the
+      workflow tree, including steps inside split branches and nested
+      workflows, and record split and join scopes.
+    * Step provenance now records depends_on, which becomes each step's
+      "parents" in the manifest. It is not part of the step's token.
+    * Without these flags, geoips test workflow behaves as before.
+  files:
+    added:
+    - docs/source/releases/latest/1545-write-tokens.yaml
+    modified:
+    - geoips/commandline/geoips_test.py
+    - geoips/interfaces/class_based/workflow.py
+    - geoips/pydantic_models/v1/tokens.py
+    - geoips/utils/types/tokenization.py
+    - tests/unit_tests/commandline/test_geoips_test_workflow.py
+    - tests/unit_tests/pydantic_models/v1/test_tokens.py
+  related-issue:
+    number: 1545
+    repo_url: 'https://github.com/NRLMMD-GEOIPS/geoips'
+  date:
+    start: 2026-12-14
+    finish: 2026-12-14
+removal:
+- title: 'Remove the unused geoips run order_based --write-tokens flag'
+  description: |
+    The -wt/--write-tokens flag of geoips run order_based was parsed but never
+    used. Use geoips test workflow --write-tokens instead.
+  files:
+    modified:
+    - geoips/commandline/geoips_run.py
+  related-issue:
+    number: 1545
+    repo_url: 'https://github.com/NRLMMD-GEOIPS/geoips'
+  date:
+    start: 2026-12-14
+    finish: 2026-12-14
+bug fix:
+- title: 'Let geoips test workflow run unregistered workflow files and dicts'
+  description: |
+    Applying a workflow's test section revalidated it as a registered plugin,
+    so a workflow given as a file path or dictionary failed with "There is no
+    associated plugin under interface 'workflows'", then on its missing
+    relpath. It is now revalidated as unregistered.
+  files:
+    modified:
+    - geoips/interfaces/yaml_based/workflows.py
+  related-issue:
+    number: 1545
+    repo_url: 'https://github.com/NRLMMD-GEOIPS/geoips'
+  date:
+    start: 2026-12-14
+    finish: 2026-12-14
