@@ -7,12 +7,82 @@ import xarray as xr
 
 from geoips.interfaces.class_based_plugin import BaseClassPlugin
 from geoips.interfaces.base import BaseClassInterface
+from geoips.utils.types.obp_conduits import iter_reader_datasets
 
 
 class BaseInterpolatorPlugin(BaseClassPlugin, abstract=True):
     """Base class for GeoIPS interpolator plugins."""
 
     data_tree = False
+
+    def _multi_source_groups(self, data, kwargs):
+        """Group requested variables by their source reader child dataset."""
+        variables = kwargs.get("variables")
+        if isinstance(variables, dict):
+            variables = [v for vals in variables.values() for v in vals]
+        if not isinstance(variables, list):
+            return None
+        for child in data.children.values():
+            pkind = (
+                str(child.ds.attrs.get("plugin_kind", ""))
+                if child.ds is not None
+                else ""
+            )
+            if pkind != "reader":
+                continue
+            datasets = iter_reader_datasets(child)
+            if len(datasets) < 2:
+                continue
+            groups = []
+            for varname in variables:
+                if varname in ("latitude", "longitude"):
+                    continue
+                source = next(
+                    (ds for _, ds in datasets if varname in ds.variables), None
+                )
+                if source is None:
+                    continue
+                if groups and groups[-1][0] is source:
+                    groups[-1][1].append(varname)
+                else:
+                    groups.append((source, [varname]))
+            if len(groups) > 1:
+                return groups
+        return None
+
+    def _invoke(self, data=None, *args, _obp_initiated=False, **kwargs):
+        """Interpolate variables from each source dataset when needed."""
+        if _obp_initiated and isinstance(data, xr.DataTree):
+            groups = self._multi_source_groups(data, kwargs)
+            if groups:
+                extracted = self._extract_child_kwargs(data, dict(kwargs))
+                area_def = extracted.get("area_def")
+                base_kwargs = dict(kwargs)
+                base_kwargs.pop("xarray_obj", None)
+                base_kwargs.pop("area_def", None)
+                if base_kwargs.get("output_xarray") is None:
+                    base_kwargs["output_xarray"] = xr.Dataset()
+                result = None
+                for dataset, group_vars in groups:
+                    sub = xr.DataTree(name="multi_input")
+                    source_ds = dataset.assign_attrs(plugin_kind="reader")
+                    sub["source"] = xr.DataTree(source_ds, name="source")
+                    if area_def is not None:
+                        sector_ds = xr.Dataset(
+                            attrs={
+                                "plugin_kind": "sector",
+                                "area_definition": area_def,
+                            }
+                        )
+                        sub["sector"] = xr.DataTree(sector_ds, name="sector")
+                    result = super()._invoke(
+                        sub,
+                        *args,
+                        _obp_initiated=True,
+                        **{**base_kwargs, "variables": group_vars},
+                    )
+                return result
+        return super()._invoke(data, *args, _obp_initiated=_obp_initiated, **kwargs)
 
     def _pre_call(self, data=None, *args, _obp_initiated=False, **kwargs):
         """Prepare OBP interpolator inputs before invoking ``call``.
@@ -44,6 +114,7 @@ class BaseInterpolatorPlugin(BaseClassPlugin, abstract=True):
     def _prepare_obp_interpolator_kwargs(self, data, kwargs):
         """Populate legacy interpolator call kwargs from OBP inputs."""
         input_xarray = kwargs.pop("xarray_obj", None)
+        variables = kwargs.pop("variables", None)
         area_def_found = kwargs.get("area_def") is not None
 
         if input_xarray is None or not area_def_found:
@@ -56,6 +127,13 @@ class BaseInterpolatorPlugin(BaseClassPlugin, abstract=True):
                 "Error: Could not find an input dataset to interpolate for "
                 f"interpolator plugin '{self.name}'."
             )
+
+        if not area_def_found:
+            attrs = getattr(input_xarray, "attrs", {})
+            attrs_area_def = attrs.get("area_definition") or attrs.get("area_def")
+            if attrs_area_def is not None:
+                kwargs["area_def"] = attrs_area_def
+                area_def_found = True
 
         if not area_def_found:
             raise RuntimeError(
@@ -74,12 +152,30 @@ class BaseInterpolatorPlugin(BaseClassPlugin, abstract=True):
         kwargs["input_xarray"] = input_xarray
         kwargs.setdefault("output_xarray", xr.Dataset())
         if kwargs.get("varlist") is None:
-            # Target lat/lon come from area_def; interpolating them overwrites it.
-            kwargs["varlist"] = [
-                name
-                for name in input_xarray.variables
-                if name not in ("latitude", "longitude")
-            ]
+            if isinstance(variables, dict):
+                variables = [v for vs in variables.values() for v in vs]
+            lat_dims = getattr(input_xarray.get("latitude"), "dims", None)
+            varlist = []
+            if isinstance(variables, list):
+                # Target lat/lon come from area_def; interpolating them overwrites it.
+                varlist = [
+                    name
+                    for name in variables
+                    if name not in ("latitude", "longitude")
+                    and name in input_xarray.variables
+                ]
+            if not varlist:
+                product_name = kwargs.get("product_name")
+                if product_name and product_name in input_xarray.variables:
+                    varlist = [product_name]
+            if not varlist:
+                varlist = [
+                    name
+                    for name in input_xarray.variables
+                    if name not in ("latitude", "longitude")
+                    and (lat_dims is None or input_xarray[name].dims == lat_dims)
+                ]
+            kwargs["varlist"] = varlist
 
         return kwargs
 

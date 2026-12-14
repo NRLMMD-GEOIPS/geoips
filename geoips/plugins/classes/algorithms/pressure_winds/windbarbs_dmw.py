@@ -141,8 +141,8 @@ class WindbarbsDmwAlgorithmPlugin(BaseAlgorithmPlugin):
                 pressure.where(pressure_mask),
             )
         ).squeeze()
-        stacked_dims = ("dim_0", "dim_1", "dim_2")[: stacked.ndim - 1]
-        xobj[product_name] = ((*stacked_dims, product_name), stacked)
+        stacked_dims = tuple(f"dim_{i}" for i in range(stacked.ndim))
+        xobj[product_name] = (stacked_dims, stacked)
         xobj[product_name].attrs["windbarb_data_columns"] = [
             "speed",
             "direction",

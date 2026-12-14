@@ -345,13 +345,23 @@ class AwsNetcdfReaderPlugin(BaseReaderPlugin):
         geoips_attrs["interpolation_radius_of_influence"] = self.ROIs["Band4"]
         xobj_band4.attrs = geoips_attrs.copy()
 
-        return {
+        result = {
             "AWS_Band1": xobj_band1,
             "AWS_Band2": xobj_band2,
             "AWS_Band3": xobj_band3,
             "AWS_Band4": xobj_band4,
             "METADATA": meta,
         }
+        if chans:
+            requested = set(chans) - {"latitude", "longitude"}
+            filtered = {
+                key: val
+                for key, val in result.items()
+                if key == "METADATA" or requested.intersection(val.data_vars)
+            }
+            if len(filtered) > 1:
+                result = filtered
+        return result
 
 
 PLUGIN_CLASS = AwsNetcdfReaderPlugin
