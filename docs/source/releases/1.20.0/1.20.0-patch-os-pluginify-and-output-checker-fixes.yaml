@@ -35,6 +35,23 @@ bug fix:
   date:
     start: 2026-12-11
     finish: 2026-12-11
+- title: 'Fix seviri_hrit race when reading the same scene concurrently'
+  description: |
+    Decompress HRIT segments into a private temporary directory per read and remove it
+    afterwards. Concurrent reads of the same scene shared one scratch directory and read
+    each other's half-written segments ("cannot reshape array ... into shape (464,3712)").
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/plugins/classes/readers/seviri_hrit.py'
+  date:
+    start: 2026-12-14
+    finish: 2026-12-14
 testing:
 - title: 'Tolerate isolated single-pixel image differences'
   description: |
