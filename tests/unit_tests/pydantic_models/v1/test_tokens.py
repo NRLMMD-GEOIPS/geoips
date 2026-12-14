@@ -268,7 +268,7 @@ def test_update_golden_keeps_unchanged_manifest(monkeypatch, tmp_path):
         tokens, "config", SimpleNamespace(test=SimpleNamespace(token_dir=tmp_path))
     )
     path, diff = update_golden(TokenManifestModel.model_validate(MANIFEST))
-    assert path == tmp_path / "abi_infrared" / "intel.json"
+    assert path == tmp_path / "abi_infrared" / "x86_64.json"
     assert len(diff) == 3
     before = path.read_bytes()
     newer = TokenManifestModel.model_validate(_with("env.numpy", "2.5.0"))
