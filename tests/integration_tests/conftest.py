@@ -9,12 +9,31 @@ synthetic reader and coverage-checker plugins at runtime without a real registry
 """
 
 import logging
+import os
+import sys
+import warnings
 
 import numpy as np
 import pytest
 import xarray as xr
 
 LOG = logging.getLogger(__name__)
+
+
+def pytest_configure(config):
+    """Give each xdist worker its own GEOIPS_OUTDIRS.
+
+    Parallel workflows can write the same output and cache files. GeoIPS reads
+    GEOIPS_OUTDIRS once at import, so this only works before geoips is imported.
+    """
+    worker = os.environ.get("PYTEST_XDIST_WORKER")
+    outdirs = os.environ.get("GEOIPS_OUTDIRS")
+    if not worker or not outdirs:
+        return
+    if "geoips.config" in sys.modules:
+        warnings.warn("geoips imported before conftest; xdist workers share outdirs")
+        return
+    os.environ["GEOIPS_OUTDIRS"] = os.path.join(outdirs, "xdist", worker)
 
 
 class _TestReader:
