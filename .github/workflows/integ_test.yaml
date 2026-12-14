@@ -4,6 +4,9 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
+  # Nightly: every OBP workflow output check runs, even where step tokens match.
+  schedule:
+    - cron: "0 7 * * *"
 
 defaults:
   run:
@@ -20,13 +23,33 @@ permissions:
 jobs:
   integ-test-editable:
     if: >-
-      github.event_name == 'workflow_dispatch'
+      github.event_name != 'pull_request'
       || github.event.pull_request.draft == false
     name: integ-test (editable=true)
     uses: NRLMMD-GEOIPS/geoips_ci/.github/workflows/reusable-ci.yaml@main
     with:
       pip_editable: true
       continue_on_plugins_integ_error: true
+      arch_set: x86_64
+      full_test_policy: ${{ github.event_name == 'schedule' && 'always' || '' }}
+    secrets:
+      token: ${{ secrets.GITHUB_TOKEN }}
+      docker_token: ${{ secrets.DOCKER_TOKEN }}
+
+  # Step token goldens are per architecture set. Off until a self-hosted arm runner
+  # with Docker exists: then set the repository variable ARM_RUNNER to its label.
+  integ-test-arm:
+    if: >-
+      vars.ARM_RUNNER != ''
+      && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
+    name: integ-test (arm)
+    uses: NRLMMD-GEOIPS/geoips_ci/.github/workflows/reusable-ci.yaml@main
+    with:
+      pip_editable: true
+      continue_on_plugins_integ_error: true
+      runner: ${{ vars.ARM_RUNNER }}
+      arch_set: arm
+      full_test_policy: ${{ github.event_name == 'schedule' && 'always' || '' }}
     secrets:
       token: ${{ secrets.GITHUB_TOKEN }}
       docker_token: ${{ secrets.DOCKER_TOKEN }}

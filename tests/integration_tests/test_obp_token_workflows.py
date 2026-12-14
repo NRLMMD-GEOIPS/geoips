@@ -107,7 +107,8 @@ def test_obp_workflow(name, fail_on_missing_data, workflow_log, request):
             raise FileNotFoundError(msg)
         pytest.xfail(msg)
     update = request.config.getoption("--update-tokens") or config.test.update_tokens
-    result = run_workflow_test(workflow, policy="always" if update else None)
+    policy = request.config.getoption("--full-test-policy")
+    result = run_workflow_test(workflow, policy="always" if update else policy)
     log = f"\nLog file: {workflow_log}"
     assert not result.failed, f"Output checks failed: {result.failed}{log}"
     if update:

@@ -1,0 +1,34 @@
+continuous integration:
+- title: 'Arch-checked token CI, nightly full output checks and test timing'
+  description: |
+    * The integration test job checks that its runner's golden token
+      architecture set is ``x86_64``, so a pull request never compares step
+      tokens with another architecture's goldens.
+    * A nightly run (07:00 UTC) passes ``--full-test-policy always``, so every
+      output check runs at least once a day, even where step tokens match.
+    * An ``integ-test (arm)`` job runs on the self-hosted runner named by the
+      repository variable ``ARM_RUNNER``; it is off while that variable is unset.
+    * The integration suites write JUnit reports, and the job summary shows each
+      suite's wall time and its slowest tests.
+    * New pytest option ``--full-test-policy`` overrides every OBP workflow
+      output check's ``full_test_policy``, as ``geoips test workflow`` does.
+    * Needs the ``runner``, ``arch_set`` and ``full_test_policy`` inputs of
+      ``geoips_ci`` ``reusable-ci.yaml``.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - 'docs/source/releases/latest/1553-ci-token-matrix.yaml'
+    modified:
+    - '.github/workflows/integ_test.yaml'
+    - 'docs/source/architecture/test-infrastructure/integration-tests.md'
+    - 'tests/conftest.py'
+    - 'tests/integration_tests/test_obp_token_workflows.py'
+  related-issue:
+    number: 1553
+    repo_url: 'https://github.com/NRLMMD-GEOIPS/geoips'
+  date:
+    start: 2026-12-14
+    finish: 2026-12-14
