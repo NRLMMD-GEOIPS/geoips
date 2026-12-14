@@ -198,7 +198,11 @@ ARG DISABLED_REPOS=""
 ENV GEOIPS_USE_PRIVATE_PLUGINS=${GEOIPS_USE_PRIVATE_PLUGINS}
 
 USER root
-RUN uv pip install --system --no-cache \
+# The optional geoips_private_token secret authenticates the clones of private
+# plugin repos (see github-token-env.sh); it is only mounted for this step.
+RUN --mount=type=secret,id=geoips_private_token \
+    . ${GEOIPS_PACKAGES_DIR}/geoips/tests/ansible/scripts/github-token-env.sh \
+    && uv pip install --system --no-cache \
     $([ "$EDITABLE_PIP_INSTALL" = "true" ] && echo "-e") \
     ${GEOIPS_PACKAGES_DIR}/geoips[doc,test,lint,debug] \
     && cd ${GEOIPS_PACKAGES_DIR}/geoips/tests/ansible \
@@ -244,7 +248,10 @@ RUN apt-get update \
 # Convert to editable install.  Non-editable packages are already in
 # site-packages from the earlier stages; editable overlays them so
 # Python loads from /packages/geoips (→ workspace bind mount → host).
-RUN uv pip install --system --no-cache -e ${GEOIPS_PACKAGES_DIR}/geoips[doc,test,lint,debug] \
+# Re-runs the site tag, so private repos (if enabled) need the token again.
+RUN --mount=type=secret,id=geoips_private_token \
+    . ${GEOIPS_PACKAGES_DIR}/geoips/tests/ansible/scripts/github-token-env.sh \
+    && uv pip install --system --no-cache -e ${GEOIPS_PACKAGES_DIR}/geoips[doc,test,lint,debug] \
     && cd ${GEOIPS_PACKAGES_DIR}/geoips/tests/ansible \
     && ansible-playbook playbooks/install.yml \
        --tags site \
