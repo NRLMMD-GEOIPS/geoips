@@ -167,6 +167,9 @@ FROM geoips-base AS geoips-full
 ARG USER=geoips_user
 ARG USER_ID=1000
 ARG GROUP_ID=1000
+# Read by the ansible inventory (geoips_ci sets them from .github/ci-dependencies.yaml).
+ARG REPO_BRANCHES=""
+ARG DISABLED_REPOS=""
 
 USER root
 RUN uv pip install --system --no-cache ${GEOIPS_PACKAGES_DIR}/geoips[doc,test] \
@@ -190,6 +193,8 @@ ARG USER_ID=1000
 ARG GROUP_ID=1000
 ARG GEOIPS_USE_PRIVATE_PLUGINS=false
 ARG EDITABLE_PIP_INSTALL=true
+ARG REPO_BRANCHES=""
+ARG DISABLED_REPOS=""
 ENV GEOIPS_USE_PRIVATE_PLUGINS=${GEOIPS_USE_PRIVATE_PLUGINS}
 
 USER root
@@ -220,6 +225,9 @@ FROM geoips-site AS dev
 ARG USER=geoips_user
 ARG USER_ID=1000
 ARG GROUP_ID=1000
+# Build args do not carry over from geoips-site; the site re-run must clone the same refs.
+ARG REPO_BRANCHES=""
+ARG DISABLED_REPOS=""
 
 USER root
 
