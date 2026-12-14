@@ -58,6 +58,10 @@ SSMI input data info::
     char sft[HIRES][2];          /* surface types */
 """
 
+# cspell:ignore DMSP, MTIFs, ajld, asec, bjld, bmin, bsec, cday, cfnoc, cmin, cmon
+# cspell:ignore conver, ejld, emin, esec, fcyr, fcday, fchr, fcmin, fcmon, lsat, scid,
+# cspell:ignore scann, scid, scid, scid, xtime, satid, sdrmi
+
 from geoips.interfaces.class_based.readers import BaseReaderPlugin
 
 # Python Standard Libraries
@@ -132,12 +136,11 @@ class SsmiBinaryReaderPlugin(BaseReaderPlugin):
             Additional information regarding required attributes and variables
             for GeoIPS-formatted xarray Datasets.
         """
-        # from IPython import embed as shell
         fname = fnames[0]
 
         LOG.info("Reading file %s", fname)
 
-        #     check for right nput SSMI SDR data file
+        # check for right input SSMI SDR data file
 
         data_name = os.path.basename(fname).split("_")[-1].split(".")[-1]
 
@@ -167,7 +170,7 @@ class SsmiBinaryReaderPlugin(BaseReaderPlugin):
                           '22V', '37V','37H','time_scan'
                         HIRES Channels (combined A-B scans):
                           'latitude', 'longitude', '85V', '85H', 'sfcType', 'time_scan'
-               Attibutes:
+               Attributes:
                         'source_name', 'platform_name', 'data_provider',
                         'interpolation_radius_of_influence',
                         'start_datetime', 'end_datetime'
@@ -227,7 +230,7 @@ class SsmiBinaryReaderPlugin(BaseReaderPlugin):
                 v37[spotL] = V2(bb + 16) / unit_scale
                 h37[spotL] = V2(bb + 18) / unit_scale
 
-                # Initilize variable for A and B scans [0] - A scan; [1] - B scan
+                # Initialize variable for A and B scans [0] - A scan; [1] - B scan
 
                 # for LORES pixel positions
                 lat[spotH] = np.zeros(2)
@@ -338,7 +341,7 @@ class SsmiBinaryReaderPlugin(BaseReaderPlugin):
         #    Product ID Block
         buf = np.frombuffer(f1.read(blocks["ProdID"]), dtype="uint8")
         satid0 = 10 * (V1(18) - 48) + V1(19) - 48
-        fcyr = V2(20)  # date of this input file createed
+        fcyr = V2(20)  # date of this input file created
         # fcmon = V1(22)
         # fcday = V1(23)
         # fchr = V1(24)
@@ -355,7 +358,7 @@ class SsmiBinaryReaderPlugin(BaseReaderPlugin):
 
         #     Rev Header Block
         buf = np.frombuffer(f1.read(blocks["RevHdr"]), dtype="uint8")
-        # scid = V4(4)  # spcaecraft ID, i.e., 15 for F15
+        # scid = V4(4)  # spacecraft ID, i.e., 15 for F15
         # rev = V4(8)
         bjld = V2(12)  # start date info: julian day
         bhr = V1(14)  # -                 hour
@@ -377,7 +380,7 @@ class SsmiBinaryReaderPlugin(BaseReaderPlugin):
 
         #   --------  Start processes of reading and extraction of scans  -------------
 
-        scan_read = 0  # initilization of scan count
+        scan_read = 0  # initialization of scan count
 
         while f1:  # loop scans of this file
             # Read Scan Header Block
@@ -467,7 +470,7 @@ class SsmiBinaryReaderPlugin(BaseReaderPlugin):
                 break
             elif length != blocks["Scan"]:
                 LOG.info("block length= {0} {1}".format(blocks["Scan"], length))
-                continue  # unexpected block lengthi, go to next block
+                continue  # unexpected block length, go to next block
 
             # check of max scans
             if scan_read > MAXSCANS:
@@ -487,7 +490,7 @@ class SsmiBinaryReaderPlugin(BaseReaderPlugin):
 
         # bad_value = -999
 
-        # initilization of variables
+        # initialization of variables
         lat_lo = np.zeros((scan_read, 64))  # LORES channels: lat
         lon_lo = np.zeros((scan_read, 64))  # lon
         V19 = np.zeros((scan_read, 64))

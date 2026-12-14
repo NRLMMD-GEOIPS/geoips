@@ -1,20 +1,16 @@
-:mod:`PKGNAME` is a free software program, using the NRL Open License Agreement.
-
-::
-
-    Distribution Statement A. Approved for public release. Distribution is unlimited.
-
-    This source code is protected under the license referenced at
-    https://github.com/NRLMMD-GEOIPS.
-
 .. dropdown:: Distribution Statement
 
  | # # # This source code is subject to the license referenced at
  | # # # https://github.com/NRLMMD-GEOIPS.
 
+:mod:`PKGNAME` is a free software program, using the NRL Open License Agreement.
 
-.. module:: PKGNAME
-   :noindex:
+.. dropdown:: Distribution Statement
+
+    Distribution Statement A. Approved for public release. Distribution is unlimited.
+    
+    This source code is protected under the license referenced at
+    https://github.com/NRLMMD-GEOIPS.
 
 {% if pkgname == "geoips" %}
 {% set title = "GeoIPS |reg| Documentation" %}
@@ -38,6 +34,10 @@
 `CIRA <https://www.cira.colostate.edu/>`__
 
 {% if pkgname == "geoips" %}
+
+.. module:: PKGNAME
+   :no-index:
+
 Introduction
 ------------
 

@@ -1,3 +1,6 @@
+# # # This source code is subject to the license referenced at
+# # # https://github.com/NRLMMD-GEOIPS.
+
 """Script which converts all module based plugins from a package to class based."""
 
 # cspell:ignore geoips, fpaths
@@ -165,7 +168,9 @@ def convert_modules_by_package(package):
     class_directory: str
         - The directory which contains all of the new class-based plugins.
     """
+    print(f"Converting all modules for {package}")
     for interface_name in interfaces.class_based_interfaces:
+        print(f"Converting interface {interface_name}")
         interface = getattr(interfaces, interface_name)
         interface_registry = (
             interface.plugin_registry.registered_class_based_plugins.get(
@@ -191,9 +196,11 @@ def convert_modules_by_package(package):
                     input_file=str(
                         resources.files(package) / plugin_metadata.get("relpath")
                     ),
+                    # Start with updating the file in-place, merge, then move.
+                    # Allows inspecting changes more easily.
                     output_file=(
-                        "/home/evan/geoips/geoips_packages/random/"
-                        + plugin_metadata.get("relpath").replace("modules", "classes")
+                        f"{os.getenv('GEOIPS_PACKAGES_DIR')}/{package}/{package}/"
+                        + plugin_metadata.get("relpath")
                     ),
                     class_name=class_name,
                     base_class=base_class_name,

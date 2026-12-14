@@ -1,3 +1,6 @@
+# # # This source code is subject to the license referenced at
+# # # https://github.com/NRLMMD-GEOIPS.
+
 """Verify script-mode reader invocation produces the expected ABI channels."""
 
 from __future__ import annotations

@@ -1,0 +1,15 @@
+refactor:
+- title: 'Move viirs satpy reader to geoips_satpy repo'
+  description: 'Consolidating satpy functionality'
+  files:
+    deleted:
+    - 'geoips/plugins/modules/readers/viirs_sdr_satpy_hdf5.py'
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - ''
+  date:
+    start: 2026-08-27
+    finish: 2026-08-27

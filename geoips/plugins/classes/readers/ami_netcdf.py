@@ -3,6 +3,10 @@
 
 """Standard GeoIPS xarray dictionary based GeoKOMPSAT AMI NetCDF data reader."""
 
+# cspell:ignore CFAC, GEOLL, LFAC, LOFF, COFF, degtorad, Sd, Sn, Sxy, S1, S2, S3
+# cspell:ignore cosxy, gname, ipixel, nlat, nlon, nmsc, pphgt, roi, sub_lon, vi, wv,
+# cspell:ignore geomet
+
 from geoips.interfaces.class_based.readers import BaseReaderPlugin
 
 # Python Standard Libraries
@@ -66,7 +70,7 @@ class AmiNetcdfReaderPlugin(BaseReaderPlugin):
         "Conditional": -999.8,
         "Out_Of_Valid_Range": -999.7,
         "No_Value": -999.6,
-        "Unitialized": -9999.9,
+        "Uninitialized": -9999.9,
     }
 
     ALL_GEO_VARS = [
@@ -247,7 +251,7 @@ class AmiNetcdfReaderPlugin(BaseReaderPlugin):
             # Create memmap to the lat/lon file
             # Nothing will be read until explicitly requested
             # We are mapping this here so that the lats and lons are available when
-            # calculating satlelite angles
+            # calculating satellite angles
             if geolocation_cache_backend == "memmap":
                 shape = (metadata["num_lines"], metadata["num_samples"])
                 offset = 4 * metadata["num_samples"] * metadata["num_lines"]
@@ -280,7 +284,7 @@ class AmiNetcdfReaderPlugin(BaseReaderPlugin):
         """
         Check that all input metadata are from the same image time.
 
-        Performs cheks on satellite_name, instrument_name, observation_mode, and time.
+        Performs checks on satellite_name, instrument_name, observation_mode, and time.
         If these are all equal, returns True.
         If any differ, returns False.
         """
@@ -935,6 +939,7 @@ class AmiNetcdfReaderPlugin(BaseReaderPlugin):
                 geolocation_cache_backend=geolocation_cache_backend,
                 cache_solar_angles=cache_solar_angles,
                 resource_tracker=resource_tracker,
+                include_solar_angles=any("solar" in x for x in chans),
             )
             if not gvars[adname]:
                 LOG.error(
@@ -978,6 +983,7 @@ class AmiNetcdfReaderPlugin(BaseReaderPlugin):
                         geolocation_cache_backend=geolocation_cache_backend,
                         cache_solar_angles=cache_solar_angles,
                         resource_tracker=resource_tracker,
+                        include_solar_angles=any("solar" in x for x in chans),
                     )
                 except IndexError as resp:
                     LOG.exception(

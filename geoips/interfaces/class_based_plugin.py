@@ -26,6 +26,8 @@ Generic, but they are supposed to help make this class and its children interact
 IDE, static analysis tools, and other type checkers correctly.
 """
 
+# cspell:ignore pkind
+
 from __future__ import annotations
 
 import functools

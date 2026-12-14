@@ -4,14 +4,17 @@ alabaster==0.7.16
 alphashape==1.3.1
 annotated-doc==0.0.4
 annotated-types==0.7.0
+ansible==12.3.0
+ansible-core==2.19.13
 astroid==4.0.4
 asttokens==3.0.1
 attrs==26.1.0
+autodoc_pydantic==2.2.0
 babel==2.18.0
 bandit==1.9.4
 beautifulsoup4==4.14.3
 black==26.5.1
-brassy>=0.5.1
+brassy==0.5.1
 Cartopy==0.25.0
 certifi==2026.5.20
 cffi==2.0.0
@@ -26,6 +29,7 @@ colorama==0.4.6
 configobj==5.0.9
 contourpy==1.3.3
 coverage==7.14.1
+cryptography==50.0.1
 cycler==0.12.1
 dask==2026.3.0
 dateparser==1.4.0
@@ -46,7 +50,7 @@ flake8-rst==0.8.0
 flake8-rst-docstrings==0.4.0
 fonttools==4.63.0
 fsspec==2026.4.0
-# geoips
+geoips_yaml_utils==1.0.0
 google-crc32c==1.8.0
 h5py==3.16.0
 hdf5plugin==6.0.0
@@ -73,16 +77,18 @@ MarkupSafe==3.0.3
 matplotlib==3.10.9
 matplotlib-inline==0.2.2
 mccabe==0.7.0
+mdit-py-plugins==0.6.1
 mdurl==0.1.2
 mistune==0.8.4
 morecantile==7.0.3
 mypy_extensions==1.1.0
+myst-parser==2.0.0
 netCDF4==1.7.4
 networkx==3.6.1
 numcodecs==0.16.5
 numexpr==2.14.1
 numpy==2.4.6
-packaging==26.2  # installed by conda
+packaging==26.2
 pandas==3.0.3
 parso==0.8.7
 partd==1.4.2
@@ -105,6 +111,7 @@ pyaml_env==1.2.2
 pycodestyle==2.14.0
 pycparser==3.0
 pydantic==2.13.4
+pydantic-settings==2.15.0
 pydantic_core==2.46.4
 pydata-sphinx-theme==0.17.1
 pydocstyle==6.3.0
@@ -123,9 +130,12 @@ pyresample==1.35.0
 pyshp==3.0.9
 pytest==9.0.3
 pytest-cov==7.1.0
+pytest-html==4.2.0
+pytest-metadata==3.1.1
 pytest-mock==3.15.1
 pytest-xdist==3.8.0
 python-dateutil==2.9.0.post0
+python-dotenv==1.2.3
 pytokens==0.4.1
 pytz==2026.2
 PyYAML==6.0.3
@@ -133,6 +143,7 @@ rasterio==1.4.4
 referencing==0.37.0
 regex==2026.5.9
 requests==2.34.2
+resolvelib==1.2.1
 restructuredtext_lint==2.0.2
 rich==15.0.0
 rich-argparse==1.8.0

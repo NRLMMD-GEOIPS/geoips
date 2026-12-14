@@ -117,7 +117,7 @@ platformdirs = "*" # for easy file locations; this is a dependency of pluginify 
 #
 # Doc group
 pydata-sphinx-theme = { version = "*", optional = true }
-sphinx = { version = "<7.2", optional = true }
+sphinx = { version = ">7.2", optional = true }
 sphinx-design = { version = "*", optional = true }
 sphinxcontrib-autoprogram = { version = "*", optional = true }
 sphinxcontrib-mermaid = { version = "*", optional = true }
@@ -147,11 +147,14 @@ pytest-cov = { version = "*", optional = true }
 pytest-mock = { version = ">=3.14.0", optional = true}
 pytest-html = { version = "*", optional = true }
 pytest-xdist = { version = "*", optional = true }
+ansible = { version = "*", optional = true }
 pixelmatch = { version = "*", optional = true }
 # Debug group
 ipython = { version = "*", optional = true }
 # Dev group
 poetry-dynamic-versioning = { version = "*", optional = true }
+# migration group
+libcst = { version = "*", optional = true }
 
 #[tool.poetry.dev-dependencies]
 # nothing at this stage;
@@ -189,10 +192,14 @@ test = [
     "pytest-mock",     # Required for unit tests
     "pixelmatch",
     "pytest-xdist",
+    "ansible",         # Required for integration tests
 ]
 debug = ["ipython"]
 dev = [
     "poetry-dynamic-versioning",  # Required for updating version in editable mode
+]
+migration = [
+    "libcst",         # Required for transforming modules to classes
 ]
 
 [tool.poetry.plugins."geoips.plugin_packages"]
@@ -207,3 +214,4 @@ xml_to_yaml_sector = "geoips.commandline.xml_to_yaml_sector:main"
 expose = "geoips.geoips_utils:expose_geoips_commands"
 geoips = "geoips.commandline.commandline_interface:main"
 create_plugin_registries = "geoips.commandline.commandline_interface:main"
+next_overpass = "geoips.commandline.next_overpass:main"
