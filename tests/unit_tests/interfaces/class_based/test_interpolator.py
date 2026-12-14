@@ -80,3 +80,18 @@ def test_pre_call_interpolator_prepares_legacy_call_kwargs():
     assert kwargs["input_xarray"].attrs["plugin_kind"] == "reader"
     assert isinstance(kwargs["output_xarray"], xr.Dataset)
     assert kwargs["varlist"] == ["temperature", "salinity", "time"]
+
+
+def test_pre_call_interpolator_default_varlist_skips_latitude_longitude():
+    """Target lat/lon come from the area_def, so they are not interpolated."""
+    tree = xr.DataTree.from_dict(
+        {
+            "/reader": xr.Dataset(
+                {"B14BT": ("x", [1.0])},
+                coords={"latitude": ("x", [0.0]), "longitude": ("x", [0.0])},
+                attrs={"plugin_kind": "reader"},
+            )
+        }
+    )
+    _, kwargs = interp_plg._pre_call(tree, _obp_initiated=True, area_def="area")
+    assert kwargs["varlist"] == ["B14BT"]

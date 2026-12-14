@@ -108,6 +108,26 @@ class TestInvokeWrapping:
         assert result.ds is not None
         assert (result.ds["data"].values == np.array([[2.0, 4.0], [6.0, 8.0]])).all()
 
+    def test_numpy_family_output_keeps_latitude_longitude(self):
+        """Verify lat/lon survive ``numpy_to_dataset`` output conversion."""
+        from geoips.interfaces import algorithms
+        from geoips.utils.types.datatree_ditto import DataTreeDitto
+
+        lat = np.array([[10.0, 10.0], [20.0, 20.0]])
+        lon = np.array([[1.0, 2.0], [1.0, 2.0]])
+        ds = xr.Dataset(
+            {"B14BT": (("y", "x"), np.array([[250.0, 260.0], [270.0, 280.0]]))},
+            coords={"latitude": (("y", "x"), lat), "longitude": (("y", "x"), lon)},
+        )
+
+        plugin = algorithms.get_plugin("single_channel", rebuild_registries=False)
+        result = plugin(data=DataTreeDitto(ds), _obp_initiated=True).ds
+
+        assert set(result.data_vars) == {"data"}
+        np.testing.assert_array_equal(result["latitude"].values, lat)
+        np.testing.assert_array_equal(result["longitude"].values, lon)
+        assert result["latitude"].dims == result["data"].dims
+
 
 class TestPositionalDataRouting:
     """`_invoke` only drops positional data when it collides with a kwarg."""

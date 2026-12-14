@@ -175,6 +175,33 @@ bug fix:
   date:
     start: 2026-12-13
     finish: 2026-12-13
+- title: 'Keep latitude/longitude on converted OBP plugin outputs'
+  description: |
+    Family output converters such as numpy_to_dataset rebuilt the Dataset and lost
+    the input's latitude/longitude, so OBP netcdf outputs had no geolocation. They
+    are now re-attached when a data variable has the same shape, and netcdf_geoips
+    writes them as data variables, as SSP does. OBP interpolators no longer
+    interpolate latitude/longitude by default, which replaced the sector's grid
+    with NaN and shifted values. The netcdf output checker no longer crashes
+    writing its diff file when values differ.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/interfaces/class_based/interpolators.py'
+    - 'geoips/interfaces/class_based_plugin.py'
+    - 'geoips/plugins/classes/output_checkers/netcdf.py'
+    - 'geoips/plugins/classes/output_formatters/netcdf_geoips.py'
+    - 'tests/unit_tests/interfaces/class_based/test_interpolator.py'
+    - 'tests/unit_tests/interfaces/test_class_based_plugin_invoke.py'
+    - 'tests/unit_tests/plugins/classes/output_formatters/test_netcdf_geoips.py'
+  date:
+    start: 2026-12-14
+    finish: 2026-12-14
 testing:
 - title: 'Tolerate isolated single-pixel image differences'
   description: |

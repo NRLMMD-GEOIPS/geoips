@@ -42,6 +42,8 @@ class NetcdfGeoipOutputFormatterPlugin(NetcdfXarrayOutputFormatterPlugin):
         copy_standard_metadata(xarray_obj, prod_xarray)
         for product_name in product_names:
             prod_xarray[product_name] = xarray_obj[product_name]
+        # OBP carries lat/lon as coords; write them as data variables like SSP does.
+        prod_xarray = prod_xarray.reset_coords()
 
         final_outputs = []
         for ncdf_fname in output_fnames:
