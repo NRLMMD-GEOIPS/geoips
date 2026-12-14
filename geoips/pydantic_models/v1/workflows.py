@@ -60,6 +60,7 @@ from geoips.pydantic_models.v1.output_checkers import OutputCheckerArgumentsMode
 from geoips.pydantic_models.v1.readers import ReaderArgumentsModel
 from geoips.pydantic_models.v1.title_formatters import TitleFormatterArgumentsModel
 from geoips.utils.types.partial_lexeme import Lexeme
+from geoips.utils.types.tokenization import DEFAULT_TOKEN_PRECISION
 
 LOG = logging.getLogger(__name__)
 
@@ -1279,6 +1280,20 @@ NestedSpecOverride.model_rebuild()
 StepOverrideType.model_rebuild()
 
 
+class WorkflowTestTokensModel(FrozenModel):
+    """Token settings for the test section of GeoIPS workflow plugins."""
+
+    precision: Optional[int] = Field(
+        DEFAULT_TOKEN_PRECISION,
+        ge=1,
+        le=15,
+        description=(
+            "Significant digits kept when hashing step output floats; null hashes"
+            " floats bit for bit."
+        ),
+    )
+
+
 class WorkflowTestModel(FrozenModel):
     """Model for the test section of GeoIPS workflow plugins."""
 
@@ -1337,6 +1352,10 @@ class WorkflowTestModel(FrozenModel):
             "Override dictionary for output checker steps or every instance of"
             " an output checker."
         ),
+    )
+    tokens: WorkflowTestTokensModel = Field(
+        default_factory=WorkflowTestTokensModel,
+        description="Settings for the per-step output tokens.",
     )
 
     @model_validator(mode="after")

@@ -23,6 +23,7 @@ from geoips.errors import PluginError
 from geoips.filenames.base_paths import PATHS
 from geoips.geoips_utils import is_editable
 from geoips.interfaces import procflows, sectors, workflows
+from geoips.utils.types.tokenization import DEFAULT_TOKEN_PRECISION, token_precision
 
 LOG = logging.getLogger(__name__)
 
@@ -211,6 +212,15 @@ class GeoipsTestWorkflow(GeoipsWorkflowCommand):
                 "dictionary that will be literally evaluated as a workflow."
             ),
         )
+        self.parser.add_argument(
+            "--token-precision",
+            type=int,
+            default=None,
+            help=(
+                "Significant digits (1-15) kept when hashing step output floats. "
+                "Overrides the workflow's test.tokens.precision."
+            ),
+        )
 
     def __call__(self, args):
         """CLI 'geoips test workflow <workflow_type>' command.
@@ -245,15 +255,24 @@ class GeoipsTestWorkflow(GeoipsWorkflowCommand):
             )
 
         name = workflow["name"]
-        _, failed = run_workflow_test(workflow)
+        _, failed = run_workflow_test(workflow, precision=args.token_precision)
         if failed:
             raise SystemExit(f"Workflow {name!r} failed output checks: {failed}")
 
 
-def run_workflow_test(workflow):
+def run_workflow_test(workflow, precision=None):
     """Run *workflow* in-process with its ``test`` section applied.
 
     Shared by ``geoips test workflow`` and the in-process integration tests.
+
+    Parameters
+    ----------
+    workflow : dict
+        Workflow plugin with a ``test`` section.
+    precision : int, optional
+        Significant digits kept when hashing step output floats. Defaults to
+        the workflow's ``test.tokens.precision``, then
+        ``DEFAULT_TOKEN_PRECISION``.
 
     Returns
     -------
@@ -275,7 +294,11 @@ def run_workflow_test(workflow):
     # TODO: Add additional logic here for other parameters included in a workflow
     # test section, such as 'compare_path'. 'overrides' section not passed to obp
     # as the override has already been applied to the workflow plugin.
-    tree = obp(workflow_spec=workflow, filenames=fnames)
+    if precision is None:
+        tokens = test_section.get("tokens") or {}
+        precision = tokens.get("precision", DEFAULT_TOKEN_PRECISION)
+    with token_precision(precision):
+        tree = obp(workflow_spec=workflow, filenames=fnames)
     return tree, failed_output_checks(tree)
 
 
