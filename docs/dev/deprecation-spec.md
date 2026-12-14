@@ -30,7 +30,7 @@ v2.0.0 of GeoIPS is anticipated to require a large number of deprecations amidst
 ### 1.3 Limitations of Current Specification
 
 - With [canonical plugin invocation APIs](https://github.com/NRLMMD-GEOIPS/geoips/issues/1464) unresolved, and the pattern not envisioned to be widely used outside of it, deprecation of function signatures *as* signatures (i.e., using Python `@overload`s) are not handled within the scope of the current version of this *Specification*. Instead, deprecated argument patterns that are currently handled as pathways through Conduits should be treated as general deprecations of functionality (i.e., `@deprecated` decorators on functions encapsulating the deprecated functionality, as described in Section 8.1.7), and deprecated arguments in workflows should be handled in the appropriate Pydantic model (see Section 8.1.1)
-- The "Canonical Reference Issue" form (Section 5.2) has not been finalized as of this draft. For new deprecations being implemented before this form is finalized, it is recommended to link instead to an existing issue describing the deprecation, or a new (generic) issue if such does not exist. Do not list the reference issue as "MISSING" in such cases.
+- The "Canonical Reference Issue" form (Section 5.2) has not been finalized as of this draft. For new deprecations being implemented before this form is finalized, it is recommended to link instead to an existing issue describing the deprecation, or a new (generic) issue if such does not exist. Do not list the reference issue as the non-issue link "http://geoips.link/#existing-deprecation" that is in temporary use for pre-existing deprecations.
 - Details on how deprecations are displayed and tracked are not yet included in the current version of this document, given its current focus on usage examples.
 
 ---
@@ -119,7 +119,7 @@ The central component of a standardized GeoIPS deprecation is the *message strin
 | Entity/Behavior | `str` of ≤70 chars | Public API: OPTIONAL<br>Internal/Private API: REQUIRED | A nice, human-readable "name" to give this deprecation, for display in docs. Useful when deprecating some functionality whose Python API name may not be helpful to the user or developer encountering the deprecation. |
 | Replacement | `str` of ≤90 chars | RECOMMENDED | A short description of what should be used instead of this deprecated functionality. For more complex migrations, a replacement message like 'Consult the migration guide at INSERT-URL-HERE' is recommended. More verbose descriptions of the replacement can occur in the reference issue. |
 | Component | `str` of ≤40 chars | REQUIRED | Component of GeoIPS in which this deprecation is located (e.g., CLI, Readers, Products). |
-| Reference Issue | `AnyUrl` (RECOMMENDED) or `"MISSING"` (NOT RECOMMENDED) | REQUIRED | Canonical reference issue on GitHub (or GitLab, etc.) for this deprecation, containing all ancillary information relevant for developers (see Section 5.2). |
+| Reference Issue | `HttpUrl` | REQUIRED | Canonical reference issue on GitHub (or GitLab, etc.) for this deprecation, containing all ancillary information relevant for developers (see Section 5.2). |
 | Deprecated In | `SemanticVersion` | REQUIRED | Communicates deprecation lifecycle, and can be parsed into PyDeprecate (or equivalent) tooling for lifecycle checks/auditing |
 | Removal In | `SemanticVersion` or `"Conditional (see issue)"` | Existing deprecations: RECOMMENDED<br>New deprecations: REQUIRED | Communicates deprecation lifecycle, when a semantic version string, can be parsed into PyDeprecate (or equivalent) tooling for lifecycle checks/auditing. If this is "Conditional (see issue)", the reference issue (not the deprecation message) MUST explanation the conditions/gates/etc to be met before removal can occur. |
 
@@ -127,7 +127,7 @@ The central component of a standardized GeoIPS deprecation is the *message strin
 - The key used for "Entity/Behavior" field is implemented with alias choices in Pydantic, such that any of the following are valid (and the implementer of the deprecation can choose whichever is most appropriate): "Entity", "Behavior", or "Entity/Behavior".
 - The v2.0 Specification effort is expected to involve renaming and reorganizing a substantial number of GeoIPS "Components" (e.g., "YAML-based Plugins" becoming `PluginConfigs`, what were `OutputFormatters` (or parts thereof) becoming either `OutputFormatters` or `Writers`). Deprecation messages should use the updated name for any of these.
 - For existing deprecations re-implemented under this new approach (see [Pull Request 1539](https://github.com/NRLMMD-GEOIPS/geoips/pull/1539)), the "Deprecated In" field should be set to the minor version in which that deprecation was first implemented, if such can be readily identified via `git blame`, otherwise, setting as "2.0.0" is acceptable (so long as the "Removal In" version is not also "2.0.0").
-- For "Reference Issue", the string literal `"MISSING"` SHOULD pass Pydantic validation (for cases of existing deprecations prior to reference issue creation) but SHOULD NOT be allowed past review for any new deprecations (the reference issue should be created first).
+- For "Reference Issue", no additional validation beyond `HttpUrl` is used, allowing generic references in case of a non-GitHub-based repo, or temporary URLs such as "http://geoips.link/#existing-deprecation" (as used for existing deprecations prior to finalization of this specification).
 - "Replacement" is expected to be included in warning messages and documentation in a sentence-like way, either prefaced by something akin to "Replacement/Migration Instructions:" or alone. And so, structure this field as a sentence (e.g., begin with a capitalized imperative verb), but omit final punctuation.
 - See Section 4 for recommendations and requirements about the span between "Deprecated In" and "Removal In" versions.
 - Some of this information will be duplicated in the contents of the Reference Issue (see Section 5.3.2).
@@ -207,7 +207,7 @@ class AreaDefinitionSpec(FrozenModel):
             deprecated("""
                 Entity/Behavior: SectorShape in AreaDefinition
                 Component: Sectors
-                Reference Issue: MISSING
+                Reference Issue: http://geoips.link/#existing-deprecation
                 Deprecated In: 1.17.0
                 Removal In: 2.1.0
                 Replacement: "Set `shape` as a tuple of positive integers"

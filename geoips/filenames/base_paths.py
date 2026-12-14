@@ -70,7 +70,7 @@ def initialize_paths():
 
 deprecation.deprecate_module(
     """
-    Reference Issue: MISSING
+    Reference Issue: http://geoips.link/#existing-deprecation
     Component: Config
     Replacement: Use geoips.config instead
     Deprecated In: 2.0.0
