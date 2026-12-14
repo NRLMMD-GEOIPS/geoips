@@ -38,7 +38,7 @@ LOG = logging.getLogger(__name__)
 class ArchModel(FrozenModel):
     """CPU architecture the tokens were made on."""
 
-    set: Literal["arm", "amd", "intel"] = Field(
+    set: Literal["arm", "x86_64"] = Field(
         description="Architecture set; goldens are stored and compared per set."
     )
     machine: str = Field(description="Machine type, e.g. 'x86_64' or 'arm64'.")

@@ -24,7 +24,7 @@ TOKEN = "dask:" + "0123456789abcdef" * 2
 MANIFEST = {
     "schema_version": 1,
     "workflow": "abi_infrared",
-    "arch": {"set": "intel", "machine": "x86_64", "vendor": "GenuineIntel"},
+    "arch": {"set": "x86_64", "machine": "x86_64", "vendor": "GenuineIntel"},
     "env": {
         "geoips": "2.0.0",
         "python": "3.12.1",
@@ -129,7 +129,7 @@ def test_golden_path_default(monkeypatch):
     )
     monkeypatch.setattr(tokens, "is_editable", lambda package: True)
     repo = Path(tokens.__file__).parents[3]
-    assert golden_token_path("wf", "amd") == repo / "tests/tokens/wf/amd.json"
+    assert golden_token_path("wf", "x86_64") == repo / "tests/tokens/wf/x86_64.json"
 
 
 def test_golden_path_needs_editable_install(monkeypatch):
@@ -139,7 +139,7 @@ def test_golden_path_needs_editable_install(monkeypatch):
     )
     monkeypatch.setattr(tokens, "is_editable", lambda package: False)
     with pytest.raises(ValueError, match="GEOIPS_TOKEN_DIR"):
-        golden_token_path("wf", "amd")
+        golden_token_path("wf", "x86_64")
 
 
 def _step(kind, token):
@@ -268,7 +268,7 @@ def test_update_golden_keeps_unchanged_manifest(monkeypatch, tmp_path):
         tokens, "config", SimpleNamespace(test=SimpleNamespace(token_dir=tmp_path))
     )
     path, diff = update_golden(TokenManifestModel.model_validate(MANIFEST))
-    assert path == tmp_path / "abi_infrared" / "intel.json"
+    assert path == tmp_path / "abi_infrared" / "x86_64.json"
     assert len(diff) == 3
     before = path.read_bytes()
     newer = TokenManifestModel.model_validate(_with("env.numpy", "2.5.0"))
