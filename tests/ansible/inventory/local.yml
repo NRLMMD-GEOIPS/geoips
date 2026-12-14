@@ -163,7 +163,7 @@ all:
       # lists above. install-github also needs GEOIPS_OUTDIRS and
       # GEOIPS_PACKAGES_DIR set (setup/check_system_requirements.sh checks them).
       # (A localhost host var because it is appended here; -e still overrides it.)
-      test_data_github_datasets: "{{ lookup('env', 'TEST_DATA_GITHUB_DATASETS') | default('test_data_sgli test_data_mint test_data_tomorrowio test_data_wsfm test_data_metop_ahrpt test_data_goes_hrit', true) }}"
+      test_data_github_datasets: "{{ lookup('env', 'TEST_DATA_GITHUB_DATASETS') | default('test_data_sgli test_data_mint test_data_tomorrowio', true) }}"
       # Clone EVERY dataset with `geoips config install-github` (env
       # GEOIPS_TESTDATA_ALL_FROM_GITHUB=true), ignoring test_data_github_datasets
       # and the CIRA NextCloud.
