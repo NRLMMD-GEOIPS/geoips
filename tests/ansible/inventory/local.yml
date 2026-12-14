@@ -79,7 +79,6 @@ all:
       # the image does not have (Debian has no package for it).
       # - geoips_xesmf
       - ryglickicane
-      - tc_mint
       - geoips_tropics
 
     # Must install AFTER the fortran chain above (geoips_debra builds against
