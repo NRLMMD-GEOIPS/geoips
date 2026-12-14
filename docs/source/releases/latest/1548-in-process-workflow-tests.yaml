@@ -1,0 +1,29 @@
+testing:
+- title: 'Run all OBP test workflows in one pytest process'
+  description: |
+    * ``tests/integration_tests/test_obp_token_workflows.py`` runs every workflow
+      with a ``test`` section in-process, instead of one ``geoips test workflow``
+      subprocess per workflow, and fails on any output checker mismatch.
+    * The 22 workflows that fail today are listed in ``KNOWN_FAILURES`` and run
+      as strict xfails (#1552), so a fixed workflow fails until it is removed.
+    * Each test also writes its INFO log to
+      ``$GEOIPS_OUTDIRS/logs/pytests/integration``.
+    * Under pytest-xdist, each worker writes to ``$GEOIPS_OUTDIRS/xdist/<worker>``.
+    * ``geoips test workflow`` and the tests share ``run_workflow_test``.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - 'docs/source/releases/latest/1548-in-process-workflow-tests.yaml'
+    - 'tests/integration_tests/test_obp_token_workflows.py'
+    modified:
+    - 'geoips/commandline/geoips_test.py'
+    - 'tests/integration_tests/conftest.py'
+  related-issue:
+    number: 1548
+    repo_url: 'https://github.com/NRLMMD-GEOIPS/geoips'
+  date:
+    start: 2026-12-13
+    finish: 2026-12-13
