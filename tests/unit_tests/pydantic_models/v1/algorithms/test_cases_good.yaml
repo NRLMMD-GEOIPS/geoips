@@ -220,3 +220,8 @@ algorithm_arguments_model_additional_field:
   key: test
   val: test
   cls: AlgorithmArgumentsModel
+time_key_null_input:
+  description: "Ensure null is accepted for time_key"
+  key: time_key
+  val: null
+  cls: ModelSpecificAlgorithmArgumentsModel
