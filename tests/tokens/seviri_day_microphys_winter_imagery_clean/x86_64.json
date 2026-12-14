@@ -1,0 +1,102 @@
+{
+  "arch": {
+    "cpu": "AMD EPYC 9275F 24-Core Processor",
+    "machine": "x86_64",
+    "set": "x86_64",
+    "vendor": "AuthenticAMD"
+  },
+  "containers": {
+    "seviri_Day_Microphys_Winter": {
+      "kind": "workflow",
+      "parents": [
+        "sector",
+        "reader"
+      ],
+      "plugin": "seviri_Day_Microphys_Winter",
+      "scopes": [],
+      "token": "dask:8662e809c44f78ee46bbe97837ab1ebc"
+    }
+  },
+  "env": {
+    "blas": {
+      "name": "scipy-openblas",
+      "threads": null,
+      "version": "0.3.34.237.2"
+    },
+    "byteorder": "little",
+    "dask": "2026.11.0",
+    "geoips": "1.20.0",
+    "numpy": "2.5.5",
+    "platform": "linux",
+    "python": "3.12.16",
+    "xarray": "2026.12.0"
+  },
+  "precision": 6,
+  "schema_version": 1,
+  "steps": {
+    "filename_formatter": {
+      "kind": "filename_formatter",
+      "parents": [
+        "seviri_Day_Microphys_Winter.algorithm",
+        "sector",
+        "seviri_Day_Microphys_Winter.coverage_checker"
+      ],
+      "plugin": "geoips_fname",
+      "token": "dask:aa3fc3c828e40bb486c9961efc4df2f7"
+    },
+    "output_formatter": {
+      "kind": "output_formatter",
+      "parents": [
+        "seviri_Day_Microphys_Winter.algorithm",
+        "seviri_Day_Microphys_Winter.colormapper",
+        "filename_formatter",
+        "sector"
+      ],
+      "plugin": "imagery_clean",
+      "token": "dask:937cf3f137a33e14995559d233094505"
+    },
+    "reader": {
+      "kind": "reader",
+      "parents": [
+        "sector"
+      ],
+      "plugin": "seviri_hrit",
+      "token": "dask:ddbe11aa3e4d08e060cda48cd89d8ec4"
+    },
+    "sector": {
+      "kind": "sector",
+      "parents": [],
+      "plugin": "test_meteoeu_eqc_3km_landocean",
+      "token": "dask:e0c97d969531bbf63bfc6661b2fc20d6"
+    },
+    "seviri_Day_Microphys_Winter/algorithm": {
+      "kind": "algorithm",
+      "parents": [
+        "interpolator"
+      ],
+      "plugin": "Day_Microphys_Winter",
+      "token": "dask:cc11dd548da570d24c92b33f9a5d6db4"
+    },
+    "seviri_Day_Microphys_Winter/colormapper": {
+      "kind": "colormapper",
+      "parents": [],
+      "plugin": "cmap_rgb",
+      "token": "dask:acab92f64a634348fd7d404989baa906"
+    },
+    "seviri_Day_Microphys_Winter/coverage_checker": {
+      "kind": "coverage_checker",
+      "parents": [
+        "algorithm"
+      ],
+      "plugin": "rgba",
+      "token": "dask:b1dbd73d1a670adf722f1727615d9655"
+    },
+    "seviri_Day_Microphys_Winter/interpolator": {
+      "kind": "interpolator",
+      "parents": [],
+      "plugin": "interp_nearest",
+      "token": "dask:183032698e8a8d9e12387f0b170e338c"
+    }
+  },
+  "workflow": "seviri_day_microphys_winter_imagery_clean"
+}

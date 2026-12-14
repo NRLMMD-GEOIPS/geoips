@@ -1,0 +1,102 @@
+{
+  "arch": {
+    "cpu": "AMD EPYC 9275F 24-Core Processor",
+    "machine": "x86_64",
+    "set": "x86_64",
+    "vendor": "AuthenticAMD"
+  },
+  "containers": {
+    "mimic_TPW_CIMSS": {
+      "kind": "workflow",
+      "parents": [
+        "sector",
+        "reader"
+      ],
+      "plugin": "mimic_TPW_CIMSS",
+      "scopes": [],
+      "token": "dask:7fec9179c31f1a7ab8f58ca8091c4c5e"
+    }
+  },
+  "env": {
+    "blas": {
+      "name": "scipy-openblas",
+      "threads": null,
+      "version": "0.3.34.237.2"
+    },
+    "byteorder": "little",
+    "dask": "2026.11.0",
+    "geoips": "1.20.0",
+    "numpy": "2.5.5",
+    "platform": "linux",
+    "python": "3.12.16",
+    "xarray": "2026.12.0"
+  },
+  "precision": 6,
+  "schema_version": 1,
+  "steps": {
+    "filename_formatter": {
+      "kind": "filename_formatter",
+      "parents": [
+        "mimic_TPW_CIMSS.algorithm",
+        "sector",
+        "mimic_TPW_CIMSS.coverage_checker"
+      ],
+      "plugin": "geoips_fname",
+      "token": "dask:f4ee3ff2e8979f56bea1fa2191f9f291"
+    },
+    "mimic_TPW_CIMSS/algorithm": {
+      "kind": "algorithm",
+      "parents": [
+        "interpolator"
+      ],
+      "plugin": "single_channel",
+      "token": "dask:6c3cf94f40f8f32d2e19396c1689e029"
+    },
+    "mimic_TPW_CIMSS/colormapper": {
+      "kind": "colormapper",
+      "parents": [],
+      "plugin": "matplotlib_linear_norm",
+      "token": "dask:67958e2c03a0e5fedbb021f154f28f09"
+    },
+    "mimic_TPW_CIMSS/coverage_checker": {
+      "kind": "coverage_checker",
+      "parents": [
+        "algorithm"
+      ],
+      "plugin": "masked_arrays",
+      "token": "dask:8928d355ff16b3054699ac0cf7b27694"
+    },
+    "mimic_TPW_CIMSS/interpolator": {
+      "kind": "interpolator",
+      "parents": [],
+      "plugin": "interp_gauss",
+      "token": "dask:a77f257691cbf9e4d76842246a7b3084"
+    },
+    "output_formatter": {
+      "kind": "output_formatter",
+      "parents": [
+        "mimic_TPW_CIMSS.algorithm",
+        "mimic_TPW_CIMSS.colormapper",
+        "filename_formatter",
+        "sector"
+      ],
+      "plugin": "imagery_annotated",
+      "token": "dask:3502573776c050a87c45a32f720524f5"
+    },
+    "reader": {
+      "kind": "reader",
+      "parents": [
+        "sector"
+      ],
+      "plugin": "mimic_netcdf",
+      "token": "dask:03c99ebe3c7b6f0de6c65d16b2bf8672"
+    },
+    "sector": {
+      "kind": "sector",
+      "parents": [],
+      "plugin": "global_cylindrical",
+      "token": "dask:8e35a7402e1bc4c26d8065ccafafa440"
+    }
+  },
+  "workflow": "mimic_coarse_static_tpw_cimss_imagery_annotated"
+}

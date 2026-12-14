@@ -1,0 +1,102 @@
+{
+  "arch": {
+    "cpu": "AMD EPYC 9275F 24-Core Processor",
+    "machine": "x86_64",
+    "set": "x86_64",
+    "vendor": "AuthenticAMD"
+  },
+  "containers": {
+    "ami_Visible": {
+      "kind": "workflow",
+      "parents": [
+        "sector",
+        "reader"
+      ],
+      "plugin": "ami_Visible",
+      "scopes": [],
+      "token": "dask:1fb16b2cbc9cbf9c7912f51384908ee0"
+    }
+  },
+  "env": {
+    "blas": {
+      "name": "scipy-openblas",
+      "threads": null,
+      "version": "0.3.34.237.2"
+    },
+    "byteorder": "little",
+    "dask": "2026.11.0",
+    "geoips": "1.20.0",
+    "numpy": "2.5.5",
+    "platform": "linux",
+    "python": "3.12.16",
+    "xarray": "2026.12.0"
+  },
+  "precision": 6,
+  "schema_version": 1,
+  "steps": {
+    "ami_Visible/algorithm": {
+      "kind": "algorithm",
+      "parents": [
+        "interpolator"
+      ],
+      "plugin": "single_channel",
+      "token": "dask:ef6d2e87bca8204cbb901dce8fd47a82"
+    },
+    "ami_Visible/colormapper": {
+      "kind": "colormapper",
+      "parents": [],
+      "plugin": "matplotlib_linear_norm",
+      "token": "dask:6a00971a1d0d0822654366a80a1be0cb"
+    },
+    "ami_Visible/coverage_checker": {
+      "kind": "coverage_checker",
+      "parents": [
+        "algorithm"
+      ],
+      "plugin": "masked_arrays",
+      "token": "dask:6a3f4a8cb3bc5357a7c964cca7d5949d"
+    },
+    "ami_Visible/interpolator": {
+      "kind": "interpolator",
+      "parents": [],
+      "plugin": "interp_nearest",
+      "token": "dask:5cb53d9079133963fe24370b5aa1da12"
+    },
+    "filename_formatter": {
+      "kind": "filename_formatter",
+      "parents": [
+        "ami_Visible.algorithm",
+        "sector",
+        "ami_Visible.coverage_checker"
+      ],
+      "plugin": "geoips_fname",
+      "token": "dask:cd67abd1d2e649577b212076535a9e7f"
+    },
+    "output_formatter": {
+      "kind": "output_formatter",
+      "parents": [
+        "ami_Visible.algorithm",
+        "ami_Visible.colormapper",
+        "filename_formatter",
+        "sector"
+      ],
+      "plugin": "imagery_clean",
+      "token": "dask:ab7cc94f68deb793f5aca967df1b26a4"
+    },
+    "reader": {
+      "kind": "reader",
+      "parents": [
+        "sector"
+      ],
+      "plugin": "ami_netcdf",
+      "token": "dask:9b4136093f3530d6b4cfa35275be9585"
+    },
+    "sector": {
+      "kind": "sector",
+      "parents": [],
+      "plugin": "geokompsat",
+      "token": "dask:894a5b11570f2181747912fb5e1d13e6"
+    }
+  },
+  "workflow": "ami_static_visible_imagery_clean"
+}

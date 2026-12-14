@@ -1,0 +1,102 @@
+{
+  "arch": {
+    "cpu": "AMD EPYC 9275F 24-Core Processor",
+    "machine": "x86_64",
+    "set": "x86_64",
+    "vendor": "AuthenticAMD"
+  },
+  "containers": {
+    "seviri_Night_Microphys": {
+      "kind": "workflow",
+      "parents": [
+        "sector",
+        "reader"
+      ],
+      "plugin": "seviri_Night_Microphys",
+      "scopes": [],
+      "token": "dask:b60d752b0a4c6900e76060b3f012841c"
+    }
+  },
+  "env": {
+    "blas": {
+      "name": "scipy-openblas",
+      "threads": null,
+      "version": "0.3.34.237.2"
+    },
+    "byteorder": "little",
+    "dask": "2026.11.0",
+    "geoips": "1.20.0",
+    "numpy": "2.5.5",
+    "platform": "linux",
+    "python": "3.12.16",
+    "xarray": "2026.12.0"
+  },
+  "precision": 6,
+  "schema_version": 1,
+  "steps": {
+    "filename_formatter": {
+      "kind": "filename_formatter",
+      "parents": [
+        "seviri_Night_Microphys.algorithm",
+        "sector",
+        "seviri_Night_Microphys.coverage_checker"
+      ],
+      "plugin": "geoips_fname",
+      "token": "dask:cb2a924b18976d567196b8c2e8a2e432"
+    },
+    "output_formatter": {
+      "kind": "output_formatter",
+      "parents": [
+        "seviri_Night_Microphys.algorithm",
+        "seviri_Night_Microphys.colormapper",
+        "filename_formatter",
+        "sector"
+      ],
+      "plugin": "imagery_clean",
+      "token": "dask:52015106778b0cda6fba952200ebe5f6"
+    },
+    "reader": {
+      "kind": "reader",
+      "parents": [
+        "sector"
+      ],
+      "plugin": "seviri_hrit",
+      "token": "dask:bece92c6e6c2b564dc69005e085855e6"
+    },
+    "sector": {
+      "kind": "sector",
+      "parents": [],
+      "plugin": "test_meteoeu_eqc_3km_landocean",
+      "token": "dask:93b7b8136f7d61d78f9dda2bfc2c9a71"
+    },
+    "seviri_Night_Microphys/algorithm": {
+      "kind": "algorithm",
+      "parents": [
+        "interpolator"
+      ],
+      "plugin": "Night_Microphys",
+      "token": "dask:38c8cf568662e2c8b71166000eb31393"
+    },
+    "seviri_Night_Microphys/colormapper": {
+      "kind": "colormapper",
+      "parents": [],
+      "plugin": "cmap_rgb",
+      "token": "dask:acab92f64a634348fd7d404989baa906"
+    },
+    "seviri_Night_Microphys/coverage_checker": {
+      "kind": "coverage_checker",
+      "parents": [
+        "algorithm"
+      ],
+      "plugin": "rgba",
+      "token": "dask:88dc1acf35d51155deed04fdea503a8a"
+    },
+    "seviri_Night_Microphys/interpolator": {
+      "kind": "interpolator",
+      "parents": [],
+      "plugin": "interp_nearest",
+      "token": "dask:3dda9e332de88c0bb217cd11c4f02e0e"
+    }
+  },
+  "workflow": "seviri_night_microphys_imagery_clean"
+}

@@ -1,0 +1,102 @@
+{
+  "arch": {
+    "cpu": "AMD EPYC 9275F 24-Core Processor",
+    "machine": "x86_64",
+    "set": "x86_64",
+    "vendor": "AuthenticAMD"
+  },
+  "containers": {
+    "seviri_Dust_RGB": {
+      "kind": "workflow",
+      "parents": [
+        "sector",
+        "reader"
+      ],
+      "plugin": "seviri_Dust_RGB",
+      "scopes": [],
+      "token": "dask:372f527662e9503575ca1ec996e86f42"
+    }
+  },
+  "env": {
+    "blas": {
+      "name": "scipy-openblas",
+      "threads": null,
+      "version": "0.3.34.237.2"
+    },
+    "byteorder": "little",
+    "dask": "2026.11.0",
+    "geoips": "1.20.0",
+    "numpy": "2.5.5",
+    "platform": "linux",
+    "python": "3.12.16",
+    "xarray": "2026.12.0"
+  },
+  "precision": 6,
+  "schema_version": 1,
+  "steps": {
+    "filename_formatter": {
+      "kind": "filename_formatter",
+      "parents": [
+        "seviri_Dust_RGB.algorithm",
+        "sector",
+        "seviri_Dust_RGB.coverage_checker"
+      ],
+      "plugin": "geoips_fname",
+      "token": "dask:92e15f430225416d8034a7a1c1711a3c"
+    },
+    "output_formatter": {
+      "kind": "output_formatter",
+      "parents": [
+        "seviri_Dust_RGB.algorithm",
+        "seviri_Dust_RGB.colormapper",
+        "filename_formatter",
+        "sector"
+      ],
+      "plugin": "imagery_clean",
+      "token": "dask:99147739fe5a33271b670f3d6e66ff90"
+    },
+    "reader": {
+      "kind": "reader",
+      "parents": [
+        "sector"
+      ],
+      "plugin": "seviri_hrit",
+      "token": "dask:d44666bebe378ab5df302d6f67f3bf6c"
+    },
+    "sector": {
+      "kind": "sector",
+      "parents": [],
+      "plugin": "test_meteoeu_eqc_3km_landocean",
+      "token": "dask:ce6726c5bef7b10bdf87d2f4904a8bd9"
+    },
+    "seviri_Dust_RGB/algorithm": {
+      "kind": "algorithm",
+      "parents": [
+        "interpolator"
+      ],
+      "plugin": "Dust_RGB",
+      "token": "dask:b4254d84f6f8e6bc9b5d5e1b26be58b7"
+    },
+    "seviri_Dust_RGB/colormapper": {
+      "kind": "colormapper",
+      "parents": [],
+      "plugin": "cmap_rgb",
+      "token": "dask:acab92f64a634348fd7d404989baa906"
+    },
+    "seviri_Dust_RGB/coverage_checker": {
+      "kind": "coverage_checker",
+      "parents": [
+        "algorithm"
+      ],
+      "plugin": "rgba",
+      "token": "dask:8b8c1ab0123f92ff012a605233c1ad63"
+    },
+    "seviri_Dust_RGB/interpolator": {
+      "kind": "interpolator",
+      "parents": [],
+      "plugin": "interp_nearest",
+      "token": "dask:1450f33cc8ef2ae1fa79be1548bfd58c"
+    }
+  },
+  "workflow": "seviri_dust_rgb_imagery_clean"
+}

@@ -1,0 +1,116 @@
+{
+  "arch": {
+    "cpu": "AMD EPYC 9275F 24-Core Processor",
+    "machine": "x86_64",
+    "set": "x86_64",
+    "vendor": "AuthenticAMD"
+  },
+  "containers": {
+    "abi_Infrared": {
+      "kind": "workflow",
+      "parents": [
+        "reader",
+        "sector"
+      ],
+      "plugin": "abi_Infrared",
+      "scopes": [],
+      "token": "dask:ee1243c094adf26a3af208182835431e"
+    }
+  },
+  "env": {
+    "blas": {
+      "name": "scipy-openblas",
+      "threads": null,
+      "version": "0.3.34.237.2"
+    },
+    "byteorder": "little",
+    "dask": "2026.11.0",
+    "geoips": "1.20.0",
+    "numpy": "2.5.5",
+    "platform": "linux",
+    "python": "3.12.16",
+    "xarray": "2026.12.0"
+  },
+  "precision": 6,
+  "schema_version": 1,
+  "steps": {
+    "abi_Infrared/algorithm": {
+      "kind": "algorithm",
+      "parents": [
+        "interpolator"
+      ],
+      "plugin": "single_channel",
+      "token": "dask:2fe47aabb53c9fbf8395764f5878b626"
+    },
+    "abi_Infrared/colormapper": {
+      "kind": "colormapper",
+      "parents": [],
+      "plugin": "Infrared",
+      "token": "dask:e6869a17286f6109a9ce7867fc5fef50"
+    },
+    "abi_Infrared/coverage_checker": {
+      "kind": "coverage_checker",
+      "parents": [
+        "algorithm"
+      ],
+      "plugin": "masked_arrays",
+      "token": "dask:6e84534c845cf78bbc10c69bf8795a8d"
+    },
+    "abi_Infrared/interpolator": {
+      "kind": "interpolator",
+      "parents": [],
+      "plugin": "interp_nearest",
+      "token": "dask:9221b9d279bad9db52d00b0eab4155e6"
+    },
+    "create_filenames": {
+      "kind": "filename_formatter",
+      "parents": [
+        "abi_Infrared.algorithm",
+        "sector",
+        "abi_Infrared.coverage_checker"
+      ],
+      "plugin": "geoips_fname",
+      "token": "dask:026b8fa8adffe58b998a6f731ffb9cd3"
+    },
+    "features": {
+      "kind": "feature_annotator",
+      "parents": [],
+      "plugin": "default",
+      "token": "dask:b27c0376f5793d87784a77eed95e7970"
+    },
+    "gridlines": {
+      "kind": "gridline_annotator",
+      "parents": [],
+      "plugin": "default",
+      "token": "dask:0f1371b588554d6c43f73f045f42c252"
+    },
+    "output_formatter": {
+      "kind": "output_formatter",
+      "parents": [
+        "abi_Infrared.algorithm",
+        "abi_Infrared.colormapper",
+        "create_filenames",
+        "gridlines",
+        "features",
+        "sector"
+      ],
+      "plugin": "imagery_clean",
+      "token": "dask:8e4210383ee68c1349f3475e5fc78d56"
+    },
+    "reader": {
+      "kind": "reader",
+      "parents": [
+        "sector"
+      ],
+      "plugin": "abi_netcdf",
+      "token": "dask:e6ac7c28fc2542ed62caf8771821f80f"
+    },
+    "sector": {
+      "kind": "sector",
+      "parents": [],
+      "plugin": "test_goes16_eqc_3km_day_20200918T1950Z",
+      "token": "dask:ea9dbcdd563ba5c21554f248ee975191"
+    }
+  },
+  "workflow": "test_product"
+}
