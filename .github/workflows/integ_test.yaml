@@ -23,7 +23,7 @@ jobs:
       github.event_name == 'workflow_dispatch'
       || github.event.pull_request.draft == false
     name: integ-test (editable=true)
-    uses: NRLMMD-GEOIPS/geoips_ci/.github/workflows/reusable-ci.yaml@main
+    uses: NRLMMD-GEOIPS/geoips_ci/.github/workflows/reusable-ci.yaml@pass-ci-env-to-tests  # geoips_ci#98; revert to @main once merged
     with:
       pip_editable: true
       continue_on_plugins_integ_error: true
