@@ -17,7 +17,7 @@ biosafetylvl5-patch-5:
     geoips_ci: "v1.20.0-version-release"
     geoips_clavrx: "v1.20.0-version-release"
     geoips_debra: "v1.20.0-version-release"
-    geoips_nucaps: "v1.20.0-version-release"
+    geoips_nucaps: "skip-opentopodata-in-ci" # opentopodata CI skip (geoips_nucaps#14)
     geoips_plugin_example: "v1.20.0-version-release"
     geoips_proxyvis: "v1.20.0-version-release"
     geoips_satpy: "add-version-placeholder"  # geoips_satpy _version.py fix, based on v1.20.0-version-release
