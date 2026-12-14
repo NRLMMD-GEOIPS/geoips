@@ -5,8 +5,10 @@
 
 Floating point results, and so step output tokens, can differ between CPU
 architectures, so golden token manifests are stored per architecture set
-(``arm``, ``amd`` or ``intel``). An unrecognized machine has no set: its tokens
-are never compared, and the full output checks run instead.
+(``arm`` or ``x86_64``). AMD and Intel share the ``x86_64`` set: where their
+tokens differ, the cause is the math library and SIMD dispatch, not the vendor,
+so a vendor split would not isolate it. An unrecognized machine has no set: its
+tokens are never compared, and the full output checks run instead.
 """
 
 from __future__ import annotations
@@ -19,8 +21,8 @@ import sys
 
 LOG = logging.getLogger(__name__)
 
-ARCH_SETS = ("arm", "amd", "intel")
-_VENDOR_SETS = {"AuthenticAMD": "amd", "GenuineIntel": "intel"}
+ARCH_SETS = ("arm", "x86_64")
+_VENDORS = ("AuthenticAMD", "GenuineIntel")
 _ENV_PACKAGES = ("geoips", "numpy", "dask", "xarray")
 
 
@@ -50,7 +52,7 @@ def _cpu_vendor_and_model() -> tuple[str | None, str | None]:
         return _sysctl("machdep.cpu.vendor"), _sysctl("machdep.cpu.brand_string")
     # Windows, e.g. "Intel64 Family 6 Model 158 Stepping 10, GenuineIntel"
     processor = platform.processor()
-    vendor = next((name for name in _VENDOR_SETS if name in processor), None)
+    vendor = next((name for name in _VENDORS if name in processor), None)
     return vendor, processor or None
 
 
@@ -60,7 +62,7 @@ def detect_arch_set() -> tuple[str | None, dict]:
     Returns
     -------
     tuple of (str or None, dict)
-        ``"arm"``, ``"amd"``, ``"intel"`` or ``None`` for any other machine,
+        ``"arm"``, ``"x86_64"`` or ``None`` for any other machine,
         and a dict with the ``machine``, CPU ``vendor`` and ``cpu`` model.
     """
     machine = platform.machine().lower()
@@ -68,7 +70,7 @@ def detect_arch_set() -> tuple[str | None, dict]:
     if machine in ("arm64", "aarch64"):
         arch_set = "arm"
     elif machine in ("x86_64", "amd64"):
-        arch_set = _VENDOR_SETS.get(vendor)
+        arch_set = "x86_64"
     else:
         arch_set = None
     if arch_set is None:

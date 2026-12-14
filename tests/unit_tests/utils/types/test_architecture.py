@@ -17,16 +17,16 @@ from geoips.utils.types import architecture
     [
         ("arm64", None, "arm"),
         ("aarch64", None, "arm"),
-        ("x86_64", "AuthenticAMD", "amd"),
-        ("x86_64", "GenuineIntel", "intel"),
-        ("AMD64", "GenuineIntel", "intel"),  # Windows
-        ("x86_64", "HygonGenuine", None),
-        ("x86_64", None, None),
+        ("x86_64", "AuthenticAMD", "x86_64"),
+        ("x86_64", "GenuineIntel", "x86_64"),
+        ("AMD64", "GenuineIntel", "x86_64"),  # Windows
+        ("x86_64", "HygonGenuine", "x86_64"),
+        ("x86_64", None, "x86_64"),
         ("riscv64", None, None),
     ],
 )
 def test_detect_arch_set(monkeypatch, caplog, machine, vendor, expected):
-    """Machine type and CPU vendor select the architecture set."""
+    """Machine type selects the architecture set; the vendor is only recorded."""
     monkeypatch.setattr(architecture.platform, "machine", lambda: machine)
     monkeypatch.setattr(
         architecture, "_cpu_vendor_and_model", lambda: (vendor, "Some CPU")

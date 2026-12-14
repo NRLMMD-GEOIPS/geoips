@@ -5,8 +5,8 @@ enhancement:
     workflow and CPU architecture set, and detection of that set.
 
     * New geoips.utils.types.architecture: detect_arch_set() returns "arm",
-      "amd", "intel" or None (any other machine, which logs that the full
-      output checks run instead) plus machine, vendor and CPU model;
+      "x86_64" or None (any other machine, which logs that the full output
+      checks run instead) plus machine, vendor and CPU model;
       capture_env() returns the geoips, python, numpy, dask, xarray and BLAS
       versions, platform and byte order.
     * New geoips.pydantic_models.v1.tokens.TokenManifestModel (schema_version
