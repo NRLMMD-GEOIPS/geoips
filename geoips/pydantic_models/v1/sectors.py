@@ -326,7 +326,7 @@ class AreaDefinitionSpec(FrozenModel):
             deprecated("""
                 Entity/Behavior: SectorShape in AreaDefinition
                 Component: Sectors
-                Reference Issue: MISSING
+                Reference Issue: http://geoips.link/#existing-deprecation
                 Deprecated In: 1.17.0
                 Removal In: 2.1.0
                 Replacement: "Set `shape` as a tuple of positive integers"

@@ -517,7 +517,7 @@ class GeoIPSConfig:
 
     @deprecated(
         """
-        Reference Issue: MISSING
+        Reference Issue: http://geoips.link/#existing-deprecation
         Component: Config
         Replacement: Use structured GeoIPSConfig attributes instead
         Deprecated In: 2.0.0

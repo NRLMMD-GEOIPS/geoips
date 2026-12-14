@@ -26,7 +26,7 @@ LOG = logging.getLogger(__name__)
 # TODO update MISSING -> issue number once reference issue created
 dep_MISSING = deprecated(
     """
-    Reference Issue: MISSING
+    Reference Issue: http://geoips.link/#existing-deprecation
     Component: Config
     Deprecated In: 2.0.0
     """,

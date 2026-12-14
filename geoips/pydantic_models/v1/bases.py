@@ -40,6 +40,7 @@ from pydantic._internal._model_construction import (
 # GeoIPS imports
 from geoips import interfaces, deprecation
 from geoips.geoips_utils import get_interface_module
+from geoips.constants import MAX_LENGTH_PRIMARY_LABEL
 
 LOG = logging.getLogger(__name__)
 
@@ -718,8 +719,8 @@ class PluginModel(FrozenModel, metaclass=PluginModelMetadata):
                 _log_and_raise_custom_pydantic_errors(
                     "format_error", error_messages["format_error"], value
                 )
-            elif len(value) > 72:
-                excess_length = len(value) - 72
+            elif len(value) > MAX_LENGTH_PRIMARY_LABEL:
+                excess_length = len(value) - MAX_LENGTH_PRIMARY_LABEL
                 err_msg = f"{error_messages['length_error']} {excess_length} characters"
                 _log_and_raise_custom_pydantic_errors("length_error", err_msg, value)
 

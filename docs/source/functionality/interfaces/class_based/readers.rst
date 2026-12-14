@@ -52,5 +52,11 @@ The arguments accepted by a reader step (validated in
 the model below. These fields are generated directly from the code, so they always
 reflect the current validation rules.
 
-.. autopydantic_model:: geoips.pydantic_models.v1.readers.ReaderArgumentsModel
-   :noindex:
+..
+   Note: By default (i.e., without patching) autopydantic_model produces field
+   documentation that violates our doctest requirements (duplicate values) and is
+   inadequately informative. Patching this is left to a future PR prior to the final
+   v2.0.0 release (in particular, the deprecation documentation follow-on PR).
+
+   .. autopydantic_model:: geoips.pydantic_models.v1.readers.ReaderArgumentsModel
+      :noindex:

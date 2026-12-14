@@ -145,10 +145,10 @@ class GeoipsCLI(GeoipsCommand):
 def _deprecated_create_plugin_registries():
     """Remap the deprecated 'create_plugin_registries' command if it was supplied.
 
-    If 'create_plugin_registries' was called, convert that command to
-    'geoips config create-registries'. These two commands are equivalent, however we
-    are transitioning to the sole use of the CLI rather than unconnected console
-    scripts.
+    If 'create_plugin_registries' is called, manually adjust ``sys.argv`` to the
+    equivalent 'geoips config create-registries'. 'create_plugin_registries' is
+    deprecated since we are transitioning to the exclusive use of the CLI rather than
+    standalone console scripts.
     """
     sys.argv[0] = os.path.join(os.path.dirname(sys.argv[0]), "geoips")
     sys.argv.append("config")

@@ -25,13 +25,13 @@ v2.0.0 of GeoIPS is anticipated to require a large number of deprecations amidst
 
 - Defining deprecation and/or removal of support for versions of Python or core dependency packages, as is done in [NEP 29](https://numpy.org/neps/nep-0029-deprecation_policy.html), [SPEC 0](https://scientific-python.org/specs/spec-0000/), and the like.
 - Enumerating or defining in advance all expected deprecations to occur in v2.0.0
-- Fully specify underlying implementation details of deprecation utilities (e.g., how deprecations are rendered in documentation)
+- Fully specify underlying implementation details of deprecation utilities (e.g., the code implementing the deprecation tooling)
 
 ### 1.3 Limitations of Current Specification
 
-- With [canonical plugin invocation APIs](https://github.com/NRLMMD-GEOIPS/geoips/issues/1464) unresolved, and the pattern not envisioned to be widely used outside of it, deprecation of function signatures *as* signatures (i.e., using Python `@overload`s) are not handled within the scope of the current version of this *Specification*. Instead, deprecated argument patterns that are currently handled as pathways through Conduits should be treated as general deprecations of functionality (i.e., `@deprecated` decorators on functions encapsulating the deprecated functionality, as described in Section 8.1.7), and deprecated arguments in workflows should be handled in the appropriate Pydantic model (see Section 8.1.1)
-- The "Canonical Reference Issue" form (Section 5.2) has not been finalized as of this draft. For new deprecations being implemented before this form is finalized, it is recommended to link instead to an existing issue describing the deprecation, or a new (generic) issue if such does not exist. Do not list the reference issue as "MISSING" in such cases.
+- The "Canonical Reference Issue" form (Section 5.2) has not been finalized as of this draft. For new deprecations being implemented before this form is finalized, it is recommended to link instead to an existing issue describing the deprecation, or a new (generic) issue if such does not exist. Do not list the reference issue as the non-issue link "http://geoips.link/#existing-deprecation" that is in temporary use for pre-existing deprecations.
 - Details on how deprecations are displayed and tracked are not yet included in the current version of this document, given its current focus on usage examples.
+- Deprecated invocation patterns for plugin call signatures (as they will exist in [the upcoming invocation-overload refactor](https://github.com/NRLMMD-GEOIPS/geoips/issues/1464), i.e., using `@overload` and `@deprecated` together) are not described in this draft, and will instead be added to this document during the implmentation of the invocation-overload tooling.
 
 ---
 
@@ -116,18 +116,18 @@ The central component of a standardized GeoIPS deprecation is the *message strin
 
 | Name | Typing/Validation | Inclusion | Use/Reason |  
 | ---- | ----------------- | --------- | ---------- |
-| Entity/Behavior | `str` of ≤70 chars | Public API: OPTIONAL<br>Internal/Private API: REQUIRED | A nice, human-readable "name" to give this deprecation, for display in docs. Useful when deprecating some functionality whose Python API name may not be helpful to the user or developer encountering the deprecation. |
+| Entity/Behavior | `str` of ≤72 chars | Public API: OPTIONAL<br>Internal/Private API: REQUIRED | A nice, human-readable "name" to give this deprecation, for display in docs and warning messages. Useful when deprecating some functionality whose Python API name may not be helpful to the user or developer encountering the deprecation. When the deprecation exists within a particular plugin, one SHOULD include that plugin class name in this field. |
 | Replacement | `str` of ≤90 chars | RECOMMENDED | A short description of what should be used instead of this deprecated functionality. For more complex migrations, a replacement message like 'Consult the migration guide at INSERT-URL-HERE' is recommended. More verbose descriptions of the replacement can occur in the reference issue. |
 | Component | `str` of ≤40 chars | REQUIRED | Component of GeoIPS in which this deprecation is located (e.g., CLI, Readers, Products). |
-| Reference Issue | `AnyUrl` (RECOMMENDED) or `"MISSING"` (NOT RECOMMENDED) | REQUIRED | Canonical reference issue on GitHub (or GitLab, etc.) for this deprecation, containing all ancillary information relevant for developers (see Section 5.2). |
+| Reference Issue | `HttpUrl` | REQUIRED | Canonical reference issue on GitHub (or GitLab, etc.) for this deprecation, containing all ancillary information relevant for developers (see Section 5.2). |
 | Deprecated In | `SemanticVersion` | REQUIRED | Communicates deprecation lifecycle, and can be parsed into PyDeprecate (or equivalent) tooling for lifecycle checks/auditing |
-| Removal In | `SemanticVersion` or `"Conditional (see issue)"` | Existing deprecations: RECOMMENDED<br>New deprecations: REQUIRED | Communicates deprecation lifecycle, when a semantic version string, can be parsed into PyDeprecate (or equivalent) tooling for lifecycle checks/auditing. If this is "Conditional (see issue)", the reference issue (not the deprecation message) MUST explanation the conditions/gates/etc to be met before removal can occur. |
+| Removal In | `SemanticVersion` or `"Conditional (see issue)"` | Existing deprecations: RECOMMENDED<br>New deprecations: REQUIRED | Communicates deprecation lifecycle, when a semantic version string, can be parsed into PyDeprecate (or equivalent) tooling for lifecycle checks/auditing. If this is "Conditional (see issue)", the reference issue (not the deprecation message) MUST explain the conditions/gates/etc to be met before removal can occur. |
 
 **Additional Notes**:
 - The key used for "Entity/Behavior" field is implemented with alias choices in Pydantic, such that any of the following are valid (and the implementer of the deprecation can choose whichever is most appropriate): "Entity", "Behavior", or "Entity/Behavior".
 - The v2.0 Specification effort is expected to involve renaming and reorganizing a substantial number of GeoIPS "Components" (e.g., "YAML-based Plugins" becoming `PluginConfigs`, what were `OutputFormatters` (or parts thereof) becoming either `OutputFormatters` or `Writers`). Deprecation messages should use the updated name for any of these.
 - For existing deprecations re-implemented under this new approach (see [Pull Request 1539](https://github.com/NRLMMD-GEOIPS/geoips/pull/1539)), the "Deprecated In" field should be set to the minor version in which that deprecation was first implemented, if such can be readily identified via `git blame`, otherwise, setting as "2.0.0" is acceptable (so long as the "Removal In" version is not also "2.0.0").
-- For "Reference Issue", the string literal `"MISSING"` SHOULD pass Pydantic validation (for cases of existing deprecations prior to reference issue creation) but SHOULD NOT be allowed past review for any new deprecations (the reference issue should be created first).
+- For "Reference Issue", no additional validation beyond `HttpUrl` is used, allowing generic references in case of a non-GitHub-based repo, or temporary URLs such as "http://geoips.link/#existing-deprecation" (as used for existing deprecations prior to finalization of this specification).
 - "Replacement" is expected to be included in warning messages and documentation in a sentence-like way, either prefaced by something akin to "Replacement/Migration Instructions:" or alone. And so, structure this field as a sentence (e.g., begin with a capitalized imperative verb), but omit final punctuation.
 - See Section 4 for recommendations and requirements about the span between "Deprecated In" and "Removal In" versions.
 - Some of this information will be duplicated in the contents of the Reference Issue (see Section 5.3.2).
@@ -163,7 +163,7 @@ For further details on what this looks like in code, see the Examples > Enumerat
 ## 6. Documentation
 
 :::{note}
-A description of the automated tabular listing of deprecations as well as docstring updates will be added in a future version of this document. In the interim, just note that *no documentation changes* ought to be needed when implementing a deprecation, as they will be handled behind-the-scenes by the helper utilities (i.e., *do not* add deprecation information to docstrings manually in additional to the other components).
+A description of the automated tabular listing of deprecations as well as docstring updates will be added in a future version of this document. In the interim, just note that *no documentation changes* ought to be needed when implementing a deprecation, as they will be handled behind-the-scenes by the helper utilities (i.e., *do not* add deprecation information to docstrings manually in addition to the other components).
 :::
 
 ### 6.1 Deprecation Listing
@@ -207,7 +207,7 @@ class AreaDefinitionSpec(FrozenModel):
             deprecated("""
                 Entity/Behavior: SectorShape in AreaDefinition
                 Component: Sectors
-                Reference Issue: MISSING
+                Reference Issue: http://geoips.link/#existing-deprecation
                 Deprecated In: 1.17.0
                 Removal In: 2.1.0
                 Replacement: "Set `shape` as a tuple of positive integers"
@@ -388,7 +388,7 @@ def _deprecated_create_plugin_registries():
 ```
 
 :::{attention}
-The `category=deprecation.GeoipsDeprecationWarning` in the PEP 702 decorator is important, as otherwise the deprecation issued with a generic `DeprecationWarning`, which does not reformat the message string.
+The `category=deprecation.GeoipsDeprecationWarning` in the PEP 702 decorator is important, as otherwise the deprecation will be issued with a generic `DeprecationWarning`, which does not reformat the message string.
 :::
 
 *Example 2*: To-be-avoided fallback
@@ -411,7 +411,7 @@ This pattern is not preferred as it leaves no object in the AST or API to scan f
 
 ### 8.2 Single-Use vs. Re-Used Deprecations
 
-Often, a deprecation will be specific to only one thing in the codebase, so there are no concerns about unnecessary repeation or keeping multiple instances consistent when changed. However, this may not always be the case. If a deprecation implementer finds a particular deprecation (i.e., with the same message string) occuring multiple times, the following pattern of reuse is recommended:
+Often, a deprecation will be specific to only one thing in the codebase, so there are no concerns about unnecessary repetition or keeping multiple instances consistent when changed. However, this may not always be the case. If a deprecation implementer finds a particular deprecation (i.e., with the same message string) occurring multiple times, the following pattern of reuse is recommended:
 
 Instead of directly decorating a given function/method/class or specifying the argument to a Pydantic field, save the decorator-callable (typically the PEP 702 `deprecated`, but sometimes a `deprecate_argument`) to a variable, and decorate using *it* instead. In practice, this looks something like:
 

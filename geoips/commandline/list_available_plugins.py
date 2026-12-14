@@ -11,7 +11,8 @@ from geoips.filenames.base_paths import PATHS as gpaths
 from geoips.commandline.log_setup import setup_logging
 from geoips.commandline.args import get_argparser, check_command_line_args
 
-# Issue every DeprecationWarning, not just first occurence
+# Issue every DeprecationWarning, not just first occurence (as described in
+# https://docs.python.org/3/library/warnings.html#testing-warnings).
 warnings.simplefilter("always", DeprecationWarning)
 
 

@@ -135,7 +135,7 @@ class ReaderArgumentsModel(PermissiveFrozenModel):
             Component: Readers
             Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/953
             Deprecated In: 1.19.0
-            Removal In: 2.0.0
+            Removal In: 2.2.0
             Replacement: "Use `variables` instead"
         """),
     )
@@ -165,6 +165,12 @@ class ReaderArgumentsModel(PermissiveFrozenModel):
         -------
         dict
             The updated input values.
+
+        Notes
+        -----
+        This is a workaround for Pydantic's approach to deprecated fields, and is only
+        required so long as the deprecated "chans" field is present. When that field is
+        removed, this validator should be removed as well.
         """
         if "chans" in values:
             values["variables"] = values["chans"]

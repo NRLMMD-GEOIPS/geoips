@@ -8,43 +8,73 @@ from typing import Annotated, Any, Callable, Literal, Self
 import warnings
 
 import deprecate as pydeprecate
-from deprecate import TargetMode
-from pydantic import AliasChoices, AnyUrl, BaseModel, Field, ValidationError
+from deprecate import TargetMode  # Imported separately to expose under geoips namespace
+from pydantic import (
+    AliasChoices,
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_validator,
+    HttpUrl,
+    ValidationError,
+)
+from pydantic_core.core_schema import FieldValidationInfo
 from pydantic_extra_types.semantic_version import SemanticVersion
 import geoips_yaml_utils as yaml
 
+from geoips.constants import (
+    MAX_LENGTH_COMPONENT_NAME,
+    MAX_LENGTH_PRIMARY_LABEL,
+    MAX_LENGTH_REPLACEMENT_MESSAGE,
+)
+
 
 class GeoipsDeprecationMessage(BaseModel):
-    """Validation model for standard GeoIPS deprecation string."""
+    """Validation model for standard GeoIPS deprecation string.
+
+    Notes
+    -----
+    This intentionally relies directly upon Pydantic's ``BaseModel`` rather than
+    GeoIPS's ``CoreBaseModel`` to let ``CoreBaseModel`` rely upon this and its
+    accompanying deprecation tooling.
+    """
+
+    model_config = ConfigDict(
+        extra="forbid",
+        str_strip_whitespace=True,
+        frozen=True,
+    )
 
     name: str | None = Field(
         default=None,
         validation_alias=AliasChoices("Entity/Behavior", "Entity", "Behavior"),
-        max_length=70,
+        max_length=MAX_LENGTH_PRIMARY_LABEL,
         description=(
-            "A short, user-facing title/description of the particular thing (class, "
-            "function, behavior, etc.) being deprecated, as displayed in docs and "
-            "warning messages. (Most useful when deprecating some functionality whose "
-            "name in the Python API may be private or otherwise unhelpful to the user "
-            "or developer encountering the deprecation.)"
+            "A short, user-facing title or description of the entity or behavior being"
+            "deprecated, as displayed in docs and warning messages. (Most useful when"
+            "deprecating some functionality whose name in the Python API may be "
+            "private or otherwise unhelpful to the user or developer encountering the "
+            "deprecation.)"
         ),
     )
     component: Annotated[
         str,
         Field(
             alias="Component",
-            max_length=40,
-            description="Component of GeoIPS in which this deprecation is located.",
+            max_length=MAX_LENGTH_COMPONENT_NAME,
+            description=(
+                "The GeoIPS component containing the deprecated entity or behavior."
+            ),
         ),
     ]
     reference_issue: Annotated[
-        AnyUrl | Literal["MISSING"],
+        HttpUrl,
         Field(
             alias="Reference Issue",
             description=(
-                "Canonical reference issue on GitHub (or GitLab, etc.) for this "
-                "deprecation, containing all ancillary information relevant for "
-                "developers."
+                "URL of the canonical issue tracking this deprecation on GitHub (or "
+                "other development platform), providing additional information and "
+                "ensuring traceability."
             ),
         ),
     ]
@@ -53,29 +83,45 @@ class GeoipsDeprecationMessage(BaseModel):
         Field(
             alias="Deprecated In",
             description=(
-                "Version in which this deprecated functionality begins to issue a "
-                "warning."
+                "The version in which this functionality is officially deprecated and "
+                "begins emitting a deprecation warning."
             ),
         ),
     ]
     remove_in: SemanticVersion | Literal["Conditional (see issue)"] | None = Field(
-        default="Conditional (see issue)",
+        default=None,
         alias="Removal In",
         description=(
-            "Version in which this deprecated functionality is to be removed and raise "
-            "an error instead."
+            "The version in which this deprecated funtionality is scheduled for "
+            "removal and to raise an error instead of emitting a warning."
         ),
     )
     replacement: str | None = Field(
         default=None,
         alias="Replacement",
-        max_length=90,
+        max_length=MAX_LENGTH_REPLACEMENT_MESSAGE,
         description=(
-            "A short description of what should be used instead of this deprecated "
-            "functionality. For more complex migrations, a replacement message like "
-            "'Consult the migration guide at INSERT-URL-HERE' is recommended."
+            "A short description of the recommended alternative to the deprecated "
+            "functionality. This may reference a migration guide located at a given "
+            "URL if necessary."
         ),
     )
+
+    @field_validator("remove_in")
+    def verify_removal_in_after_deprecated_in(
+        cls,
+        removal_in: SemanticVersion | Literal["Conditional (see issue)"] | None,
+        info: FieldValidationInfo,
+    ):
+        """Ensure Removal In, if set to a version, is later than Deprecated In."""
+        if (
+            isinstance(removal_in, SemanticVersion)
+            and removal_in <= info.data["deprecated_in"]
+        ):
+            raise ValueError(
+                "Removal In version cannot be before or equal to Deprecated In version."
+            )
+        return removal_in
 
     @classmethod
     def parse_message(cls, message: str) -> Self:
@@ -83,33 +129,41 @@ class GeoipsDeprecationMessage(BaseModel):
 
         Parameters
         ----------
-        message: str
-            The YAML-formatted message string
+        message : str
+            The YAML-formatted deprecation message string
 
         Returns
         -------
         GeoipsDeprecationMessage
-            The (validated) Pydantic data model with relevant fields available
+            The validated deprecation message model
 
         """
         return cls.model_validate(yaml.safe_load(message))
 
-    def to_string(self, for_pydeprecate: bool = False):
-        """Reassemble message contents into sentence-style single-line string.
+    def to_string(self, for_pydeprecate: bool = False) -> str:
+        """Reassemble message contents into a sentence-style single-line string.
 
         Parameters
         ----------
-        for_pydeprecate: bool, optional
+        for_pydeprecate : bool, optional
             Use ``%(argument)s``-style format statements, as used by PyDeprecate, where
             appropriate to include deprecation arguments. Defaults to False.
+
+        Returns
+        -------
+        str
+            The reformatted single-line deprecation message string
         """
-        if for_pydeprecate and not self.name:
-            message = f"`%(source_name)s` (Component: {self.component})"
-        elif not self.name:
-            message = f"This (as a part of {self.component})"
+        # Start with the name (name field, if present, otherwise pydeprecate's template,
+        # and finally, in absense of a name, a generic reference).
+        if isinstance(self.name, str):
+            message = self.name
+        elif for_pydeprecate:
+            message = "`%(source_name)s`"
         else:
-            message = f"{self.name} (Component: {self.component})"
-        message += " is deprecated as of "
+            message = "This"
+        # Always include Component reference and "is deprecated"
+        message += f" (Component: {self.component}) is deprecated as of "
         message += "v%(deprecated_in)s" if for_pydeprecate else f"v{self.deprecated_in}"
         if not self.remove_in or str(self.remove_in).startswith("Conditional"):
             message += ". "
@@ -118,42 +172,56 @@ class GeoipsDeprecationMessage(BaseModel):
         else:
             message += f", and will be removed in v{self.remove_in}. "
         if self.replacement:
+            # If we have a replacement field, include it, prefaced.
             message += f"Replacement/Migration Instructions: {self.replacement}. "
-        if self.reference_issue != "MISSING":
+        if "existing" not in str(self.reference_issue).lower():
+            # Note that this portion is only omitted in the case of no proper
+            # deprecation issue existing yet, which we denote as a filler URL containing
+            # the substring "existing", which no real issue ought to have.
             message += f"See {self.reference_issue} for more information."
         return message.strip()
 
 
-def _maybe_reformat_standard_message(message):
+def _maybe_reformat_standard_message(message: str) -> str:
     """Attempt to reformat a standard deprecation message, with graceful fallbacks."""
-    if "\n" in message:
-        try:
-            output_message = GeoipsDeprecationMessage.parse_message(message).to_string()
-        except ValidationError:
-            # If it doesn't meet our model, then just collapse whitespace and
-            # newlines
-            output_message = " ".join(
-                line.strip() for line in message.splitlines() if line.strip()
-            )
-    else:
+    if "\n" not in message:
         # If no newlines, leave unchanged
-        output_message = message
-    return output_message
+        return message
+    try:
+        # Attempt to parse using our model
+        return GeoipsDeprecationMessage.parse_message(message).to_string()
+    except ValidationError:
+        # If it doesn't meet our model, then just collapse whitespace and newlines
+        return " ".join(line.strip() for line in message.splitlines() if line.strip())
 
 
 class GeoipsDeprecationWarning(DeprecationWarning):
-    """GeoIPS-specific DeprecationWarning."""
+    """GeoIPS-specific DeprecationWarning.
 
-    def __init__(self, message):
-        """We expect multiline formatted messages; attempt to parse them."""
+    For performance and implementation complexity reasons, we do not inspect a full
+    stack trace here to inject additional run-time information—we instead rely upon
+    Python's default output behavior around warnings (file name, line number, etc.), and
+    if template-substition is needed, we parse through our wrappers of PyDeprecation
+    prior to hitting this warning subclass.
+    """
+
+    def __init__(self, message: str) -> None:
+        """We expect multiline formatted messages; parse them or fall through."""
         super().__init__(_maybe_reformat_standard_message(message))
 
 
 class GeoipsPendingDeprecationWarning(PendingDeprecationWarning):
-    """GeoIPS-specific PendingDeprecationWarning."""
+    """GeoIPS-specific PendingDeprecationWarning.
 
-    def __init__(self, message):
-        """We expect multiline formatted messages; attempt to parse them."""
+    For performance and implementation complexity reasons, we do not inspect a full
+    stack trace here to inject additional run-time information—we instead rely upon
+    Python's default output behavior around warnings (file name, line number, etc.), and
+    if template-substition is needed, we parse through our wrappers of PyDeprecation
+    prior to hitting this warning subclass.
+    """
+
+    def __init__(self, message: str) -> None:
+        """We expect multiline formatted messages; parse them or fall through."""
         super().__init__(_maybe_reformat_standard_message(message))
 
 
@@ -210,9 +278,9 @@ def deprecate_module(message: str, name: str | None = None, **kwargs) -> None:
 
     Parameters
     ----------
-    message: str
+    message : str
         The YAML-formatted message string
-    name: str, optional
+    name : str, optional
         The module name, typically as given by ``__name__``
     \*\*kwargs
         Keyword arguments passed on to PyDeprecate.
@@ -231,7 +299,7 @@ def deprecate_callable(message: str | None = None, **kwargs) -> Callable:
 
     Parameters
     ----------
-    message: str, optional
+    message : str, optional
         The YAML-formatted message string. This is usually left empty, and parsed
         instead from the ``__deprecated__`` attribute, as attached by the PEP 702
         ``@deprecated`` decorator.
@@ -263,7 +331,7 @@ def deprecate_argument(message: str, **kwargs) -> Callable:
 
     Parameters
     ----------
-    message: str
+    message : str
         The YAML-formatted message string.
     \*\*kwargs
         Keyword arguments passed on to PyDeprecate. ``args_mapping`` must be included.
@@ -289,7 +357,7 @@ def deprecate_instance(obj: Any, message: str, **kwargs) -> Any:
     ----------
     obj
         The particular Python object whose usage is to be deprecated
-    message: str
+    message : str
         The YAML-formatted message string
     \*\*kwargs
         Keyword arguments passed on to PyDeprecate.
@@ -308,7 +376,7 @@ def deprecate_class(message: str | None = None, **kwargs) -> Callable:
 
     Parameters
     ----------
-    message: str, optional
+    message : str, optional
         The YAML-formatted message string. This is usually left empty, and parsed
         instead from the ``__deprecated__`` attribute, as attached by the PEP 702
         ``@deprecated`` decorator.

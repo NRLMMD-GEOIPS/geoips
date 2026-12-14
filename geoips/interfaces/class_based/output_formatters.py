@@ -102,6 +102,7 @@ def _normalize_output_formatter_call_signature(call_method):
     Entity/Behavior: "Legacy `area_def` before data parameter"
     Component: Writers
     Deprecated In: 2.0.0
+    Removal In: Conditional (see issue)
     Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1318
     Replacement: Put data first, then pyresample Geometry
     """,

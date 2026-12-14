@@ -905,7 +905,10 @@ def replace_geoips_paths(
     return str(path)
 
 
-@deprecated("Reference Issue: MISSING", category=deprecation.GeoipsDeprecationWarning)
+@deprecated(
+    "Reference Issue: http://geoips.link/#existing-deprecation",
+    category=deprecation.GeoipsDeprecationWarning,
+)
 def get_required_geoips_xarray_attrs():
     """Interface deprecated v2.0."""
     required_xarray_attrs = [
