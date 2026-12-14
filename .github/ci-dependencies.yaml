@@ -29,7 +29,6 @@ biosafetylvl5-patch-5:
     recenter_tc: "v1.20.0-version-release"
     ryglickicane: "v1.20.0-version-release"
     synth_green: "v1.20.0-version-release"
-    tc_mint: "v1.20.0-version-release"
     template_basic_plugin: "v1.20.0-version-release"
     true_color: "v1.20.0-version-release"
   #test_data:
