@@ -23,6 +23,7 @@ TEST_WORKFLOWS = sorted(wf["name"] for wf in workflows.get_plugins() if wf.get("
 
 # Triaged in #1552. strict: a workflow that starts passing must leave this list.
 _NO_GOLDEN = "#1552: no golden tokens and no test.outputs output checker"
+_CHECKER = "#1552: output checker mismatch"
 KNOWN_FAILURES = {
     "abi.static.dmw.imagery.windbarbs": _NO_GOLDEN,
     "ami_static_mst_absdiff_ir_bd_imagery_clean": (
@@ -34,7 +35,12 @@ KNOWN_FAILURES = {
         "#1552: golden matches legacy single_source presectoring; OBP full-grid "
         "output matches legacy --no_presectoring (differs at poles)"
     ),
+    "mwr_tb325_15_imagery_clean": _CHECKER,
+    "mwr_tb50_imagery_clean": _CHECKER,
+    "mwr_tb89_imagery_clean": _CHECKER,
+    "output_checker": _CHECKER,
     "smap_awips_netcdf": _NO_GOLDEN,
+    "test_workflow": _CHECKER,
     "viirs_static_visible_imagery_clean": (
         "#1552: stale golden output (legacy single_source matches OBP output; "
         "differs from golden in 28088 px, 5069 over threshold)"

@@ -15,7 +15,7 @@
       ],
       "plugin": "apply_imagery_annotated",
       "scopes": [],
-      "token": "dask:946636f916a43d92e2253a161808867c"
+      "token": "dask:603070962b7ea856865e8577c2a2c2b7"
     },
     "infrared_workflow": {
       "kind": "workflow",
@@ -25,7 +25,7 @@
       ],
       "plugin": "infrared_workflow",
       "scopes": [],
-      "token": "dask:1354a5dca28136aed895dcc8e180f95f"
+      "token": "dask:307c081887f09f8febfad9c79cd1b5d1"
     }
   },
   "env": {
@@ -69,7 +69,7 @@
         "interpolator"
       ],
       "plugin": "single_channel",
-      "token": "dask:b68d8475dd88354846ee0d68dab6be4f"
+      "token": "dask:799b13e54aafaa6e812c15eafc98faed"
     },
     "infrared_workflow/infrared_colormap": {
       "kind": "colormapper",

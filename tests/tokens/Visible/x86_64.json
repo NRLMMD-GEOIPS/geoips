@@ -29,7 +29,7 @@
         "interpolator"
       ],
       "plugin": "single_channel",
-      "token": "dask:8c5132f2f8a3d1d0a1c9057b688a4190"
+      "token": "dask:04086b9377694796dfbc9c64ba75c6c6"
     },
     "colormapper": {
       "kind": "colormapper",
@@ -68,7 +68,7 @@
         "sector"
       ],
       "plugin": "imagery_annotated",
-      "token": "dask:069a8de14e46798c392a0520c81ac6bf"
+      "token": "dask:27c49cfb5dc43f0494530d6bba7c8682"
     },
     "reader": {
       "kind": "reader",

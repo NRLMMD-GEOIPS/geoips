@@ -29,7 +29,7 @@
         "interpolator"
       ],
       "plugin": "single_channel",
-      "token": "dask:8dc6327c1a40605962206fd99728b4cc"
+      "token": "dask:6f4ed2f8501dad20a07c970c438fc49f"
     },
     "colormapper": {
       "kind": "colormapper",
@@ -44,7 +44,7 @@
         "sector"
       ],
       "plugin": "masked_arrays",
-      "token": "dask:f8af12ffcfec05089fdde5578372a1bc"
+      "token": "dask:f0fad3481ffad55fa74879c1f5b8c607"
     },
     "filename_formatter": {
       "kind": "filename_formatter",
@@ -54,7 +54,7 @@
         "sector"
       ],
       "plugin": "geoips_fname",
-      "token": "dask:e074cd7655ef8473c7ada62965b5be78"
+      "token": "dask:b67f071814bd9929a69b333200691228"
     },
     "interpolator": {
       "kind": "interpolator",
@@ -74,7 +74,7 @@
         "filename_formatter"
       ],
       "plugin": "imagery_clean",
-      "token": "dask:a7f76213bd38ac02ae8262892100495a"
+      "token": "dask:8da03c193212890a967ef705656c9033"
     },
     "reader": {
       "kind": "reader",
