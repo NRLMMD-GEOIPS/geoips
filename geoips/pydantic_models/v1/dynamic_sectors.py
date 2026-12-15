@@ -5,12 +5,13 @@
 
 # Python Standard Libraries
 from pathlib import Path
-from typing import List
+from typing import Any, List
 
 # Third-Party Libraries
-from pydantic import Field
+from pydantic import Field, field_validator
 
 # GeoIPS imports
+from geoips.interfaces import sector_metadata_generators as smg
 from geoips.pydantic_models.v1.bases import PermissiveFrozenModel
 
 
@@ -44,3 +45,34 @@ class DynamicSectorArgumentsModel(PermissiveFrozenModel):
             "both start and end datetime are set."
         ),
     )
+
+    # The field validators are both 'after' validators so we don't have to do type
+    # checking in these functions on top of the other logic.
+
+    @field_validator("trackfiles", mode="after")
+    @classmethod
+    def validate_sector_trackfiles(cls, v: Any):
+        """Validate that v is one or more valid file paths."""
+        for path in v:
+            if not Path(path).exists():
+                raise FileNotFoundError(
+                    f"Error: path '{path}' could not be found. Please make sure all "
+                    "input file paths exist before continuing."
+                )
+
+        return v
+
+    @field_validator("sector_metadata_generator", mode="after")
+    @classmethod
+    def validate_sector_metadata_generator(cls, v: Any):
+        """Validate that v is a registered sector metadata generator plugin."""
+        plg_names = [plg.name for plg in smg.get_plugins()]
+
+        if v not in plg_names:
+            raise ValueError(
+                f"Error: sector_metadata_generator value '{v}' could not be found in "
+                "the list of registered plugins of that interface. Please make sure "
+                f"that the value for this field is one of the following: {plg_names}"
+            )
+
+        return v

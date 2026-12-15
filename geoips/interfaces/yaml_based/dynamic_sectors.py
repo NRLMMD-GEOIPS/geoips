@@ -7,7 +7,6 @@ import xarray as xr
 
 from geoips.filenames.base_paths import PATHS as gpaths
 from geoips.interfaces.base import BaseYamlPlugin, BaseYamlInterface
-from geoips.pydantic_models.v1.sectors import DynamicSectorPluginModel
 from geoips.utils.types.datatree_ditto import DataTreeDitto
 
 
