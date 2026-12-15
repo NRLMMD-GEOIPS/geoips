@@ -86,3 +86,68 @@ installation:
   date:
     start: 2026-12-11
     finish: 2026-12-11
+continuous integration:
+- title: 'Apply CI dependency overrides and install private plugin repos in the CI image'
+  description: |
+    * Pass REPO_BRANCHES and DISABLED_REPOS (set by geoips_ci from
+      .github/ci-dependencies.yaml) to the ansible install in every Dockerfile stage
+      that runs it, so the overrides actually apply.
+    * Pass the private_repos_token (GEOIPS_PRIVATE_REPOS_TOKEN) to the reusable CI and
+      mount it as a build secret only for the install steps, so the image includes the
+      private plugin repos.
+    * Point the integration tests at geoips_ci#98 (pass CI into the test containers,
+      fail the test data step on errors) until it is merged.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'Dockerfile'
+    - '.github/workflows/integ_test.yaml'
+    - '.github/ci-dependencies.yaml'
+  date:
+    start: 2026-12-13
+    finish: 2026-12-15
+- title: 'Stop installing tc_mint'
+  description: |
+    Remove tc_mint from the plugin repos the CI installs and from the CI overrides
+    and docs.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'tests/ansible/inventory/local.yml'
+    - '.github/ci-dependencies.yaml'
+    - 'docs/source/architecture/ci-infrastructure.rst'
+  date:
+    start: 2026-12-14
+    finish: 2026-12-14
+- title: 'Only list test datasets CI can download'
+  description: |
+    The test data step stopped at its dataset checks, so CI kept using stale data.
+    Comment out the datasets CI cannot download, until they are in the NextCloud
+    catalog (test-data-urls.yaml); their tests report missing data meanwhile.
+
+    * No download source: test_data_fusion_viirs, test_data_tiny, test_data_debra,
+      test_data_viirs_composite, test_data_overcast.
+    * GitHub-only (need git-lfs and credentials): test_data_sgli, test_data_mint,
+      test_data_tomorrowio. test_data_github_datasets now defaults to empty.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'tests/ansible/inventory/local.yml'
+  date:
+    start: 2026-12-14
+    finish: 2026-12-15
