@@ -20,11 +20,12 @@ biosafetylvl5-patch-5:
     geoips_nucaps: "skip-opentopodata-in-ci" # opentopodata CI skip (geoips_nucaps#14)
     geoips_plugin_example: "v1.20.0-version-release"
     geoips_proxyvis: "v1.20.0-version-release"
-    geoips_satpy: "add-version-placeholder"  # geoips_satpy _version.py fix, based on v1.20.0-version-release
+    geoips_satpy: "v1.20.0-version-release"
+    geoips_tropics: "allow-duplicate-missing-data-option"  # geoips_tropics#10, based on main
     geoips_tomorrowio: "v1.20.0-version-release"
     geoips_wsfm: "v1.20.0-version-release"
     lunarref: "v1.20.0-version-release"
-    pyrocb: "v1.20.0-version-release"
+    pyrocb: "xfail-tests-missing-b13"  # pyrocb#14, based on v1.20.0-version-release
     rayleigh: "jthielen:fix-lint-xref-geoips-1510"  # rayleigh#9, based on v1.20.0-version-release
     recenter_tc: "v1.20.0-version-release"
     ryglickicane: "v1.20.0-version-release"
