@@ -26,6 +26,10 @@ bug fix:
     * Updated test workflow YAML files (full VIIRS test data globs, corrected
       formatter dependencies for product/interpolator outputs, and output
       image size).
+    * Workflows with no output checker (dmw_high,
+      abi.static.dmw.imagery.windbarbs, VIIRS-Infrared and
+      viirsclearnight_night_vis_ir_geoips1_imagery_annotated) are checked by
+      their x86_64 golden step tokens alone.
   files:
     added:
     - docs/source/releases/latest/1552-enable-test-workflows.yaml

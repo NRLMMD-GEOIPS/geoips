@@ -1,0 +1,111 @@
+{
+  "arch": {
+    "cpu": "AMD EPYC 9275F 24-Core Processor",
+    "machine": "x86_64",
+    "set": "x86_64",
+    "vendor": "AuthenticAMD"
+  },
+  "containers": {
+    "viirs_Night_Vis_IR_GeoIPS1": {
+      "kind": "workflow",
+      "parents": [
+        "sector",
+        "reader"
+      ],
+      "plugin": "viirs_Night_Vis_IR_GeoIPS1",
+      "scopes": [],
+      "token": "dask:e644c7ccee6361ddc731b7f2b6624111"
+    }
+  },
+  "env": {
+    "blas": {
+      "name": "scipy-openblas",
+      "threads": null,
+      "version": "0.3.31.188.0"
+    },
+    "byteorder": "little",
+    "dask": "2026.3.0",
+    "geoips": "1.20.0",
+    "numpy": "2.4.6",
+    "platform": "linux",
+    "python": "3.11.18",
+    "xarray": "2026.4.0"
+  },
+  "precision": 6,
+  "schema_version": 1,
+  "steps": {
+    "filename_formatter": {
+      "kind": "filename_formatter",
+      "parents": [
+        "viirs_Night_Vis_IR_GeoIPS1.algorithm",
+        "sector",
+        "viirs_Night_Vis_IR_GeoIPS1.coverage_checker"
+      ],
+      "plugin": "geoips_fname",
+      "token": "dask:47dfd6d7945cb1f7021c56b44ea553d9"
+    },
+    "gridline_annotator": {
+      "kind": "gridline_annotator",
+      "parents": [
+        "filename_formatter"
+      ],
+      "plugin": "north_pole",
+      "token": "dask:253fb1925b0a1199dbcd53fb1c73fb5a"
+    },
+    "output_formatter": {
+      "kind": "output_formatter",
+      "parents": [
+        "viirs_Night_Vis_IR_GeoIPS1.algorithm",
+        "viirs_Night_Vis_IR_GeoIPS1.colormapper",
+        "filename_formatter",
+        "sector",
+        "gridline_annotator"
+      ],
+      "plugin": "imagery_annotated",
+      "token": "dask:e64e9a3078a84b6dadddc9ab679286cf"
+    },
+    "reader": {
+      "kind": "reader",
+      "parents": [
+        "sector"
+      ],
+      "plugin": "viirs_netcdf",
+      "token": "dask:569370c0c6b6e1fe102f4c3f01c02c50"
+    },
+    "sector": {
+      "kind": "sector",
+      "parents": [],
+      "plugin": "north_pole",
+      "token": "dask:1d83da26054d3a1252677fba17b9da80"
+    },
+    "viirs_Night_Vis_IR_GeoIPS1/algorithm": {
+      "kind": "algorithm",
+      "parents": [
+        "interpolator"
+      ],
+      "plugin": "Night_Vis_IR_GeoIPS1",
+      "token": "dask:f1711bdfd2c2c2930c2779e82d0b315e"
+    },
+    "viirs_Night_Vis_IR_GeoIPS1/colormapper": {
+      "kind": "colormapper",
+      "parents": [],
+      "plugin": "cmap_rgb",
+      "token": "dask:cd547fafd6cd3a4b39791e5f6b43cc7e"
+    },
+    "viirs_Night_Vis_IR_GeoIPS1/coverage_checker": {
+      "kind": "coverage_checker",
+      "parents": [
+        "algorithm"
+      ],
+      "plugin": "rgba",
+      "token": "dask:d84ece6cca2982b34ac83ef68f74a161"
+    },
+    "viirs_Night_Vis_IR_GeoIPS1/interpolator": {
+      "kind": "interpolator",
+      "parents": [],
+      "plugin": "interp_nearest",
+      "token": "dask:70e489a5383a9baf82c97f6501c3da1e"
+    }
+  },
+  "workflow": "viirsclearnight_night_vis_ir_geoips1_imagery_annotated"
+}
