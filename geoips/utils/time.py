@@ -1,0 +1,48 @@
+# # # This source code is subject to the license referenced at
+# # # https://github.com/NRLMMD-GEOIPS.
+
+"""GeoIPS datetime helpers."""
+
+from datetime import datetime, timezone
+
+import numpy as np
+from cftime import num2pydate
+
+
+def get_datetime_from_datetime64(dt64):
+    """Get a python datetime object from a numpy datetime64 object.
+
+    Parameters
+    ----------
+    dt64 : numpy.datetime64'
+        numpy.datetime64 object
+
+    Returns
+    -------
+    datetime.datetime
+        Python datetime object
+
+    Notes
+    -----
+    Backwards compatible with numpy versions
+    """
+    # Scaling issues resolved as of numpy 2.x.
+    # numpy < 2 appeared to think ALL datetime64 objects were of
+    # units nanoseconds, even if the dtype was seconds, so previously
+    # we used a hard coded scale factor of 1e-9 at all times. numpy 2
+    # appears to store the datetime64 object based on the specified
+    # units, so cash as datetime64[s], then int.
+    dt64_seconds = dt64.astype("datetime64[s]").astype(int)
+    return datetime.fromtimestamp(dt64_seconds, timezone.utc).replace(tzinfo=None)
+
+
+def array_to_time(inarr, mask, epoch="seconds since 1990-01-01 00:00:00"):
+    """Convert a input array (inarr) with a bool mask (mask) to datetime.
+
+    Notes
+    -----
+    Uses a nan mask on the array to convert real values.
+    """
+    dt64_arr = np.full(inarr.shape, np.datetime64("nat"), dtype="datetime64[ns]")
+    dt64_arr[~mask] = num2pydate(inarr[~mask], epoch)
+    return dt64_arr
