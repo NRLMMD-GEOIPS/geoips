@@ -69,6 +69,23 @@ testing:
   date:
     start: 2026-12-11
     finish: 2026-12-11
+- title: 'Separate output directory for the low-memory amsr2 overlay test'
+  description: |
+    amsr2_test.yaml and amsr2_test_low_memory.yaml wrote the same global_cylindrical
+    filenames with different backgrounds, so the two tests overwrote each other when run
+    in parallel. The low-memory config now writes under annotated_imagery_low_memory.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'tests/yaml_configs/amsr2_test_low_memory.yaml'
+  date:
+    start: 2026-12-15
+    finish: 2026-12-15
 installation:
 - title: 'Unpin pluginify and markdown-it-py'
   description: |
@@ -86,6 +103,22 @@ installation:
   date:
     start: 2026-12-11
     finish: 2026-12-11
+- title: 'Pin cartopy below 0.26'
+  description: |
+    cartopy 0.26 moves annotated image titles by a fraction of a pixel, which shifts a
+    title line by 1px and fails image comparisons against the 0.25 test outputs.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'pyproject.toml'
+  date:
+    start: 2026-12-15
+    finish: 2026-12-15
 continuous integration:
 - title: 'Apply CI dependency overrides and install private plugin repos in the CI image'
   description: |
