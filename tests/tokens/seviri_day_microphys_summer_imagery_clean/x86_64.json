@@ -14,22 +14,22 @@
       ],
       "plugin": "seviri_Day_Microphys_Summer",
       "scopes": [],
-      "token": "dask:286cfa80ea1c5d65cd05e9cc7eb7f42c"
+      "token": "dask:c749ea8a23ce07949f9ccd394edc9661"
     }
   },
   "env": {
     "blas": {
       "name": "scipy-openblas",
       "threads": null,
-      "version": "0.3.34.237.2"
+      "version": "0.3.31.188.0"
     },
     "byteorder": "little",
-    "dask": "2026.11.0",
+    "dask": "2026.3.0",
     "geoips": "1.20.0",
-    "numpy": "2.5.5",
+    "numpy": "2.4.6",
     "platform": "linux",
-    "python": "3.12.16",
-    "xarray": "2026.12.0"
+    "python": "3.11.18",
+    "xarray": "2026.4.0"
   },
   "precision": 6,
   "schema_version": 1,
@@ -42,7 +42,7 @@
         "seviri_Day_Microphys_Summer.coverage_checker"
       ],
       "plugin": "geoips_fname",
-      "token": "dask:8357e30c021b56ad4910800b5f42c836"
+      "token": "dask:b95804de4e451f1a808332630f8fc0b5"
     },
     "output_formatter": {
       "kind": "output_formatter",
@@ -53,7 +53,7 @@
         "sector"
       ],
       "plugin": "imagery_clean",
-      "token": "dask:9644729df605777d0d790e52b464517c"
+      "token": "dask:12098d07c2bf9590693e880856b9c6ae"
     },
     "reader": {
       "kind": "reader",
@@ -75,13 +75,13 @@
         "interpolator"
       ],
       "plugin": "Day_Microphys_Summer",
-      "token": "dask:58338aea9fe14462aec4758378027945"
+      "token": "dask:1e1c9740b40a9ed34bcb523842f8e948"
     },
     "seviri_Day_Microphys_Summer/colormapper": {
       "kind": "colormapper",
       "parents": [],
       "plugin": "cmap_rgb",
-      "token": "dask:acab92f64a634348fd7d404989baa906"
+      "token": "dask:1377ad87c037d3d72b4ed8e9107fb000"
     },
     "seviri_Day_Microphys_Summer/coverage_checker": {
       "kind": "coverage_checker",
@@ -89,13 +89,13 @@
         "algorithm"
       ],
       "plugin": "rgba",
-      "token": "dask:7bb1d7076d9e3cbf8283f786a81e4359"
+      "token": "dask:cec29eb0126891db5ae233b2733add91"
     },
     "seviri_Day_Microphys_Summer/interpolator": {
       "kind": "interpolator",
       "parents": [],
       "plugin": "interp_nearest",
-      "token": "dask:183032698e8a8d9e12387f0b170e338c"
+      "token": "dask:605c88d76c929fc09f3919119f4030ff"
     }
   },
   "workflow": "seviri_day_microphys_summer_imagery_clean"

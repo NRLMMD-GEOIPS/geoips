@@ -14,22 +14,22 @@
       ],
       "plugin": "ami_Visible",
       "scopes": [],
-      "token": "dask:1fb16b2cbc9cbf9c7912f51384908ee0"
+      "token": "dask:b9098bcae374caf5e1f6386b0619c6bb"
     }
   },
   "env": {
     "blas": {
       "name": "scipy-openblas",
       "threads": null,
-      "version": "0.3.34.237.2"
+      "version": "0.3.31.188.0"
     },
     "byteorder": "little",
-    "dask": "2026.11.0",
+    "dask": "2026.3.0",
     "geoips": "1.20.0",
-    "numpy": "2.5.5",
+    "numpy": "2.4.6",
     "platform": "linux",
-    "python": "3.12.16",
-    "xarray": "2026.12.0"
+    "python": "3.11.18",
+    "xarray": "2026.4.0"
   },
   "precision": 6,
   "schema_version": 1,
@@ -40,13 +40,13 @@
         "interpolator"
       ],
       "plugin": "single_channel",
-      "token": "dask:ef6d2e87bca8204cbb901dce8fd47a82"
+      "token": "dask:53dc93ad5736ebf9a8e6a0f6ff3167d3"
     },
     "ami_Visible/colormapper": {
       "kind": "colormapper",
       "parents": [],
       "plugin": "matplotlib_linear_norm",
-      "token": "dask:6a00971a1d0d0822654366a80a1be0cb"
+      "token": "dask:b2e978033ca55220f4d40d52cadac8d9"
     },
     "ami_Visible/coverage_checker": {
       "kind": "coverage_checker",
@@ -54,13 +54,13 @@
         "algorithm"
       ],
       "plugin": "masked_arrays",
-      "token": "dask:6a3f4a8cb3bc5357a7c964cca7d5949d"
+      "token": "dask:a10bd8ae79e1c0fe1eaa11441a1e32a2"
     },
     "ami_Visible/interpolator": {
       "kind": "interpolator",
       "parents": [],
       "plugin": "interp_nearest",
-      "token": "dask:5cb53d9079133963fe24370b5aa1da12"
+      "token": "dask:56589e1b63da99f6dec3ec3256459b74"
     },
     "filename_formatter": {
       "kind": "filename_formatter",
@@ -70,7 +70,7 @@
         "ami_Visible.coverage_checker"
       ],
       "plugin": "geoips_fname",
-      "token": "dask:cd67abd1d2e649577b212076535a9e7f"
+      "token": "dask:db040e8f259905ead1febb6fedac70f0"
     },
     "output_formatter": {
       "kind": "output_formatter",
@@ -81,7 +81,7 @@
         "sector"
       ],
       "plugin": "imagery_clean",
-      "token": "dask:ab7cc94f68deb793f5aca967df1b26a4"
+      "token": "dask:61d41a79af6d320621921480f19b48ca"
     },
     "reader": {
       "kind": "reader",

@@ -1,0 +1,102 @@
+{
+  "arch": {
+    "cpu": "AMD EPYC 9275F 24-Core Processor",
+    "machine": "x86_64",
+    "set": "x86_64",
+    "vendor": "AuthenticAMD"
+  },
+  "containers": {
+    "viirs_Visible": {
+      "kind": "workflow",
+      "parents": [
+        "sector",
+        "reader"
+      ],
+      "plugin": "viirs_Visible",
+      "scopes": [],
+      "token": "dask:0136ea32d3ba463944957f637cd7a150"
+    }
+  },
+  "env": {
+    "blas": {
+      "name": "scipy-openblas",
+      "threads": null,
+      "version": "0.3.31.188.0"
+    },
+    "byteorder": "little",
+    "dask": "2026.3.0",
+    "geoips": "1.20.0",
+    "numpy": "2.4.6",
+    "platform": "linux",
+    "python": "3.11.18",
+    "xarray": "2026.4.0"
+  },
+  "precision": 6,
+  "schema_version": 1,
+  "steps": {
+    "filename_formatter": {
+      "kind": "filename_formatter",
+      "parents": [
+        "viirs_Visible.algorithm",
+        "sector",
+        "viirs_Visible.coverage_checker"
+      ],
+      "plugin": "geoips_fname",
+      "token": "dask:70c36bf18b52afe921fda37fbe1af715"
+    },
+    "output_formatter": {
+      "kind": "output_formatter",
+      "parents": [
+        "viirs_Visible.algorithm",
+        "viirs_Visible.colormapper",
+        "filename_formatter",
+        "sector"
+      ],
+      "plugin": "imagery_clean",
+      "token": "dask:ddf4a5fbad693ced0722661c9b86b4e6"
+    },
+    "reader": {
+      "kind": "reader",
+      "parents": [
+        "sector"
+      ],
+      "plugin": "viirs_sdr_hdf5",
+      "token": "dask:0d9d762e32d245639ad1c2e748f91ed1"
+    },
+    "sector": {
+      "kind": "sector",
+      "parents": [],
+      "plugin": "se_asia",
+      "token": "dask:07b1b96b9cb1a8f839ef92152d74a045"
+    },
+    "viirs_Visible/algorithm": {
+      "kind": "algorithm",
+      "parents": [
+        "interpolator"
+      ],
+      "plugin": "single_channel",
+      "token": "dask:032d251277684fe036f9ef50d4e5d299"
+    },
+    "viirs_Visible/colormapper": {
+      "kind": "colormapper",
+      "parents": [],
+      "plugin": "matplotlib_linear_norm",
+      "token": "dask:41b87a2d5af416edc8f061db7f420148"
+    },
+    "viirs_Visible/coverage_checker": {
+      "kind": "coverage_checker",
+      "parents": [
+        "algorithm"
+      ],
+      "plugin": "masked_arrays",
+      "token": "dask:b619284ed8009b98c25f7ee1ea88fc4c"
+    },
+    "viirs_Visible/interpolator": {
+      "kind": "interpolator",
+      "parents": [],
+      "plugin": "interp_nearest",
+      "token": "dask:28dd8d87fcc4f6e0e506f74c8aa51f0e"
+    }
+  },
+  "workflow": "viirs_static_visible_imagery_clean"
+}
