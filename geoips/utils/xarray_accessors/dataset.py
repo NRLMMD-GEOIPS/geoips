@@ -11,14 +11,17 @@ import xarray as xr
 from geoips.utils.xarray_accessors._shared import (
     GeoipsAccessor,
     DatetimeMixin,
+    ConverterMixin,
     _GEOIPS_COORD_NAMES,
 )
 from geoips.utils.time import array_to_time
 
 
 @xr.register_dataset_accessor("geoips")
-class GeoipsDatasetAccessor(GeoipsAccessor, DatetimeMixin):
+class GeoipsDatasetAccessor(GeoipsAccessor, DatetimeMixin, ConverterMixin):
     """GeoIPS Accessor for Datasets."""
+
+    accessor_type = xr.Dataset
 
     def __init__(self, ds):
         """Create accessor."""

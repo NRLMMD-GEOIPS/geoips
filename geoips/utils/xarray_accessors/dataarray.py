@@ -14,6 +14,8 @@ from geoips.utils.xarray_accessors._shared import GeoipsAccessor, DatetimeMixin
 class GeoipsDataArrayAccessor(GeoipsAccessor, DatetimeMixin):
     """GeoIPS Accessor for DataArrays."""
 
+    accessor_type = xr.DataArray
+
     def __init__(self, da):
         """Create accessor."""
         super().__init__(da)
