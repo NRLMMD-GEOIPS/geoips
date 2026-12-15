@@ -1,0 +1,102 @@
+{
+  "arch": {
+    "cpu": "AMD EPYC 9275F 24-Core Processor",
+    "machine": "x86_64",
+    "set": "x86_64",
+    "vendor": "AuthenticAMD"
+  },
+  "containers": {
+    "abi_Test_Visible_Logarithmic": {
+      "kind": "workflow",
+      "parents": [
+        "sector",
+        "reader"
+      ],
+      "plugin": "abi_Test_Visible_Logarithmic",
+      "scopes": [],
+      "token": "dask:7af658008efc7c997d41da3751b0feea"
+    }
+  },
+  "env": {
+    "blas": {
+      "name": "scipy-openblas",
+      "threads": null,
+      "version": "0.3.31.188.0"
+    },
+    "byteorder": "little",
+    "dask": "2026.3.0",
+    "geoips": "1.20.0",
+    "numpy": "2.4.6",
+    "platform": "linux",
+    "python": "3.11.18",
+    "xarray": "2026.4.0"
+  },
+  "precision": 6,
+  "schema_version": 1,
+  "steps": {
+    "abi_Test_Visible_Logarithmic/algorithm": {
+      "kind": "algorithm",
+      "parents": [
+        "interpolator"
+      ],
+      "plugin": "single_channel",
+      "token": "dask:37565aa8adde0726d3190acb2724d251"
+    },
+    "abi_Test_Visible_Logarithmic/colormapper": {
+      "kind": "colormapper",
+      "parents": [],
+      "plugin": "matplotlib_log_norm",
+      "token": "dask:30e92c521b854cf6329fe5a521165843"
+    },
+    "abi_Test_Visible_Logarithmic/coverage_checker": {
+      "kind": "coverage_checker",
+      "parents": [
+        "algorithm"
+      ],
+      "plugin": "masked_arrays",
+      "token": "dask:5ee0fe835a636a87ce6440f843475dfa"
+    },
+    "abi_Test_Visible_Logarithmic/interpolator": {
+      "kind": "interpolator",
+      "parents": [],
+      "plugin": "interp_nearest",
+      "token": "dask:f728c606d0a842795868955ab46cb25f"
+    },
+    "filename_formatter": {
+      "kind": "filename_formatter",
+      "parents": [
+        "abi_Test_Visible_Logarithmic.algorithm",
+        "abi_Test_Visible_Logarithmic.coverage_checker",
+        "sector"
+      ],
+      "plugin": "geoips_fname",
+      "token": "dask:f50e24949497e5ee0ec4f92cd0cc4077"
+    },
+    "output_formatter": {
+      "kind": "output_formatter",
+      "parents": [
+        "abi_Test_Visible_Logarithmic.algorithm",
+        "abi_Test_Visible_Logarithmic.colormapper",
+        "filename_formatter",
+        "sector"
+      ],
+      "plugin": "imagery_clean",
+      "token": "dask:1e415972615527123c0063add22c7e36"
+    },
+    "reader": {
+      "kind": "reader",
+      "parents": [
+        "sector"
+      ],
+      "plugin": "abi_netcdf",
+      "token": "dask:261b60b6bb9e3454052af3051ca29d5e"
+    },
+    "sector": {
+      "kind": "sector",
+      "parents": [],
+      "plugin": "test_goes16_eqc_3km_terminator_20200918T1950Z",
+      "token": "dask:a3b7aeb63142a78b37af21e6f0999f8c"
+    }
+  },
+  "workflow": "abi_static_test_visible_logarithmic_imagery_clean"
+}
