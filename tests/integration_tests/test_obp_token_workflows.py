@@ -26,12 +26,10 @@ TEST_WORKFLOWS = sorted(wf["name"] for wf in workflows.get_plugins() if wf.get("
 _NO_GOLDEN = "#1552: no golden tokens and no test.outputs output checker"
 _CHECKER = "#1552: output checker mismatch"
 KNOWN_FAILURES = {
-    "abi.static.dmw.imagery.windbarbs": _NO_GOLDEN,
     "ami_static_mst_absdiff_ir_bd_imagery_clean": (
         "#1552: stale golden output (sector 'geokompsat-subsector-27deg' was "
         "removed in 1.16.2; workflow sector is 'geokompsat')"
     ),
-    "dmw_high": _NO_GOLDEN,
     "gfs_static_windspeed_imagery_clean": (
         "#1552: golden matches legacy single_source presectoring; OBP full-grid "
         "output matches legacy --no_presectoring (differs at poles)"
@@ -42,7 +40,6 @@ KNOWN_FAILURES = {
     "output_checker": _CHECKER,
     "smap_awips_netcdf": _NO_GOLDEN,
     "test_workflow": _CHECKER,
-    "viirsclearnight_night_vis_ir_geoips1_imagery_annotated": _NO_GOLDEN,
 }
 assert KNOWN_FAILURES.keys() <= set(TEST_WORKFLOWS), "stale KNOWN_FAILURES entry"
 
