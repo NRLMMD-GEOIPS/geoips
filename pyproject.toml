@@ -117,14 +117,14 @@ platformdirs = "*" # for easy file locations; this is a dependency of pluginify 
 #
 # Doc group
 pydata-sphinx-theme = { version = "*", optional = true }
-sphinx = { version = ">7.2", optional = true }
+sphinx = { version = "*", optional = true }
 sphinx-design = { version = "*", optional = true }
 sphinxcontrib-autoprogram = { version = "*", optional = true }
 sphinxcontrib-mermaid = { version = "*", optional = true }
 sphinxcontrib-typer = { version = "*", optional = true }
 # MyST Markdown parser (replaces m2r2/mistune). Constrained to stay compatible with
 # the pinned Sphinx (<7.2) above.
-myst-parser = { version = ">=2.0.0,<3.0.0", optional = true }
+myst-parser = { version = "*", optional = true }
 # Auto-render pydantic models as reference docs.
 autodoc-pydantic = { version = ">=2.0.0", optional = true }
 brassy = { version = ">=0.0.3", optional = true }
