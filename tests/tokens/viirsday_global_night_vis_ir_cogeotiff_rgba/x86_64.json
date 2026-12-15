@@ -1,0 +1,102 @@
+{
+  "arch": {
+    "cpu": "AMD EPYC 9275F 24-Core Processor",
+    "machine": "x86_64",
+    "set": "x86_64",
+    "vendor": "AuthenticAMD"
+  },
+  "containers": {
+    "viirs_Night_Vis_IR": {
+      "kind": "workflow",
+      "parents": [
+        "sector",
+        "reader"
+      ],
+      "plugin": "viirs_Night_Vis_IR",
+      "scopes": [],
+      "token": "dask:f1fc7ebc0925332bb412547dc8992372"
+    }
+  },
+  "env": {
+    "blas": {
+      "name": "scipy-openblas",
+      "threads": null,
+      "version": "0.3.31.188.0"
+    },
+    "byteorder": "little",
+    "dask": "2026.3.0",
+    "geoips": "1.20.0",
+    "numpy": "2.4.6",
+    "platform": "linux",
+    "python": "3.11.18",
+    "xarray": "2026.4.0"
+  },
+  "precision": 6,
+  "schema_version": 1,
+  "steps": {
+    "filename_formatter": {
+      "kind": "filename_formatter",
+      "parents": [
+        "viirs_Night_Vis_IR.algorithm",
+        "sector",
+        "viirs_Night_Vis_IR.coverage_checker"
+      ],
+      "plugin": "geotiff_fname",
+      "token": "dask:5a995cb2f58af4b7c6e680f62938aef8"
+    },
+    "output_formatter": {
+      "kind": "output_formatter",
+      "parents": [
+        "viirs_Night_Vis_IR.algorithm",
+        "viirs_Night_Vis_IR.colormapper",
+        "filename_formatter",
+        "sector"
+      ],
+      "plugin": "cogeotiff_rgba",
+      "token": "dask:0ff4a80e396b25d0875307162043241d"
+    },
+    "reader": {
+      "kind": "reader",
+      "parents": [
+        "sector"
+      ],
+      "plugin": "viirs_netcdf",
+      "token": "dask:65ba4a59ea9faafa2e583fea20a30442"
+    },
+    "sector": {
+      "kind": "sector",
+      "parents": [],
+      "plugin": "global_cylindrical",
+      "token": "dask:e91f4969da822a217a6a9bc17e89f23d"
+    },
+    "viirs_Night_Vis_IR/algorithm": {
+      "kind": "algorithm",
+      "parents": [
+        "interpolator"
+      ],
+      "plugin": "Night_Vis_IR",
+      "token": "dask:0985310d2a15dc330bec8b6d954d06bc"
+    },
+    "viirs_Night_Vis_IR/colormapper": {
+      "kind": "colormapper",
+      "parents": [],
+      "plugin": "cmap_rgb",
+      "token": "dask:2f7359b21d8a10c74fcf158899372372"
+    },
+    "viirs_Night_Vis_IR/coverage_checker": {
+      "kind": "coverage_checker",
+      "parents": [
+        "algorithm"
+      ],
+      "plugin": "rgba",
+      "token": "dask:383c7a94ec062469c44525527a388401"
+    },
+    "viirs_Night_Vis_IR/interpolator": {
+      "kind": "interpolator",
+      "parents": [],
+      "plugin": "interp_nearest",
+      "token": "dask:8fb4bfc7971f8e1a48565a420171ab15"
+    }
+  },
+  "workflow": "viirsday_global_night_vis_ir_cogeotiff_rgba"
+}

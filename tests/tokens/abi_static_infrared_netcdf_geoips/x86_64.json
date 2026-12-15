@@ -14,22 +14,22 @@
       ],
       "plugin": "abi_Infrared",
       "scopes": [],
-      "token": "dask:ddb33aa849cace98e5a5d9c2f63a50c0"
+      "token": "dask:27e0c755ba02e429b560496b941c1bff"
     }
   },
   "env": {
     "blas": {
       "name": "scipy-openblas",
       "threads": null,
-      "version": "0.3.34.237.2"
+      "version": "0.3.31.188.0"
     },
     "byteorder": "little",
-    "dask": "2026.11.0",
+    "dask": "2026.3.0",
     "geoips": "1.20.0",
-    "numpy": "2.5.5",
+    "numpy": "2.4.6",
     "platform": "linux",
-    "python": "3.12.16",
-    "xarray": "2026.12.0"
+    "python": "3.11.18",
+    "xarray": "2026.4.0"
   },
   "precision": 6,
   "schema_version": 1,
@@ -40,13 +40,13 @@
         "interpolator"
       ],
       "plugin": "single_channel",
-      "token": "dask:bc21fea576099e22ae2c0dc88de212f9"
+      "token": "dask:a8d2c7e7bf7ef15e965c5d8a21fa3185"
     },
     "abi_Infrared/colormapper": {
       "kind": "colormapper",
       "parents": [],
       "plugin": "Infrared",
-      "token": "dask:e6869a17286f6109a9ce7867fc5fef50"
+      "token": "dask:9f6d5e39ecaa34f3cc0c2ecfab8cc3f4"
     },
     "abi_Infrared/coverage_checker": {
       "kind": "coverage_checker",
@@ -54,13 +54,13 @@
         "algorithm"
       ],
       "plugin": "masked_arrays",
-      "token": "dask:93ff551864fc0ebc6389c238511715d9"
+      "token": "dask:066abf3dd23d4c6bae9f2992ba112b11"
     },
     "abi_Infrared/interpolator": {
       "kind": "interpolator",
       "parents": [],
       "plugin": "interp_nearest",
-      "token": "dask:bab2ca48e5756fef5a6896773230f35b"
+      "token": "dask:3f0bb8070b200c453dd48eaf623e4f0b"
     },
     "filename_formatter": {
       "kind": "filename_formatter",
@@ -70,7 +70,7 @@
         "abi_Infrared.coverage_checker"
       ],
       "plugin": "geoips_netcdf_fname",
-      "token": "dask:19ba4a2a88f38900afa971f94f64fe01"
+      "token": "dask:8c25d62198bfd489c6594bf33f426ced"
     },
     "output_formatter": {
       "kind": "output_formatter",
@@ -81,7 +81,7 @@
         "sector"
       ],
       "plugin": "netcdf_geoips",
-      "token": "dask:a2554cf7042fc12a9973164fd99c997b"
+      "token": "dask:8df5d1b9d15bdc9e1202870ed0c4e401"
     },
     "reader": {
       "kind": "reader",

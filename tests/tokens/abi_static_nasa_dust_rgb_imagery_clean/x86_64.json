@@ -1,0 +1,102 @@
+{
+  "arch": {
+    "cpu": "AMD EPYC 9275F 24-Core Processor",
+    "machine": "x86_64",
+    "set": "x86_64",
+    "vendor": "AuthenticAMD"
+  },
+  "containers": {
+    "abi_nasa_dust_rgb": {
+      "kind": "workflow",
+      "parents": [
+        "sector",
+        "reader"
+      ],
+      "plugin": "abi_nasa_dust_rgb",
+      "scopes": [],
+      "token": "dask:b1b54175e1839be99eda7a80d7e2d91f"
+    }
+  },
+  "env": {
+    "blas": {
+      "name": "scipy-openblas",
+      "threads": null,
+      "version": "0.3.31.188.0"
+    },
+    "byteorder": "little",
+    "dask": "2026.3.0",
+    "geoips": "1.20.0",
+    "numpy": "2.4.6",
+    "platform": "linux",
+    "python": "3.11.18",
+    "xarray": "2026.4.0"
+  },
+  "precision": 6,
+  "schema_version": 1,
+  "steps": {
+    "abi_nasa_dust_rgb/algorithm": {
+      "kind": "algorithm",
+      "parents": [
+        "interpolator"
+      ],
+      "plugin": "nasa_dust_rgb",
+      "token": "dask:8461d89b3177ae1ad6fff0f3f13187cd"
+    },
+    "abi_nasa_dust_rgb/colormapper": {
+      "kind": "colormapper",
+      "parents": [],
+      "plugin": "cmap_rgb",
+      "token": "dask:8a891c86b7452254eae75d0d200d77f2"
+    },
+    "abi_nasa_dust_rgb/coverage_checker": {
+      "kind": "coverage_checker",
+      "parents": [
+        "algorithm"
+      ],
+      "plugin": "rgba",
+      "token": "dask:977dbe3a67d6f3f37062de7d5519a306"
+    },
+    "abi_nasa_dust_rgb/interpolator": {
+      "kind": "interpolator",
+      "parents": [],
+      "plugin": "interp_gauss",
+      "token": "dask:7c55c39792d340662bd6b90fd5a5e8e3"
+    },
+    "filename_formatter": {
+      "kind": "filename_formatter",
+      "parents": [
+        "abi_nasa_dust_rgb.algorithm",
+        "sector",
+        "abi_nasa_dust_rgb.coverage_checker"
+      ],
+      "plugin": "geoips_fname",
+      "token": "dask:9436b4175319adf2d5f8d2099e3797b3"
+    },
+    "output_formatter": {
+      "kind": "output_formatter",
+      "parents": [
+        "abi_nasa_dust_rgb.algorithm",
+        "abi_nasa_dust_rgb.colormapper",
+        "filename_formatter",
+        "sector"
+      ],
+      "plugin": "imagery_clean",
+      "token": "dask:e0ac1d27fe44f4b58631b8cd95bdd527"
+    },
+    "reader": {
+      "kind": "reader",
+      "parents": [
+        "sector"
+      ],
+      "plugin": "abi_netcdf",
+      "token": "dask:b82462e3df66bae7364dc1cb22bff3b1"
+    },
+    "sector": {
+      "kind": "sector",
+      "parents": [],
+      "plugin": "test_goes16_eqc_10km_edge_day_20200918T1950Z",
+      "token": "dask:1880585e61a169c186dce53ab71af076"
+    }
+  },
+  "workflow": "abi_static_nasa_dust_rgb_imagery_clean"
+}
