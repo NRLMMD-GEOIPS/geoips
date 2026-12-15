@@ -11,6 +11,9 @@ testing:
     * Under pytest-xdist, each worker writes to ``$GEOIPS_OUTDIRS/xdist/<worker>``.
     * Each test resets cartopy's Natural Earth features first, so maps draw as
       in a fresh process and outputs don't depend on test order.
+    * Require cartopy >= 0.26.0. Before it, a process's first map projected
+      Natural Earth features from a different CRS than later maps, a few pixels
+      apart (https://github.com/SciTools/cartopy/pull/2653).
     * ``geoips test workflow`` and the tests share ``run_workflow_test``.
   files:
     deleted:
@@ -21,7 +24,9 @@ testing:
     - 'docs/source/releases/latest/1548-in-process-workflow-tests.yaml'
     - 'tests/integration_tests/test_obp_token_workflows.py'
     modified:
+    - 'environments/requirements.txt'
     - 'geoips/commandline/geoips_test.py'
+    - 'pyproject.toml'
     - 'tests/integration_tests/conftest.py'
   related-issue:
     number: 1548
