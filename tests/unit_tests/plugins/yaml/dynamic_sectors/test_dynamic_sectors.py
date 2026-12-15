@@ -11,7 +11,6 @@ import pytest
 
 from geoips.interfaces.yaml_based.dynamic_sectors import (
     dynamic_sectors,
-    DynamicSectorPluginBase,
 )
 from geoips.pydantic_models.v1.dynamic_sectors import DynamicSectorArgumentsModel
 
@@ -41,6 +40,7 @@ bad_smg = {
 
 
 def gen_id_args_model(args):
+    """Generate IDs for argument model tests."""
     return "-".join([str(val) for val in list(args.values())])
 
 
@@ -55,6 +55,7 @@ def test_bad_arguments(arguments):
 
 @pytest.mark.parametrize("arguments", [good_arguments_model], ids=gen_id_args_model)
 def test_good_arguments(arguments):
+    """Assert that the input arguments model passes."""
     assert DynamicSectorArgumentsModel(**arguments)
 
 

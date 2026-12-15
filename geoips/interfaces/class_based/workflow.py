@@ -25,7 +25,6 @@ from collections import deque
 from datetime import datetime, timezone
 from typing import Any
 
-from pyresample import AreaDefinition
 import xarray as xr
 
 from geoips.commandline.log_setup import setup_logging
