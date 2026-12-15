@@ -71,8 +71,9 @@ def fresh_natural_earth():
 
     On a scale's first load, cartopy swaps a Natural Earth feature's ``crs`` for
     its shapefile's, after ``FeatureArtist.draw`` has read it. A process's first
-    map projects coastlines from PlateCarree and later maps from WGS 84, a few
-    antialiased pixels apart, so outputs would depend on test order.
+    map projects coastlines from PlateCarree and later maps from WGS 84. Before
+    cartopy 0.26.0 (SciTools/cartopy#2653) those differ by a few antialiased
+    pixels, so outputs would depend on test order.
     """
     # shortcut: uses cartopy internals (true in 0.25-0.26); drop once cartopy
     # reads feature.crs after loading geometries.
