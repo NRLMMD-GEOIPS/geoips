@@ -33,6 +33,7 @@ jobs:
       continue_on_plugins_integ_error: true
       arch_set: x86_64
       full_test_policy: ${{ github.event_name == 'schedule' && 'always' || '' }}
+      token_determinism_runs: ${{ github.event_name == 'schedule' && 5 || 0 }}
     secrets:
       token: ${{ secrets.GITHUB_TOKEN }}
       docker_token: ${{ secrets.DOCKER_TOKEN }}
@@ -51,6 +52,7 @@ jobs:
       runner: ${{ vars.ARM_RUNNER }}
       arch_set: arm
       full_test_policy: ${{ github.event_name == 'schedule' && 'always' || '' }}
+      token_determinism_runs: ${{ github.event_name == 'schedule' && 5 || 0 }}
     secrets:
       token: ${{ secrets.GITHUB_TOKEN }}
       docker_token: ${{ secrets.DOCKER_TOKEN }}

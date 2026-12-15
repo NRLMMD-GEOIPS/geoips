@@ -354,10 +354,15 @@ Docker image through `reusable-ci.yaml` in
   run only where step tokens differ from the goldens. The nightly run passes
   `--full-test-policy always`, so every output check runs on each architecture
   set at least once a day.
+- The nightly run also checks determinism: it runs `pytest -m token` 5 more
+  times (`token_determinism_runs`), each with fresh outputs and
+  `GEOIPS_UPDATE_TOKENS=1` writing manifests to its own `GEOIPS_TOKEN_DIR`, and
+  fails if any run's manifests differ from the first run's.
 - The smoke test fails when `detect_arch_set()` in the image does not return
   the job's arch set, so a job never compares against another set's goldens.
 - CI never writes goldens: `$CI` is set in the test containers, so
-  `--update-tokens` is refused.
+  `--update-tokens` is refused. The determinism runs unset it only to write
+  into their scratch token directories.
 - Each integration suite writes a JUnit report and prints its 20 slowest
   tests. The job summary lists each suite's test count, failures and wall
   time, and the 10 slowest tests. The reports are in the
