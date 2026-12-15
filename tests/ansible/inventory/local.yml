@@ -144,11 +144,11 @@ all:
       # - test_data_wsfm
       # - test_data_metop_ahrpt
       # - test_data_goes_hrit
-      - test_data_fusion_viirs
-      - test_data_tiny
-      - test_data_debra
-      - test_data_viirs_composite
-      - test_data_overcast
+      # - test_data_fusion_viirs
+      # - test_data_tiny
+      # - test_data_debra
+      # - test_data_viirs_composite
+      # - test_data_overcast
       - test_data_noaa_aws
 
   hosts:
