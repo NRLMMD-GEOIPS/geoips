@@ -9,6 +9,8 @@ testing:
     * Each test also writes its INFO log to
       ``$GEOIPS_OUTDIRS/logs/pytests/integration``.
     * Under pytest-xdist, each worker writes to ``$GEOIPS_OUTDIRS/xdist/<worker>``.
+    * Each test resets cartopy's Natural Earth features first, so maps draw as
+      in a fresh process and outputs don't depend on test order.
     * ``geoips test workflow`` and the tests share ``run_workflow_test``.
   files:
     deleted:
