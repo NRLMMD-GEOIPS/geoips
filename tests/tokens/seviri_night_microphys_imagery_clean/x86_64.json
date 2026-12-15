@@ -14,22 +14,22 @@
       ],
       "plugin": "seviri_Night_Microphys",
       "scopes": [],
-      "token": "dask:b60d752b0a4c6900e76060b3f012841c"
+      "token": "dask:0c50a06a517da6e9aa8e6e5fc4193a48"
     }
   },
   "env": {
     "blas": {
       "name": "scipy-openblas",
       "threads": null,
-      "version": "0.3.34.237.2"
+      "version": "0.3.31.188.0"
     },
     "byteorder": "little",
-    "dask": "2026.11.0",
+    "dask": "2026.3.0",
     "geoips": "1.20.0",
-    "numpy": "2.5.5",
+    "numpy": "2.4.6",
     "platform": "linux",
-    "python": "3.12.16",
-    "xarray": "2026.12.0"
+    "python": "3.11.18",
+    "xarray": "2026.4.0"
   },
   "precision": 6,
   "schema_version": 1,
@@ -42,7 +42,7 @@
         "seviri_Night_Microphys.coverage_checker"
       ],
       "plugin": "geoips_fname",
-      "token": "dask:cb2a924b18976d567196b8c2e8a2e432"
+      "token": "dask:221a6d5990e6b818afa9a8e841ab4a44"
     },
     "output_formatter": {
       "kind": "output_formatter",
@@ -53,7 +53,7 @@
         "sector"
       ],
       "plugin": "imagery_clean",
-      "token": "dask:52015106778b0cda6fba952200ebe5f6"
+      "token": "dask:c9f2b12c275431e09dcc30d63dc9289c"
     },
     "reader": {
       "kind": "reader",
@@ -75,13 +75,13 @@
         "interpolator"
       ],
       "plugin": "Night_Microphys",
-      "token": "dask:38c8cf568662e2c8b71166000eb31393"
+      "token": "dask:68f46a22ac97c763b843490e1538b46d"
     },
     "seviri_Night_Microphys/colormapper": {
       "kind": "colormapper",
       "parents": [],
       "plugin": "cmap_rgb",
-      "token": "dask:acab92f64a634348fd7d404989baa906"
+      "token": "dask:4d4e2995e68caac290b7586154262708"
     },
     "seviri_Night_Microphys/coverage_checker": {
       "kind": "coverage_checker",
@@ -89,13 +89,13 @@
         "algorithm"
       ],
       "plugin": "rgba",
-      "token": "dask:88dc1acf35d51155deed04fdea503a8a"
+      "token": "dask:dbdb44bddcb784a874b5284833e74c6a"
     },
     "seviri_Night_Microphys/interpolator": {
       "kind": "interpolator",
       "parents": [],
       "plugin": "interp_nearest",
-      "token": "dask:3dda9e332de88c0bb217cd11c4f02e0e"
+      "token": "dask:4d64a0daffce8977d95d892308635e84"
     }
   },
   "workflow": "seviri_night_microphys_imagery_clean"

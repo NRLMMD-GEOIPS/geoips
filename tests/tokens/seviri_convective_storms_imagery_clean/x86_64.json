@@ -14,22 +14,22 @@
       ],
       "plugin": "seviri_Convective_Storms",
       "scopes": [],
-      "token": "dask:4f0295265cfd83b0256222ac2f20d93d"
+      "token": "dask:269c5001f81ad27f10cb00ea6a319f5c"
     }
   },
   "env": {
     "blas": {
       "name": "scipy-openblas",
       "threads": null,
-      "version": "0.3.34.237.2"
+      "version": "0.3.31.188.0"
     },
     "byteorder": "little",
-    "dask": "2026.11.0",
+    "dask": "2026.3.0",
     "geoips": "1.20.0",
-    "numpy": "2.5.5",
+    "numpy": "2.4.6",
     "platform": "linux",
-    "python": "3.12.16",
-    "xarray": "2026.12.0"
+    "python": "3.11.18",
+    "xarray": "2026.4.0"
   },
   "precision": 6,
   "schema_version": 1,
@@ -42,7 +42,7 @@
         "seviri_Convective_Storms.coverage_checker"
       ],
       "plugin": "geoips_fname",
-      "token": "dask:cb53b3f7bf69589eb6e9bb675093ae96"
+      "token": "dask:d5767ddcf5714eb7d2fb67ed133be28d"
     },
     "output_formatter": {
       "kind": "output_formatter",
@@ -53,7 +53,7 @@
         "sector"
       ],
       "plugin": "imagery_clean",
-      "token": "dask:c2e9ea1c83b13f169cc26af9c8445d30"
+      "token": "dask:a710dd548cb99f83546fd2d8bd0ae37a"
     },
     "reader": {
       "kind": "reader",
@@ -75,13 +75,13 @@
         "interpolator"
       ],
       "plugin": "Convective_Storms",
-      "token": "dask:55577e6775b9a3368c411d3cb417e8d8"
+      "token": "dask:15588f3f0a508655ba4b48215fee4256"
     },
     "seviri_Convective_Storms/colormapper": {
       "kind": "colormapper",
       "parents": [],
       "plugin": "cmap_rgb",
-      "token": "dask:acab92f64a634348fd7d404989baa906"
+      "token": "dask:a16eb2cc82165680b9d874fbd9b24ccf"
     },
     "seviri_Convective_Storms/coverage_checker": {
       "kind": "coverage_checker",
@@ -89,13 +89,13 @@
         "algorithm"
       ],
       "plugin": "rgba",
-      "token": "dask:b7d3d691ed46425333ae3db8ad2d2566"
+      "token": "dask:45a7b9685f6ca94b98de01f1f505db4a"
     },
     "seviri_Convective_Storms/interpolator": {
       "kind": "interpolator",
       "parents": [],
       "plugin": "interp_nearest",
-      "token": "dask:746f0b46f4f3892b787ebd2431e62fa2"
+      "token": "dask:e775a702f55c5b675940a192aae7fdeb"
     }
   },
   "workflow": "seviri_convective_storms_imagery_clean"

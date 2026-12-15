@@ -1,0 +1,91 @@
+{
+  "arch": {
+    "cpu": "AMD EPYC 9275F 24-Core Processor",
+    "machine": "x86_64",
+    "set": "x86_64",
+    "vendor": "AuthenticAMD"
+  },
+  "containers": {
+    "seviri_WV_Upper": {
+      "kind": "workflow",
+      "parents": [
+        "reader"
+      ],
+      "plugin": "seviri_WV_Upper",
+      "scopes": [],
+      "token": "dask:5b485b4a5039dd08ca9277b6a90b61e5"
+    }
+  },
+  "env": {
+    "blas": {
+      "name": "scipy-openblas",
+      "threads": null,
+      "version": "0.3.31.188.0"
+    },
+    "byteorder": "little",
+    "dask": "2026.3.0",
+    "geoips": "1.20.0",
+    "numpy": "2.4.6",
+    "platform": "linux",
+    "python": "3.11.18",
+    "xarray": "2026.4.0"
+  },
+  "precision": 6,
+  "schema_version": 1,
+  "steps": {
+    "filename_formatter": {
+      "kind": "filename_formatter",
+      "parents": [
+        "seviri_WV_Upper.algorithm",
+        "seviri_WV_Upper.coverage_checker"
+      ],
+      "plugin": "geoips_fname",
+      "token": "dask:4fa6d68188361942b7f754ebc1256747"
+    },
+    "output_formatter": {
+      "kind": "output_formatter",
+      "parents": [
+        "seviri_WV_Upper.algorithm",
+        "seviri_WV_Upper.colormapper",
+        "filename_formatter"
+      ],
+      "plugin": "unprojected_image",
+      "token": "dask:dfb5f4d07cf8bd6d5acd1420e0c3e9f2"
+    },
+    "reader": {
+      "kind": "reader",
+      "parents": [],
+      "plugin": "seviri_hrit",
+      "token": "dask:18788b08dca10ffac93450ee6eadccf3"
+    },
+    "seviri_WV_Upper/algorithm": {
+      "kind": "algorithm",
+      "parents": [
+        "interpolator"
+      ],
+      "plugin": "single_channel",
+      "token": "dask:0e33a1bf3c9ee42d12877c4ebd02e14b"
+    },
+    "seviri_WV_Upper/colormapper": {
+      "kind": "colormapper",
+      "parents": [],
+      "plugin": "WV",
+      "token": "dask:01c248691c33e92209b055df78b2f8b7"
+    },
+    "seviri_WV_Upper/coverage_checker": {
+      "kind": "coverage_checker",
+      "parents": [
+        "algorithm"
+      ],
+      "plugin": "masked_arrays",
+      "token": "dask:ebeb03a163518bb505c007d1a89c2f0b"
+    },
+    "seviri_WV_Upper/interpolator": {
+      "kind": "interpolator",
+      "parents": [],
+      "plugin": "interp_nearest",
+      "token": "dask:4b8e539202e8470496a3b5059f99d41a"
+    }
+  },
+  "workflow": "seviri_wv_upper_unprojected_image"
+}

@@ -14,22 +14,22 @@
       ],
       "plugin": "mimic_TPW_CIMSS",
       "scopes": [],
-      "token": "dask:7fec9179c31f1a7ab8f58ca8091c4c5e"
+      "token": "dask:55569b616f4c6c630b95a75063438120"
     }
   },
   "env": {
     "blas": {
       "name": "scipy-openblas",
       "threads": null,
-      "version": "0.3.34.237.2"
+      "version": "0.3.31.188.0"
     },
     "byteorder": "little",
-    "dask": "2026.11.0",
+    "dask": "2026.3.0",
     "geoips": "1.20.0",
-    "numpy": "2.5.5",
+    "numpy": "2.4.6",
     "platform": "linux",
-    "python": "3.12.16",
-    "xarray": "2026.12.0"
+    "python": "3.11.18",
+    "xarray": "2026.4.0"
   },
   "precision": 6,
   "schema_version": 1,
@@ -42,7 +42,7 @@
         "mimic_TPW_CIMSS.coverage_checker"
       ],
       "plugin": "geoips_fname",
-      "token": "dask:f4ee3ff2e8979f56bea1fa2191f9f291"
+      "token": "dask:5b352d4d52660e4d86462d131d0d6d77"
     },
     "mimic_TPW_CIMSS/algorithm": {
       "kind": "algorithm",
@@ -50,13 +50,13 @@
         "interpolator"
       ],
       "plugin": "single_channel",
-      "token": "dask:6c3cf94f40f8f32d2e19396c1689e029"
+      "token": "dask:48a159679da3cfb981e54e6f1f315c85"
     },
     "mimic_TPW_CIMSS/colormapper": {
       "kind": "colormapper",
       "parents": [],
       "plugin": "matplotlib_linear_norm",
-      "token": "dask:67958e2c03a0e5fedbb021f154f28f09"
+      "token": "dask:ceb6fbb5e9daa2c4ff15fa3079a96943"
     },
     "mimic_TPW_CIMSS/coverage_checker": {
       "kind": "coverage_checker",
@@ -64,13 +64,13 @@
         "algorithm"
       ],
       "plugin": "masked_arrays",
-      "token": "dask:8928d355ff16b3054699ac0cf7b27694"
+      "token": "dask:972084906f6f3b56e4a5eef357ce917f"
     },
     "mimic_TPW_CIMSS/interpolator": {
       "kind": "interpolator",
       "parents": [],
       "plugin": "interp_gauss",
-      "token": "dask:a77f257691cbf9e4d76842246a7b3084"
+      "token": "dask:4c49b385e0ad4df0f5a01a6af4de51ca"
     },
     "output_formatter": {
       "kind": "output_formatter",
@@ -81,7 +81,7 @@
         "sector"
       ],
       "plugin": "imagery_annotated",
-      "token": "dask:3502573776c050a87c45a32f720524f5"
+      "token": "dask:53174393b5c94314614fc847d322492c"
     },
     "reader": {
       "kind": "reader",

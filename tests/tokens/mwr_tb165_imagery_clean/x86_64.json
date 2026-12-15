@@ -1,0 +1,102 @@
+{
+  "arch": {
+    "cpu": "AMD EPYC 9275F 24-Core Processor",
+    "machine": "x86_64",
+    "set": "x86_64",
+    "vendor": "AuthenticAMD"
+  },
+  "containers": {
+    "mwr_TB165": {
+      "kind": "workflow",
+      "parents": [
+        "sector",
+        "reader"
+      ],
+      "plugin": "mwr_TB165",
+      "scopes": [],
+      "token": "dask:1709a83dbb94375d5a31ff0db15cd30b"
+    }
+  },
+  "env": {
+    "blas": {
+      "name": "scipy-openblas",
+      "threads": null,
+      "version": "0.3.31.188.0"
+    },
+    "byteorder": "little",
+    "dask": "2026.3.0",
+    "geoips": "1.20.0",
+    "numpy": "2.4.6",
+    "platform": "linux",
+    "python": "3.11.18",
+    "xarray": "2026.4.0"
+  },
+  "precision": 6,
+  "schema_version": 1,
+  "steps": {
+    "filename_formatter": {
+      "kind": "filename_formatter",
+      "parents": [
+        "mwr_TB165.algorithm",
+        "sector",
+        "mwr_TB165.coverage_checker"
+      ],
+      "plugin": "geoips_fname",
+      "token": "dask:b56f443e57fa4a9cdea06bb0e8f1c6c4"
+    },
+    "mwr_TB165/algorithm": {
+      "kind": "algorithm",
+      "parents": [
+        "interpolator"
+      ],
+      "plugin": "single_channel",
+      "token": "dask:06042ce25a8cc4fcc019d5b255543602"
+    },
+    "mwr_TB165/colormapper": {
+      "kind": "colormapper",
+      "parents": [],
+      "plugin": "pmw_150H",
+      "token": "dask:d920b27f21dfd3f0636cbeb4a43a660e"
+    },
+    "mwr_TB165/coverage_checker": {
+      "kind": "coverage_checker",
+      "parents": [
+        "algorithm"
+      ],
+      "plugin": "masked_arrays",
+      "token": "dask:22e5379c15943900af53d9db95093d0f"
+    },
+    "mwr_TB165/interpolator": {
+      "kind": "interpolator",
+      "parents": [],
+      "plugin": "interp_gauss",
+      "token": "dask:eb13b02f630707d28140dc5186e12918"
+    },
+    "output_formatter": {
+      "kind": "output_formatter",
+      "parents": [
+        "mwr_TB165.algorithm",
+        "mwr_TB165.colormapper",
+        "filename_formatter",
+        "sector"
+      ],
+      "plugin": "imagery_clean",
+      "token": "dask:6ee5841ed90f6a6668149949621019cf"
+    },
+    "reader": {
+      "kind": "reader",
+      "parents": [
+        "sector"
+      ],
+      "plugin": "aws_netcdf",
+      "token": "dask:614a92e12fc1270622af391de0f38cc1"
+    },
+    "sector": {
+      "kind": "sector",
+      "parents": [],
+      "plugin": "global_cylindrical",
+      "token": "dask:052de856baf24307698ac5b5ea16208c"
+    }
+  },
+  "workflow": "mwr_tb165_imagery_clean"
+}

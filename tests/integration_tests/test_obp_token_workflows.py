@@ -41,10 +41,6 @@ KNOWN_FAILURES = {
     "output_checker": _CHECKER,
     "smap_awips_netcdf": _NO_GOLDEN,
     "test_workflow": _CHECKER,
-    "viirs_static_visible_imagery_clean": (
-        "#1552: stale golden output (legacy single_source matches OBP output; "
-        "differs from golden in 28088 px, 5069 over threshold)"
-    ),
     "viirsclearnight_night_vis_ir_geoips1_imagery_annotated": _NO_GOLDEN,
 }
 assert KNOWN_FAILURES.keys() <= set(TEST_WORKFLOWS), "stale KNOWN_FAILURES entry"

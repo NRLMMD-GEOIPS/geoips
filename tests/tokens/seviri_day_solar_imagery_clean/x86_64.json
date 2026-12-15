@@ -14,22 +14,22 @@
       ],
       "plugin": "seviri_Day_Solar",
       "scopes": [],
-      "token": "dask:a28a1e1654fc8c349c0a65050b053bf2"
+      "token": "dask:e94a170ca5437607032cec5389c465ed"
     }
   },
   "env": {
     "blas": {
       "name": "scipy-openblas",
       "threads": null,
-      "version": "0.3.34.237.2"
+      "version": "0.3.31.188.0"
     },
     "byteorder": "little",
-    "dask": "2026.11.0",
+    "dask": "2026.3.0",
     "geoips": "1.20.0",
-    "numpy": "2.5.5",
+    "numpy": "2.4.6",
     "platform": "linux",
-    "python": "3.12.16",
-    "xarray": "2026.12.0"
+    "python": "3.11.18",
+    "xarray": "2026.4.0"
   },
   "precision": 6,
   "schema_version": 1,
@@ -42,7 +42,7 @@
         "seviri_Day_Solar.coverage_checker"
       ],
       "plugin": "geoips_fname",
-      "token": "dask:7d7d3bc94c28b737a5db0be70609a034"
+      "token": "dask:c73895859e3a592c1e3fafee48c661d3"
     },
     "output_formatter": {
       "kind": "output_formatter",
@@ -53,7 +53,7 @@
         "sector"
       ],
       "plugin": "imagery_clean",
-      "token": "dask:e979143a63817e140d086595679f534c"
+      "token": "dask:1b4fda662b542d7a74eb70af16f6b4fa"
     },
     "reader": {
       "kind": "reader",
@@ -75,13 +75,13 @@
         "interpolator"
       ],
       "plugin": "Day_Solar",
-      "token": "dask:57857d659ad63b599789a5d44434a5ad"
+      "token": "dask:c0c255f6e409b8e706846577506d1e92"
     },
     "seviri_Day_Solar/colormapper": {
       "kind": "colormapper",
       "parents": [],
       "plugin": "cmap_rgb",
-      "token": "dask:acab92f64a634348fd7d404989baa906"
+      "token": "dask:7764bfbca3171b7af557e9e748a353f9"
     },
     "seviri_Day_Solar/coverage_checker": {
       "kind": "coverage_checker",
@@ -89,13 +89,13 @@
         "algorithm"
       ],
       "plugin": "rgba",
-      "token": "dask:effde48dca0b9088e329080d18b727f4"
+      "token": "dask:8f0d3b651484690118bbb960aac25d7a"
     },
     "seviri_Day_Solar/interpolator": {
       "kind": "interpolator",
       "parents": [],
       "plugin": "interp_nearest",
-      "token": "dask:25b462782309695acfc4787b333f8720"
+      "token": "dask:81c8fd6562638a1b934dc327da79bbe8"
     }
   },
   "workflow": "seviri_day_solar_imagery_clean"

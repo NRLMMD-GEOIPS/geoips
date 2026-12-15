@@ -1,0 +1,100 @@
+{
+  "arch": {
+    "cpu": "AMD EPYC 9275F 24-Core Processor",
+    "machine": "x86_64",
+    "set": "x86_64",
+    "vendor": "AuthenticAMD"
+  },
+  "containers": {
+    "fci_Visible": {
+      "kind": "workflow",
+      "parents": [
+        "sector",
+        "reader"
+      ],
+      "plugin": "fci_Visible",
+      "scopes": [],
+      "token": "dask:21fd7a6fbd92544597944dd91f00f6fc"
+    }
+  },
+  "env": {
+    "blas": {
+      "name": "scipy-openblas",
+      "threads": null,
+      "version": "0.3.31.188.0"
+    },
+    "byteorder": "little",
+    "dask": "2026.3.0",
+    "geoips": "1.20.0",
+    "numpy": "2.4.6",
+    "platform": "linux",
+    "python": "3.11.18",
+    "xarray": "2026.4.0"
+  },
+  "precision": 6,
+  "schema_version": 1,
+  "steps": {
+    "fci_Visible/algorithm": {
+      "kind": "algorithm",
+      "parents": [
+        "interpolator"
+      ],
+      "plugin": "single_channel",
+      "token": "dask:21928090c7a9016fa2f5f81fd9408faa"
+    },
+    "fci_Visible/colormapper": {
+      "kind": "colormapper",
+      "parents": [],
+      "plugin": "matplotlib_linear_norm",
+      "token": "dask:5ae8d01ed9829b97010fb884b1ae461e"
+    },
+    "fci_Visible/coverage_checker": {
+      "kind": "coverage_checker",
+      "parents": [
+        "algorithm"
+      ],
+      "plugin": "masked_arrays",
+      "token": "dask:73030de59f2c39b154776d46d1fc0822"
+    },
+    "fci_Visible/interpolator": {
+      "kind": "interpolator",
+      "parents": [],
+      "plugin": "interp_nearest",
+      "token": "dask:74eb52cfa2adadf4f6c85c8913c8df0b"
+    },
+    "filename_formatter": {
+      "kind": "filename_formatter",
+      "parents": [
+        "fci_Visible.algorithm",
+        "sector",
+        "fci_Visible.coverage_checker"
+      ],
+      "plugin": "geoips_fname",
+      "token": "dask:6a9f76071c2df86dd10abafc89468baa"
+    },
+    "output_formatter": {
+      "kind": "output_formatter",
+      "parents": [
+        "fci_Visible.algorithm",
+        "fci_Visible.colormapper",
+        "filename_formatter",
+        "sector"
+      ],
+      "plugin": "imagery_annotated",
+      "token": "dask:1370f5ed2426a6f75114dbf37018df38"
+    },
+    "reader": {
+      "kind": "reader",
+      "parents": [],
+      "plugin": "fci_netcdf",
+      "token": "dask:de0058fd71bfebaa42148a23756aa509"
+    },
+    "sector": {
+      "kind": "sector",
+      "parents": [],
+      "plugin": "global_cylindrical",
+      "token": "dask:64811a2d7ad124021efac73eeea96889"
+    }
+  },
+  "workflow": "fci_static_visible_imagery_annotated"
+}

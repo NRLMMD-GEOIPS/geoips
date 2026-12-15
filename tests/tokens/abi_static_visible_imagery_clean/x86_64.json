@@ -1,0 +1,102 @@
+{
+  "arch": {
+    "cpu": "AMD EPYC 9275F 24-Core Processor",
+    "machine": "x86_64",
+    "set": "x86_64",
+    "vendor": "AuthenticAMD"
+  },
+  "containers": {
+    "abi_Visible": {
+      "kind": "workflow",
+      "parents": [
+        "sector",
+        "reader"
+      ],
+      "plugin": "abi_Visible",
+      "scopes": [],
+      "token": "dask:4c1edcebc601a422422045be6fc428ac"
+    }
+  },
+  "env": {
+    "blas": {
+      "name": "scipy-openblas",
+      "threads": null,
+      "version": "0.3.31.188.0"
+    },
+    "byteorder": "little",
+    "dask": "2026.3.0",
+    "geoips": "1.20.0",
+    "numpy": "2.4.6",
+    "platform": "linux",
+    "python": "3.11.18",
+    "xarray": "2026.4.0"
+  },
+  "precision": 6,
+  "schema_version": 1,
+  "steps": {
+    "abi_Visible/algorithm": {
+      "kind": "algorithm",
+      "parents": [
+        "interpolator"
+      ],
+      "plugin": "single_channel",
+      "token": "dask:87d11bc7680d03e1eaf4679ae227eede"
+    },
+    "abi_Visible/colormapper": {
+      "kind": "colormapper",
+      "parents": [],
+      "plugin": "matplotlib_linear_norm",
+      "token": "dask:2a51aae550bff7e8e1c30716ddc51b57"
+    },
+    "abi_Visible/coverage_checker": {
+      "kind": "coverage_checker",
+      "parents": [
+        "algorithm"
+      ],
+      "plugin": "masked_arrays",
+      "token": "dask:95d9055316ce16fe520064a795a273cd"
+    },
+    "abi_Visible/interpolator": {
+      "kind": "interpolator",
+      "parents": [],
+      "plugin": "interp_nearest",
+      "token": "dask:a2657fcc426f4c6aa3e368c9da6da21d"
+    },
+    "filename_formatter": {
+      "kind": "filename_formatter",
+      "parents": [
+        "abi_Visible.algorithm",
+        "sector",
+        "abi_Visible.coverage_checker"
+      ],
+      "plugin": "geoips_fname",
+      "token": "dask:210c4b6368162b6e5c55aab5470d1a50"
+    },
+    "output_formatter": {
+      "kind": "output_formatter",
+      "parents": [
+        "abi_Visible.algorithm",
+        "abi_Visible.colormapper",
+        "filename_formatter",
+        "sector"
+      ],
+      "plugin": "imagery_clean",
+      "token": "dask:0159d04951aaa7768030d6df377005e4"
+    },
+    "reader": {
+      "kind": "reader",
+      "parents": [
+        "sector"
+      ],
+      "plugin": "abi_netcdf",
+      "token": "dask:6d1621fae782b7545d0d3aff6417dc14"
+    },
+    "sector": {
+      "kind": "sector",
+      "parents": [],
+      "plugin": "test_goeseast_eqc_3km_landocean",
+      "token": "dask:e2b9d3730c7c6a41b42aad3617cea380"
+    }
+  },
+  "workflow": "abi_static_visible_imagery_clean"
+}

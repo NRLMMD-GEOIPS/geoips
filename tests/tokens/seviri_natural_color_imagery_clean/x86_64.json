@@ -14,22 +14,22 @@
       ],
       "plugin": "seviri_Natural_Color",
       "scopes": [],
-      "token": "dask:ffc7c12c91eaaabb2d28f0a09ecbc5f3"
+      "token": "dask:867cea729be337e8180606a799cb7b80"
     }
   },
   "env": {
     "blas": {
       "name": "scipy-openblas",
       "threads": null,
-      "version": "0.3.34.237.2"
+      "version": "0.3.31.188.0"
     },
     "byteorder": "little",
-    "dask": "2026.11.0",
+    "dask": "2026.3.0",
     "geoips": "1.20.0",
-    "numpy": "2.5.5",
+    "numpy": "2.4.6",
     "platform": "linux",
-    "python": "3.12.16",
-    "xarray": "2026.12.0"
+    "python": "3.11.18",
+    "xarray": "2026.4.0"
   },
   "precision": 6,
   "schema_version": 1,
@@ -42,7 +42,7 @@
         "seviri_Natural_Color.coverage_checker"
       ],
       "plugin": "geoips_fname",
-      "token": "dask:a5bbf2aaf5e482ce0101cc64c8374d4c"
+      "token": "dask:00ea5b9461375059f5dd14dbe0eec350"
     },
     "output_formatter": {
       "kind": "output_formatter",
@@ -53,7 +53,7 @@
         "sector"
       ],
       "plugin": "imagery_clean",
-      "token": "dask:bebda58d1889ec2a25b2f8c9d6988c9c"
+      "token": "dask:c87a6834931b6dbd56c0dbd30d66e01c"
     },
     "reader": {
       "kind": "reader",
@@ -75,13 +75,13 @@
         "interpolator"
       ],
       "plugin": "Natural_Color",
-      "token": "dask:c8ad93704acea8b32e204774c3f7c9b1"
+      "token": "dask:fa315eccea4682c65db8c5ca5dd08451"
     },
     "seviri_Natural_Color/colormapper": {
       "kind": "colormapper",
       "parents": [],
       "plugin": "cmap_rgb",
-      "token": "dask:acab92f64a634348fd7d404989baa906"
+      "token": "dask:721c4927aaa77d1345da62597383d1e8"
     },
     "seviri_Natural_Color/coverage_checker": {
       "kind": "coverage_checker",
@@ -89,13 +89,13 @@
         "algorithm"
       ],
       "plugin": "rgba",
-      "token": "dask:0560ced6d0e571d18f33540eaf5b5c6b"
+      "token": "dask:d32e43a4b7f3d25a7001bb6ce07452aa"
     },
     "seviri_Natural_Color/interpolator": {
       "kind": "interpolator",
       "parents": [],
       "plugin": "interp_nearest",
-      "token": "dask:419cb26bf615cc0afaacfdabc3b822a4"
+      "token": "dask:293e6abe62781d468a14586f5df740f1"
     }
   },
   "workflow": "seviri_natural_color_imagery_clean"

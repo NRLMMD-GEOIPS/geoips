@@ -14,22 +14,22 @@
       ],
       "plugin": "abi_Infrared",
       "scopes": [],
-      "token": "dask:f574668d773276be19aa886b759c54d1"
+      "token": "dask:ba65ff5e38ac624e00e215d7907bd237"
     }
   },
   "env": {
     "blas": {
       "name": "scipy-openblas",
       "threads": null,
-      "version": "0.3.34.237.2"
+      "version": "0.3.31.188.0"
     },
     "byteorder": "little",
-    "dask": "2026.11.0",
+    "dask": "2026.3.0",
     "geoips": "1.20.0",
-    "numpy": "2.5.5",
+    "numpy": "2.4.6",
     "platform": "linux",
-    "python": "3.12.16",
-    "xarray": "2026.12.0"
+    "python": "3.11.18",
+    "xarray": "2026.4.0"
   },
   "precision": 6,
   "schema_version": 1,
@@ -40,13 +40,13 @@
         "interpolator"
       ],
       "plugin": "single_channel",
-      "token": "dask:2fe47aabb53c9fbf8395764f5878b626"
+      "token": "dask:6ef3c4bf4023644a0b38e10ce40c2c59"
     },
     "abi_Infrared/colormapper": {
       "kind": "colormapper",
       "parents": [],
       "plugin": "Infrared",
-      "token": "dask:e6869a17286f6109a9ce7867fc5fef50"
+      "token": "dask:9f6d5e39ecaa34f3cc0c2ecfab8cc3f4"
     },
     "abi_Infrared/coverage_checker": {
       "kind": "coverage_checker",
@@ -54,13 +54,13 @@
         "algorithm"
       ],
       "plugin": "masked_arrays",
-      "token": "dask:6e84534c845cf78bbc10c69bf8795a8d"
+      "token": "dask:b8253ee5eebe1250e07b313c2d4f86bf"
     },
     "abi_Infrared/interpolator": {
       "kind": "interpolator",
       "parents": [],
       "plugin": "interp_nearest",
-      "token": "dask:9221b9d279bad9db52d00b0eab4155e6"
+      "token": "dask:a0689f10374adb71aa461093bd96c75b"
     },
     "check_coverage": {
       "kind": "coverage_checker",
@@ -69,7 +69,7 @@
         "sector"
       ],
       "plugin": "masked_arrays",
-      "token": "dask:17e79a16270522bf2c2ce578a7679751"
+      "token": "dask:ac5720ca01e759d5cda99de9918fdff1"
     },
     "create_filenames": {
       "kind": "filename_formatter",
@@ -79,7 +79,7 @@
         "check_coverage"
       ],
       "plugin": "geoips_fname",
-      "token": "dask:1e13600cfa691c68b8c21f7c3a90cc57"
+      "token": "dask:c8e7edfdec6f22630932eaad39b4256e"
     },
     "features": {
       "kind": "feature_annotator",
@@ -87,7 +87,7 @@
         "gridlines"
       ],
       "plugin": "default",
-      "token": "dask:abe4f20d9d3a9ee0e31de5b14bb04bbb"
+      "token": "dask:786733e0ce6c101654d94a57c82ee262"
     },
     "gridlines": {
       "kind": "gridline_annotator",
@@ -95,7 +95,7 @@
         "abi_Infrared"
       ],
       "plugin": "default",
-      "token": "dask:3b383797dec16ee1b4aeb34a1f9c92ec"
+      "token": "dask:c7586c41dc73e1fb48f4ee9b6a0bfed2"
     },
     "output_formatter": {
       "kind": "output_formatter",
@@ -108,7 +108,7 @@
         "sector"
       ],
       "plugin": "imagery_clean",
-      "token": "dask:7df01a89d3a14533b44c50c57d9d86c8"
+      "token": "dask:ca05855e92419f9e85002bf76689d3a0"
     },
     "reader": {
       "kind": "reader",

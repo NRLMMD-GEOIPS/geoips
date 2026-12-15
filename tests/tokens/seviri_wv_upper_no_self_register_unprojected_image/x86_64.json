@@ -13,22 +13,22 @@
       ],
       "plugin": "seviri_WV_Upper_No_SR",
       "scopes": [],
-      "token": "dask:4184fef944e6c3d17fabc1b4414e6935"
+      "token": "dask:d9b00991968ea151c3f4f9cbb9b0038c"
     }
   },
   "env": {
     "blas": {
       "name": "scipy-openblas",
       "threads": null,
-      "version": "0.3.34.237.2"
+      "version": "0.3.31.188.0"
     },
     "byteorder": "little",
-    "dask": "2026.11.0",
+    "dask": "2026.3.0",
     "geoips": "1.20.0",
-    "numpy": "2.5.5",
+    "numpy": "2.4.6",
     "platform": "linux",
-    "python": "3.12.16",
-    "xarray": "2026.12.0"
+    "python": "3.11.18",
+    "xarray": "2026.4.0"
   },
   "precision": 6,
   "schema_version": 1,
@@ -40,7 +40,7 @@
         "seviri_WV_Upper_No_SR.coverage_checker"
       ],
       "plugin": "basic_fname",
-      "token": "dask:f01b26a9fb25707d83b8811d2d99de17"
+      "token": "dask:2808d549c7caf36568f3db2ca95b8815"
     },
     "output_formatter": {
       "kind": "output_formatter",
@@ -50,7 +50,7 @@
         "filename_formatter"
       ],
       "plugin": "unprojected_image",
-      "token": "dask:59906e2ba9c86b40543f5a96d425cbd8"
+      "token": "dask:9961b3d387460362c0deac6feb076008"
     },
     "reader": {
       "kind": "reader",
@@ -62,7 +62,7 @@
       "kind": "algorithm",
       "parents": [],
       "plugin": "single_channel",
-      "token": "dask:a3924a7b4a21491572b1110785ebbf54"
+      "token": "dask:dfb32853f5eca022dfe5719b9672894c"
     },
     "seviri_WV_Upper_No_SR/colormapper": {
       "kind": "colormapper",
@@ -70,7 +70,7 @@
         "algorithm"
       ],
       "plugin": "WV",
-      "token": "dask:78ced9a55d3a994345a1af2da3786b5e"
+      "token": "dask:2b2112be220857d91d544dd4abf3cf72"
     },
     "seviri_WV_Upper_No_SR/coverage_checker": {
       "kind": "coverage_checker",
@@ -78,7 +78,7 @@
         "algorithm"
       ],
       "plugin": "masked_arrays",
-      "token": "dask:c3c5628a7dc8b7fe2eacc9d064f3309d"
+      "token": "dask:1c01bae0c282dc9946cb331fdb19a42b"
     }
   },
   "workflow": "seviri_wv_upper_no_self_register_unprojected_image"
