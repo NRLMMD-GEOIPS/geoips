@@ -77,7 +77,9 @@ scipy = ">1.2"         # Base requirement, requires openblas
 # Also note, ufuncs went away 2022.06, and back 2025.3.1, impacting scat_noaa_winds_netcdf
 xarray = ">=2025.3.1"  # Base requirement
 dask = ">=2024.9.0"    # DataTree step tokens (dask.tokenize); token values change between dask releases
-cartopy = ">=0.23.0"   # No longer requires libgeos; 0.22.0 works but 0.23.0 is needed for tests to pass
+# 0.26.0 makes PlateCarree latlong, so maps no longer depend on what the process drew
+# first (https://github.com/SciTools/cartopy/pull/2653).
+cartopy = ">=0.26.0"   # Base requirement
 ephem = "*"            # Required for overpass predictor
 h5py = "*"             # hdf5 readers (GMI)
 isodate = "*"          # Required for overpass predictor
