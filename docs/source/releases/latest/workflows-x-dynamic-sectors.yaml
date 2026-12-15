@@ -13,6 +13,7 @@ enhancement:
       - geoips/plugins/yaml/workflows/unit_tests/dynamic_sectors.yaml
       - geoips/pydantic_models/v1/dynamic_sectors.py
       - geoips/pydantic_models/v1/scaffolds.py
+      - tests/unit_tests/plugins/yaml/dynamic_sectors/test_dynamic_sectors.py
     modified:
       - geoips/commandline/ancillary_info/alias_mapping.yaml
       - geoips/commandline/ancillary_info/cmd_instructions.yaml
