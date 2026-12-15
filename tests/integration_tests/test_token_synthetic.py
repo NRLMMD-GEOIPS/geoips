@@ -95,8 +95,10 @@ def patch_plugin_registry():
 
 @functools.cache
 def products():
-    """Return all products, then all product defaults, in a stable order.
+    """Return geoips products, then geoips product defaults, in a stable order.
 
+    Only geoips's own, like ``CASES``: a plugin package's product would change a
+    case's arguments, and so its token, depending on what is installed.
     Cached: loading them validates every product YAML (~3 s).
     """
     return [
@@ -105,6 +107,7 @@ def products():
         for prod in sorted(
             iface.get_plugins(), key=lambda p: (p.get("source_names") or [], p["name"])
         )
+        if prod.get("package") == "geoips"
     ]
 
 
