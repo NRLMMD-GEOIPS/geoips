@@ -333,6 +333,56 @@ pytest -m token --update-tokens
 - Missing test data fails the test unless `--no-fail-on-missing-data` is
   given, in which case the test xfails.
 - `GEOIPS_TOKEN_DIR` points golden reads and writes at another directory.
+- `--full-test-policy always` runs every output check even when tokens match,
+  as in `geoips test workflow`; `on_token_mismatch` overrides `always` in the
+  workflow YAML.
+
+## Continuous integration
+
+`.github/workflows/integ_test.yaml` runs the integration suites in the GeoIPS
+Docker image through `reusable-ci.yaml` in
+[geoips_ci](https://github.com/NRLMMD-GEOIPS/geoips_ci).
+
+| Job | Runner | Runs |
+| --- | --- | --- |
+| `integ-test (editable=true)` | `self-hosted`, arch set `x86_64` | Ready pull requests, manual runs, nightly at 07:00 UTC. |
+| `integ-test (arm)` | Repository variable `ARM_RUNNER`, arch set `arm` | The same events, only while `ARM_RUNNER` is set. |
+
+- Pull request runs keep each workflow's `full_test_policy`, so output checks
+  run only where step tokens differ from the goldens. The nightly run passes
+  `--full-test-policy always`, so every output check runs on each architecture
+  set at least once a day.
+- The nightly run also checks determinism: it runs `pytest -m token` 5 more
+  times (`token_determinism_runs`), each with fresh outputs and
+  `GEOIPS_UPDATE_TOKENS=1` writing manifests to its own `GEOIPS_TOKEN_DIR`, and
+  fails if any run's manifests differ from the first run's.
+- The smoke test fails when `detect_arch_set()` in the image does not return
+  the job's arch set, so a job never compares against another set's goldens.
+- CI never writes goldens: `$CI` is set in the test containers, so
+  `--update-tokens` is refused. The determinism runs unset it only to write
+  into their scratch token directories.
+- Each integration suite writes a JUnit report and prints its 20 slowest
+  tests. The job summary lists each suite's test count, failures and wall
+  time, and the 10 slowest tests. The reports are in the
+  `integration-reports` artifact; jobs on any runner other than `self-hosted`
+  add `-<runner>` to their artifact names.
+
+### Adding an architecture set
+
+1. If the set is new, map its `platform.machine()` names to it in
+   `detect_arch_set()` and add it to `ARCH_SETS`
+   (`geoips/utils/types/architecture.py`).
+2. On a developer machine of that set, write its goldens with
+   `pytest -m token --update-tokens` and commit
+   `tests/tokens/<workflow>/<arch set>.json`.
+3. Register a self-hosted runner of that architecture with Docker and the
+   test data, and give it a label. The base image (`geoips_image` input of
+   `reusable-ci.yaml`) must have a build for that architecture.
+4. For `arm`, set the repository variable `ARM_RUNNER` to the runner's label.
+   For another set, copy the `integ-test-arm` job with its own `runner` and
+   `arch_set`.
+5. To require the job on pull requests, add its check (for example
+   `integ-test (arm) / ci`) to the branch protection rules.
 
 ## Adding a workflow or plugin case
 
