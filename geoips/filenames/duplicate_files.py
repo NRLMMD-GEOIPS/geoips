@@ -21,7 +21,7 @@ import geoips.utils.paths
 @deprecated(
     """
     Component: data_manipulations Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.paths instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -56,7 +56,7 @@ def remove_duplicates(fnames, remove_files=False):
 deprecation.deprecate_module(
     """
     Component: filenames Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Use geoips.utils.paths instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0

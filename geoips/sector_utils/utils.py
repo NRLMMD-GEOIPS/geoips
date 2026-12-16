@@ -12,7 +12,7 @@ SECTOR_INFO_ATTRS = deprecation.deprecate_instance(
     geoips.utils.sectors.general.SECTOR_INFO_ATTRS,
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.general instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -24,7 +24,7 @@ SECTOR_INFO_ATTRS = deprecation.deprecate_instance(
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.general instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -57,7 +57,7 @@ def set_text_area_def(xarray_obj, area_def):
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.general instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -100,7 +100,7 @@ def check_center_coverage(
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.general instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -118,7 +118,7 @@ def copy_sector_info(src_area_def, dest_area_def):
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.general instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -152,7 +152,7 @@ def set_tc_coverage_check_area_def(area_def, width_degrees=8, height_degrees=8):
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.general instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -179,7 +179,7 @@ def get_max_lat(lats):
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.general instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -206,7 +206,7 @@ def get_min_lat(lats):
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.general instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -233,7 +233,7 @@ def get_min_lon(lons):
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.general instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -260,7 +260,7 @@ def get_max_lon(lons):
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.general instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -276,7 +276,7 @@ def get_lat_center(lats):
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.general instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -292,7 +292,7 @@ def get_lon_center(lons):
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.general instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -343,7 +343,7 @@ def get_trackfile_area_defs(
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.general instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -376,7 +376,7 @@ def get_static_area_defs_for_xarray(xarray_obj, sectorlist):
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.general instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -432,7 +432,7 @@ def get_tc_area_defs_for_xarray(
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.general instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -450,7 +450,7 @@ def is_requested_aid_type(area_def, allowed_aid_types=None):
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.general instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -472,7 +472,7 @@ def storm_locations_match(area_def, other_area_def):
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.general instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -496,7 +496,7 @@ def remove_duplicate_storm_positions_and_unsupported_aid_types(
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.general instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -515,7 +515,7 @@ def filter_area_defs_actual_time(area_defs, actual_datetime):
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.general instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -546,7 +546,7 @@ def get_sectors_from_yamls(sector_list):
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.general instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -580,7 +580,7 @@ def create_areadefinition_from_yaml(yamlfile, sector):
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.general instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -613,7 +613,7 @@ def is_sector_type(area_def, sector_type_str):
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.general instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -640,7 +640,7 @@ def is_dynamic_sector(area_def):
 deprecation.deprecate_module(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Use geoips.utils.sectors.general instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0

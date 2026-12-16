@@ -17,7 +17,7 @@ EARTH_RADIUS_METERS = deprecation.deprecate_instance(
     geoips.utils.sectors.estimate_area_extent.EARTH_RADIUS_METERS,
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.estimate_area_extent instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -29,7 +29,7 @@ EARTH_RADIUS_METERS = deprecation.deprecate_instance(
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.estimate_area_extent instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -63,7 +63,7 @@ def generateMinMaxLatLong(lat_0, lon_0, height, width, resolution):
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.estimate_area_extent instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -94,7 +94,7 @@ def haversine_distance(lat1, lon1, lat2, lon2):
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.estimate_area_extent instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -121,7 +121,7 @@ def convert_west2east(longitude):
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.estimate_area_extent instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -150,7 +150,7 @@ def center_longitude(min_longitude, max_longitude):
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.estimate_area_extent instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -190,7 +190,7 @@ def estimate_area_extent(min_lat, min_lon, max_lat, max_lon, resolution):
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.estimate_area_extent instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -232,7 +232,7 @@ AREA_DEF_TEMPLATE = deprecation.deprecate_instance(
     geoips.utils.sectors.estimate_area_extent.AREA_DEF_TEMPLATE,
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.estimate_area_extent instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -242,7 +242,7 @@ AREA_DEF_TEMPLATE = deprecation.deprecate_instance(
 deprecation.deprecate_module(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Use geoips.utils.sectors.estimate_area_extent instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0

@@ -13,7 +13,7 @@ import geoips.utils.images.matplotlib
 @deprecated(
     """
     Component: image_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.images.matplotlib instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -45,7 +45,7 @@ def percent_unmasked_rgba(rgba):
 @deprecated(
     """
     Component: image_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.images.matplotlib instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -82,7 +82,7 @@ def rgba_from_arrays(red, grn, blu, alp=None):
 @deprecated(
     """
     Component: image_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.images.matplotlib instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -114,7 +114,7 @@ def alpha_from_masked_arrays(arrays):
 @deprecated(
     """
     Component: image_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.images.matplotlib instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -162,7 +162,7 @@ def plot_overlays(
 @deprecated(
     """
     Component: image_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.images.matplotlib instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -210,7 +210,7 @@ def save_image(
 @deprecated(
     """
     Component: image_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.images.matplotlib instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -226,7 +226,7 @@ def remove_duplicates(fname, min_range):
 @deprecated(
     """
     Component: image_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.images.matplotlib instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -291,7 +291,7 @@ def get_title_string_from_objects(
 @deprecated(
     """
     Component: image_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.images.matplotlib instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -323,7 +323,7 @@ def hist_cmap(data, fig, mpl_colors_info):
 @deprecated(
     """
     Component: image_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.images.matplotlib instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -367,7 +367,7 @@ def plot_image(main_ax, data, mapobj, mpl_colors_info, zorder=None, bkgrnd_clr=N
 @deprecated(
     """
     Component: image_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.images.matplotlib instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -445,7 +445,7 @@ def create_figure_and_main_ax_and_mapobj(
 @deprecated(
     """
     Component: image_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.images.matplotlib instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -470,7 +470,7 @@ def set_fonts(figure_y_size, font_size=None):
 @deprecated(
     """
     Component: image_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.images.matplotlib instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -510,7 +510,7 @@ def set_title(ax, title_string, figure_y_size, xpos=None, ypos=None, fontsize=No
 @deprecated(
     """
     Component: image_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.images.matplotlib instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -582,7 +582,7 @@ def create_colorbar(fig, mpl_colors_info):
 deprecation.deprecate_module(
     """
     Component: image_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Use geoips.utils.images.matplotlib instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0

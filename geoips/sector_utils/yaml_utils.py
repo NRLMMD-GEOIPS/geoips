@@ -13,7 +13,7 @@ import geoips.utils.sectors.yaml
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.yaml instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -29,7 +29,7 @@ def numpy_representer(dumper, data):
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.yaml instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -45,7 +45,7 @@ def area_def_to_yamldict(area_def):
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.yaml instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -63,7 +63,7 @@ def area_def_to_yamlfile(area_def, out_fname):
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.yaml instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -101,7 +101,7 @@ def write_yamldict(yamldict, out_fname, force=False, replace_geoips_paths=False)
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.yaml instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -124,7 +124,7 @@ def add_dynamic_datetime_to_yamldict(
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.yaml instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -148,7 +148,7 @@ def add_description_to_yamldict(
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.yaml instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -167,7 +167,7 @@ def add_sectorinfo_to_yamldict(yaml_dict, sectorname, sector_info_dict):
 deprecation.deprecate_module(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Use geoips.utils.sectors.yaml instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0

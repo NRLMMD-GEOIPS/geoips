@@ -12,7 +12,7 @@ projections_avail = deprecation.deprecate_instance(
     geoips.utils.sectors.projections.projectsion_avail,
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.tc_tracks_database instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -24,7 +24,7 @@ projections_avail = deprecation.deprecate_instance(
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.projections instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -54,7 +54,7 @@ def get_projection(name):
 deprecation.deprecate_module(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Use geoips.utils.sectors.projections instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0

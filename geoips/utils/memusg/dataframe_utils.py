@@ -18,7 +18,7 @@ from geoips.utils.memusg import dataframes
 @deprecated(
     """
     Component: memusg Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.memusg.dataframes instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -42,7 +42,7 @@ def print_stats(dframe, suite_name=" "):
 @deprecated(
     """
     Component: memusg Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.memusg.dataframes instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -73,7 +73,7 @@ def create_checkpoint_dataframe(json_data, procflow_usg):
 @deprecated(
     """
     Component: memusg Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.memusg.dataframes instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -100,7 +100,7 @@ def sort_resource_dframe(dframe):
 @deprecated(
     """
     Component: memusg Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.memusg.dataframes instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -130,7 +130,7 @@ def sort_resource_stats(resource_stats_dict, sort_platform=False):
 deprecation.deprecate_module(
     """
     Component: memusg Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Use geoips.utils.memusg.dataframes instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0

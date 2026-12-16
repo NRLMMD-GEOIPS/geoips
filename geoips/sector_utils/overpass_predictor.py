@@ -14,7 +14,7 @@ import geoips.utils.sectors.overpass_predictor
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.overpass_predictor instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -49,7 +49,7 @@ def check_tle_name_to_passed_names(tle_name, satellite_names_list):
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.overpass_predictor instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -80,7 +80,7 @@ def read_satellite_tle(tlefile, satellite_list):
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.time instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -107,7 +107,7 @@ def floor_minute(datetime_obj):
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.overpass_predictor instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -148,7 +148,7 @@ def calculate_overpass(tle, observer_lat, observer_lon, date, satellite_name):
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.overpass_predictor instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -185,7 +185,7 @@ def create_sector_observers(ll_lon, ll_lat, ur_lon, ur_lat, spacing=50):
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.overpass_predictor instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -237,7 +237,7 @@ def predict_satellite_overpass(
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.overpass_predictor instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -282,7 +282,7 @@ def predict_overpass_area_def(
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.overpass_predictor instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -334,7 +334,7 @@ def predict_overpass_yaml(
 deprecation.deprecate_module(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Use geoips.utils.sectors.overpass_predictor instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0

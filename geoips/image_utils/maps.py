@@ -16,7 +16,7 @@ GLOBAL_SECTOR_LAT_EXTENT_DEG = deprecation.deprecate_instance(
     geoips.utils.images.maps.GLOBAL_SECTOR_LAT_EXTENT_DEG,
     """
     Component: image_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.images.maps instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -28,7 +28,7 @@ GLOBAL_SECTOR_LAT_EXTENT_DEG = deprecation.deprecate_instance(
 @deprecated(
     """
     Component: image_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.images.maps instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -58,7 +58,7 @@ def ellps2axis(ellps_name):
 @deprecated(
     """
     Component: image_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.images.maps instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -86,7 +86,7 @@ def is_crs(mapobj):
 @deprecated(
     """
     Component: image_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.images.maps instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -116,7 +116,7 @@ def parallels(area_def, grid_size):
 @deprecated(
     """
     Component: image_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.images.maps instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -146,7 +146,7 @@ def meridians(area_def, grid_size):
 @deprecated(
     """
     Component: image_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.images.maps instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -176,7 +176,7 @@ def check_gridline_annotator(gridline_annotator):
 @deprecated(
     """
     Component: image_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.images.maps instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -237,7 +237,7 @@ def set_gridlines_info_dict(gridlines_info, area_def):
 @deprecated(
     """
     Component: image_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.images.maps instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -253,7 +253,7 @@ def compute_lat_auto_spacing(area_def):
 @deprecated(
     """
     Component: image_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.images.maps instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -275,7 +275,7 @@ def compute_lon_extent(area_def):
 @deprecated(
     """
     Component: image_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.images.maps instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -291,7 +291,7 @@ def compute_lon_auto_spacing(area_def):
 @deprecated(
     """
     Component: image_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.images.maps instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -325,7 +325,7 @@ def check_feature_annotator(feature_annotator):
 @deprecated(
     """
     Component: image_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.images.maps instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -366,7 +366,7 @@ def draw_features(mapobj, curr_ax, feature_annotator, zorder=None):
 @deprecated(
     """
     Component: image_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.images.maps instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -409,7 +409,7 @@ def draw_gridlines(mapobj, area_def, curr_ax, gridline_annotator, zorder=None):
 deprecation.deprecate_module(
     """
     Component: image_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Use geoips.utils.images.maps instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0

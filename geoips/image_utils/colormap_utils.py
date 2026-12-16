@@ -17,7 +17,7 @@ import geoips.utils.images.colormaps
 @deprecated(
     """
     Component: image_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.images.colormaps instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -44,7 +44,7 @@ def set_matplotlib_colors_rgb():
 @deprecated(
     """
     Component: image_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.images.colormaps instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -91,7 +91,7 @@ def set_matplotlib_colors_standard(
 @deprecated(
     """
     Component: image_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.images.colormaps instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -159,7 +159,7 @@ def set_mpl_colors_info_dict(
 @deprecated(
     """
     Component: image_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.images.colormaps instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -200,7 +200,7 @@ def from_ascii(fname, cmap_name=None, reverse=False):
 @deprecated(
     """
     Component: image_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.images.colormaps instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -275,7 +275,7 @@ def create_linear_segmented_colormap(
 deprecation.deprecate_module(
     """
     Component: image_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Use geoips.utils.images instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0

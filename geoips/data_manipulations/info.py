@@ -17,7 +17,7 @@ import geoips.utils.numeric
 @deprecated(
     """
     Component: data_manipulations Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.numeric instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -44,7 +44,7 @@ def percent_unmasked(data_array):
 @deprecated(
     """
     Component: data_manipulations Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.numeric instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -71,7 +71,7 @@ def percent_not_nan(data_array):
 deprecation.deprecate_module(
     """
     Component: data_manipulations Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Use geoips.utils.numeric instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0

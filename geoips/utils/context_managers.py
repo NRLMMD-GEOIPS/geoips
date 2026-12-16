@@ -10,7 +10,7 @@ deprecation.deprecate_module(
     """
     Component: Utilities
     Replacement: Import from geoips.utils.packages instead
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Deprecated In: 2.0.0
     Removal In: 2.2.0
     """,

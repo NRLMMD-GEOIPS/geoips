@@ -266,7 +266,7 @@ class Lexeme(str):
 deprecation.deprecate_module(
     """
     Component: Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Use Lexeme from lexeme-type instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0

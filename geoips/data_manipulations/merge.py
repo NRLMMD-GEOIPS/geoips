@@ -22,7 +22,7 @@ import geoips.utils.paths
 @deprecated(
     """
     Component: data_manipulations Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.time instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -38,7 +38,7 @@ def minrange(start_date, end_date):
 @deprecated(
     """
     Component: data_manipulations Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.time instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -58,7 +58,7 @@ def daterange(start_date, end_date):
 @deprecated(
     """
     Component: data_manipulations Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.time instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -74,7 +74,7 @@ def hourrange(start_date, end_date):
 @deprecated(
     """
     Component: data_manipulations Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.paths instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -153,7 +153,7 @@ def find_datafiles_in_range(
 @deprecated(
     """
     Component: data_manipulations Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.paths instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -242,7 +242,7 @@ def get_matching_files(
 deprecation.deprecate_module(
     """
     Component: data_manipulations Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Use geoips.utils instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0

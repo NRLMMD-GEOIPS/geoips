@@ -17,7 +17,7 @@ import geoips.utils.units
 @deprecated(
     """
     Component: data_manipulations Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.units instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -50,7 +50,7 @@ def unit_conversion(data_array, input_units=None, output_units=None):
 deprecation.deprecate_module(
     """
     Component: data_manipulations Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Use geoips.utils.units instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0

@@ -13,7 +13,7 @@ import geoips.utils.sectors.tc_tracks
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.tc_tracks instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -91,7 +91,7 @@ def create_tc_sector_info_dict(
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.tc_tracks instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -120,7 +120,7 @@ def get_tc_area_id(fields, tcyear):
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.tc_tracks instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -142,7 +142,7 @@ def get_tc_long_description(area_id, fields):
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.tc_tracks instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -160,7 +160,7 @@ def set_volc_area_def(fields, storm_name, sector_spec_template):
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.tc_tracks instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -220,7 +220,7 @@ def set_tc_area_def(
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.tc_tracks instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -257,7 +257,7 @@ def trackfile_to_area_defs(
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.tc_tracks instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -280,7 +280,7 @@ def interpolate_storm_location(interp_dt, longitudes, latitudes, synoptic_times)
 deprecation.deprecate_module(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Use geoips.utils.sectors.tc_tracks instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0

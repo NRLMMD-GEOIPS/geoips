@@ -17,7 +17,7 @@ import geoips.utils.corrections
 @deprecated(
     """
     Component: data_manipulations Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.corrections instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -56,7 +56,7 @@ def mask_day(data_array, sunzen_array, max_zenith=90):
 @deprecated(
     """
     Component: data_manipulations Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.corrections instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -94,7 +94,7 @@ def mask_night(data_array, sunzen_array, min_zenith=90):
 @deprecated(
     """
     Component: data_manipulations Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.corrections instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -127,7 +127,7 @@ def apply_gamma(data_array, gamma):
 @deprecated(
     """
     Component: data_manipulations Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.corrections instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -162,7 +162,7 @@ def apply_solar_zenith_correction(data_array, sunzen_array):
 @deprecated(
     """
     Component: data_manipulations Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.corrections instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -197,7 +197,7 @@ def apply_scale_factor(data_array, scale_factor):
 @deprecated(
     """
     Component: data_manipulations Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.corrections instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -230,7 +230,7 @@ def apply_offset(data_array, offset):
 @deprecated(
     """
     Component: data_manipulations Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.corrections instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -268,7 +268,7 @@ def apply_minimum_value(data, min_val, outbounds):
 @deprecated(
     """
     Component: data_manipulations Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.corrections instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -306,7 +306,7 @@ def apply_maximum_value(data, max_val, outbounds):
 @deprecated(
     """
     Component: data_manipulations Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.corrections instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -382,7 +382,7 @@ def apply_data_range(
 @deprecated(
     """
     Component: data_manipulations Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.corrections instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -419,7 +419,7 @@ def invert_data_range(data, min_val=None, max_val=None):
 @deprecated(
     """
     Component: data_manipulations Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.corrections instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -476,7 +476,7 @@ def normalize(data, min_val=None, max_val=None, min_bounds="crop", max_bounds="c
 @deprecated(
     """
     Component: data_manipulations Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.corrections instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -514,7 +514,7 @@ def apply_satellite_zenith_cutoff(data_array, satzen_array, satzen_angle_cutoff)
 deprecation.deprecate_module(
     """
     Component: data_manipulations Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Use geoips.utils.corrections instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0

@@ -12,7 +12,7 @@ TC_DECKS_DB = deprecation.deprecate_instance(
     geoips.utils.sectors.tc_tracks_database.TC_DECKS_DB,
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.tc_tracks_database instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -22,7 +22,7 @@ TC_DECKS_DIR = deprecation.deprecate_instance(
     geoips.utils.sectors.tc_tracks_database.TC_DECKS_DIR,
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.tc_tracks_database instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -34,7 +34,7 @@ TC_DECKS_DIR = deprecation.deprecate_instance(
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.tc_tracks_database instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -53,7 +53,7 @@ def open_tc_db(dbname=TC_DECKS_DB):
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.tc_tracks_database instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -75,7 +75,7 @@ def check_db(filenames=None, process=False):
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.tc_tracks_database instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -96,7 +96,7 @@ def update_fields(tc_trackfilename, cc, conn, process=False):
 @deprecated(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Import from geoips.utils.sectors.tc_tracks_database instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
@@ -143,7 +143,7 @@ def get_all_storms_from_db(
 deprecation.deprecate_module(
     """
     Component: sector_utils Utilities
-    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
     Replacement: Use geoips.utils.sectors.tc_tracks_database instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
