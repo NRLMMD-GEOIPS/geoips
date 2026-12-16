@@ -32,6 +32,8 @@ spec:
     reader:
       kind: reader
       name: seviri_hrit
+      arguments:
+        variables: ["B05BT"]
     seviri_WV_Upper_No_SR:
       kind: product
       name: [seviri, WV-Upper-No-SR]
@@ -49,3 +51,77 @@ spec:
         - seviri_WV_Upper_No_SR.algorithm
         - seviri_WV_Upper_No_SR.colormapper
         - filename_formatter
+
+# # # # This source code is subject to the license referenced at
+# # # # https://github.com/NRLMMD-GEOIPS.
+
+# # script migration = done
+# # product testing = done
+
+# # Default values - if you do not have this exact test case available, call with available data files / sectors.
+# # This exact test case required for valid comparisons - remove "compare_path" argument if running a different
+# # set of arguments.
+
+# apiVersion: geoips/v1
+# interface: workflows
+# family: order_based
+# name: seviri_wv_upper_no_self_register_unprojected_image
+# docstring: |
+#   SEVIRI Water Vapor Upper (no self-registration) unprojected image using MSG-3 HRIT
+#   data.
+# package: geoips
+# test:
+#   fnames: !ENV ${GEOIPS_TESTDATA_DIR}/test_data_seviri/data/20250624/1200/H-000-MSG3*
+#   outputs:
+#     output_formatter:
+#       full_test_policy: on_token_mismatch # always | never
+#       compare_path: !ENV ${GEOIPS_PACKAGES_DIR}/geoips/tests/outputs/seviri.WV-Upper.no_self_register.unprojected_image
+#       # verify this
+#       output_checker_name: image
+# spec:
+#   globals:
+#     product_name: WV-Upper-No-SR
+#     reader_defined_area_def: False
+#   steps:
+#     reader:
+#       kind: reader
+#       name: seviri_hrit
+#       arguments:
+#         variables: ["B05BT"]
+#     algorithm:
+#       kind: algorithm
+#       name: single_channel
+#       depends_on: [reader]
+#       arguments:
+#         output_data_range: [-70.0, 0.0]
+#         input_units: Kelvin
+#         output_units: celsius
+#         min_outbounds: crop
+#         max_outbounds: crop
+#         norm: False
+#         inverse: False
+#     colormapper:
+#       name: WV
+#       kind: colormapper
+#       depends_on: []
+#       arguments:
+#         data_range: [-70.0, 0.0]
+#     coverage_checker:
+#       kind: coverage_checker
+#       name: masked_arrays
+#       depends_on: [algorithm]
+#       arguments:
+#         minimum_coverage: 10
+#     filename_formatter:
+#       kind: filename_formatter
+#       name: basic_fname
+#       depends_on:
+#         - algorithm
+#         - coverage_checker
+#     output_formatter:
+#       kind: output_formatter
+#       name: unprojected_image
+#       depends_on:
+#         - algorithm
+#         - colormapper
+#         - filename_formatter

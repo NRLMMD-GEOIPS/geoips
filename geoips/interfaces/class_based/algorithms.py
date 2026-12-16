@@ -3,8 +3,11 @@
 
 """Algorithms interface class."""
 
+import xarray as xr
+
 from geoips.interfaces.base import BaseClassInterface
 from geoips.interfaces.class_based_plugin import BaseClassPlugin
+from geoips.utils.types.datatree_helpers import to_mutable_dataset
 from geoips.utils.types.family_conversions import ALGORITHM_FAMILY_CONVERSIONS
 
 
@@ -29,6 +32,8 @@ class BaseAlgorithmPlugin(BaseClassPlugin, abstract=True):
         that tree into a mutable Dataset before the base-class hook applies
         family converters. Legacy (non-OBP) inputs pass through unchanged.
         """
+        if not self.data_tree and _obp_initiated and isinstance(data, xr.DataTree):
+            data = to_mutable_dataset(data)
         return super()._pre_call(data, *args, _obp_initiated=_obp_initiated, **kwargs)
 
     def _post_call(self, data=None, *args, _obp_initiated=False, **kwargs):
