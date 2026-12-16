@@ -62,7 +62,7 @@
         "gridline_annotator"
       ],
       "plugin": "imagery_annotated",
-      "token": "dask:e64e9a3078a84b6dadddc9ab679286cf"
+      "token": "dask:4391fe95286487fe8e453f253ca8ef1e"
     },
     "reader": {
       "kind": "reader",

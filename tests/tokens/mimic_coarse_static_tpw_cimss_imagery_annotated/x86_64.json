@@ -81,7 +81,7 @@
         "sector"
       ],
       "plugin": "imagery_annotated",
-      "token": "dask:53174393b5c94314614fc847d322492c"
+      "token": "dask:fd6a7efeeba6d68d4a97dc76996136f0"
     },
     "reader": {
       "kind": "reader",

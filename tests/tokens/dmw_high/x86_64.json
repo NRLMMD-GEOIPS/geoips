@@ -67,7 +67,7 @@
         "sector"
       ],
       "plugin": "imagery_windbarbs",
-      "token": "dask:3fbf0253173c5c6c7d895bfdac8cdc8b"
+      "token": "dask:d251100b56379f3df2ac51543774b598"
     },
     "reader": {
       "kind": "reader",
