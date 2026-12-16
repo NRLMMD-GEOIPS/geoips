@@ -15,7 +15,7 @@
       ],
       "plugin": "apply_imagery_annotated",
       "scopes": [],
-      "token": "dask:e5030bf3f940ec45ba924027f7c7e920"
+      "token": "dask:603070962b7ea856865e8577c2a2c2b7"
     },
     "infrared_workflow": {
       "kind": "workflow",
@@ -49,7 +49,7 @@
       "kind": "output_formatter",
       "parents": [],
       "plugin": "imagery_annotated",
-      "token": "dask:fbe2470e65446befaff627ffd3f14be2"
+      "token": "dask:fc5fcf22dee34113628aef159658e48f"
     },
     "apply_imagery_annotated/features": {
       "kind": "feature_annotator",
