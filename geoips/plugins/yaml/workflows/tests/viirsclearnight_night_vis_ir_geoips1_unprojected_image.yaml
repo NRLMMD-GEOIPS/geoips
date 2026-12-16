@@ -16,7 +16,7 @@ docstring: |
   VIIRS Day/Night Band (DNB) clean-night visible/IR imagery workflow.
 package: geoips
 test:
-  fnames: !ENV ${GEOIPS_TESTDATA_DIR}/test_data_viirs/data/npp/20220211/131200/VNP02DNB.A2022042.1312.001.2022042183606.nc
+  fnames: !ENV ${GEOIPS_TESTDATA_DIR}/test_data_viirs/data/npp/20220211/*/*
   outputs:
     output_formatter:
       full_test_policy: on_token_mismatch # always | never
@@ -46,6 +46,8 @@ spec:
     output_formatter:
       kind: output_formatter
       name: unprojected_image
+      arguments:
+        x_size: 500
       depends_on:
         - viirs_Night_Vis_IR_GeoIPS1.algorithm
         - viirs_Night_Vis_IR_GeoIPS1.colormapper

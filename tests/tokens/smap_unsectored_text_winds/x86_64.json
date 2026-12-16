@@ -1,0 +1,51 @@
+{
+  "arch": {
+    "cpu": "AMD EPYC 9275F 24-Core Processor",
+    "machine": "x86_64",
+    "set": "x86_64",
+    "vendor": "AuthenticAMD"
+  },
+  "containers": {},
+  "env": {
+    "blas": {
+      "name": "scipy-openblas",
+      "threads": null,
+      "version": "0.3.31.188.0"
+    },
+    "byteorder": "little",
+    "dask": "2026.3.0",
+    "geoips": "1.20.0",
+    "numpy": "2.4.6",
+    "platform": "linux",
+    "python": "3.11.18",
+    "xarray": "2026.4.0"
+  },
+  "precision": 6,
+  "schema_version": 1,
+  "steps": {
+    "filename_formatter": {
+      "kind": "filename_formatter",
+      "parents": [
+        "reader"
+      ],
+      "plugin": "text_winds_full_fname",
+      "token": "dask:9882a3db1b45634a2cea6763c6beb135"
+    },
+    "output_formatter": {
+      "kind": "output_formatter",
+      "parents": [
+        "reader",
+        "filename_formatter"
+      ],
+      "plugin": "text_winds",
+      "token": "dask:ac885c8993455e462d321807839e8cce"
+    },
+    "reader": {
+      "kind": "reader",
+      "parents": [],
+      "plugin": "smap_remss_winds_netcdf",
+      "token": "dask:85a4c07c814e1686e2425988fce09c53"
+    }
+  },
+  "workflow": "smap_unsectored_text_winds"
+}

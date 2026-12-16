@@ -1,0 +1,102 @@
+{
+  "arch": {
+    "cpu": "AMD EPYC 9275F 24-Core Processor",
+    "machine": "x86_64",
+    "set": "x86_64",
+    "vendor": "AuthenticAMD"
+  },
+  "containers": {
+    "gfs_Model_WaveHeight": {
+      "kind": "workflow",
+      "parents": [
+        "sector",
+        "reader"
+      ],
+      "plugin": "gfs_Model_WaveHeight",
+      "scopes": [],
+      "token": "dask:788f6f71617b5481b78ee2d0aa5b06ed"
+    }
+  },
+  "env": {
+    "blas": {
+      "name": "scipy-openblas",
+      "threads": null,
+      "version": "0.3.31.188.0"
+    },
+    "byteorder": "little",
+    "dask": "2026.3.0",
+    "geoips": "1.20.0",
+    "numpy": "2.4.6",
+    "platform": "linux",
+    "python": "3.11.18",
+    "xarray": "2026.4.0"
+  },
+  "precision": 6,
+  "schema_version": 1,
+  "steps": {
+    "filename_formatter": {
+      "kind": "filename_formatter",
+      "parents": [
+        "gfs_Model_WaveHeight.interpolator",
+        "sector",
+        "gfs_Model_WaveHeight.coverage_checker"
+      ],
+      "plugin": "geoips_fname",
+      "token": "dask:bc15ec55ff4c7efd5f6b8d096a1536fe"
+    },
+    "gfs_Model_WaveHeight/algorithm": {
+      "kind": "algorithm",
+      "parents": [],
+      "plugin": "model_channel",
+      "token": "dask:6ada0e3fd198761fdad4eff00787a590"
+    },
+    "gfs_Model_WaveHeight/colormapper": {
+      "kind": "colormapper",
+      "parents": [],
+      "plugin": "wave_height_cmap",
+      "token": "dask:2e2b8efb90ea94505aecdfe87f8f26fe"
+    },
+    "gfs_Model_WaveHeight/coverage_checker": {
+      "kind": "coverage_checker",
+      "parents": [
+        "interpolator"
+      ],
+      "plugin": "masked_arrays",
+      "token": "dask:ff57acdcd746afd37409de247e28dabd"
+    },
+    "gfs_Model_WaveHeight/interpolator": {
+      "kind": "interpolator",
+      "parents": [
+        "algorithm"
+      ],
+      "plugin": "interp_nearest",
+      "token": "dask:112fa4bab9e4da520e6c29f9d30fdc0c"
+    },
+    "output_formatter": {
+      "kind": "output_formatter",
+      "parents": [
+        "gfs_Model_WaveHeight.interpolator",
+        "gfs_Model_WaveHeight.colormapper",
+        "filename_formatter",
+        "sector"
+      ],
+      "plugin": "imagery_clean",
+      "token": "dask:abf86e2f36b9605844ca5930f47be862"
+    },
+    "reader": {
+      "kind": "reader",
+      "parents": [
+        "sector"
+      ],
+      "plugin": "gfs_grib",
+      "token": "dask:6b8282fb5b1ed28332d3b04194a3a513"
+    },
+    "sector": {
+      "kind": "sector",
+      "parents": [],
+      "plugin": "conus",
+      "token": "dask:61a6ef5af501a6a0e324a22905522da0"
+    }
+  },
+  "workflow": "gfs_static_waveheight_imagery_clean"
+}

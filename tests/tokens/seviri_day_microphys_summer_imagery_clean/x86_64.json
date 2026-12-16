@@ -1,0 +1,102 @@
+{
+  "arch": {
+    "cpu": "AMD EPYC 9275F 24-Core Processor",
+    "machine": "x86_64",
+    "set": "x86_64",
+    "vendor": "AuthenticAMD"
+  },
+  "containers": {
+    "seviri_Day_Microphys_Summer": {
+      "kind": "workflow",
+      "parents": [
+        "sector",
+        "reader"
+      ],
+      "plugin": "seviri_Day_Microphys_Summer",
+      "scopes": [],
+      "token": "dask:c749ea8a23ce07949f9ccd394edc9661"
+    }
+  },
+  "env": {
+    "blas": {
+      "name": "scipy-openblas",
+      "threads": null,
+      "version": "0.3.31.188.0"
+    },
+    "byteorder": "little",
+    "dask": "2026.3.0",
+    "geoips": "1.20.0",
+    "numpy": "2.4.6",
+    "platform": "linux",
+    "python": "3.11.18",
+    "xarray": "2026.4.0"
+  },
+  "precision": 6,
+  "schema_version": 1,
+  "steps": {
+    "filename_formatter": {
+      "kind": "filename_formatter",
+      "parents": [
+        "seviri_Day_Microphys_Summer.algorithm",
+        "sector",
+        "seviri_Day_Microphys_Summer.coverage_checker"
+      ],
+      "plugin": "geoips_fname",
+      "token": "dask:b95804de4e451f1a808332630f8fc0b5"
+    },
+    "output_formatter": {
+      "kind": "output_formatter",
+      "parents": [
+        "seviri_Day_Microphys_Summer.algorithm",
+        "seviri_Day_Microphys_Summer.colormapper",
+        "filename_formatter",
+        "sector"
+      ],
+      "plugin": "imagery_clean",
+      "token": "dask:12098d07c2bf9590693e880856b9c6ae"
+    },
+    "reader": {
+      "kind": "reader",
+      "parents": [
+        "sector"
+      ],
+      "plugin": "seviri_hrit",
+      "token": "dask:aa87af03278ca6cc505efde0790956d9"
+    },
+    "sector": {
+      "kind": "sector",
+      "parents": [],
+      "plugin": "test_meteoeu_eqc_3km_landocean",
+      "token": "dask:132eee05b4ac9f415a78d397cbb863c5"
+    },
+    "seviri_Day_Microphys_Summer/algorithm": {
+      "kind": "algorithm",
+      "parents": [
+        "interpolator"
+      ],
+      "plugin": "Day_Microphys_Summer",
+      "token": "dask:1e1c9740b40a9ed34bcb523842f8e948"
+    },
+    "seviri_Day_Microphys_Summer/colormapper": {
+      "kind": "colormapper",
+      "parents": [],
+      "plugin": "cmap_rgb",
+      "token": "dask:1377ad87c037d3d72b4ed8e9107fb000"
+    },
+    "seviri_Day_Microphys_Summer/coverage_checker": {
+      "kind": "coverage_checker",
+      "parents": [
+        "algorithm"
+      ],
+      "plugin": "rgba",
+      "token": "dask:cec29eb0126891db5ae233b2733add91"
+    },
+    "seviri_Day_Microphys_Summer/interpolator": {
+      "kind": "interpolator",
+      "parents": [],
+      "plugin": "interp_nearest",
+      "token": "dask:605c88d76c929fc09f3919119f4030ff"
+    }
+  },
+  "workflow": "seviri_day_microphys_summer_imagery_clean"
+}

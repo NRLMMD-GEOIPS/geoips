@@ -290,16 +290,15 @@ class Workflow:
         references are unaffected (no dot to translate).
         """
         result = xr.DataTree(name="multi_input")
+        if is_entry:
+            for child_name, child in injected.items():
+                result[child_name] = child
         for dep_id in depends_on:
             if dep_id == INPUT_REF:
                 continue
             dep_node = _resolve_ref_node(tree, dep_id)
             if dep_node is not None:
                 result[dep_id.replace(".", "__")] = dep_node
-        if is_entry:
-            for child_name, child in injected.items():
-                if child_name not in result.children:
-                    result[child_name] = child
         return result
 
     def _attach_step_node(

@@ -106,3 +106,13 @@ def test_sub_workflow_entry_step_reads_input(name):
     assert annotated["apply_imagery_annotated"]["depends_on"] == ["_input"]
     base = steps["infrared_workflow"]["spec"]["steps"]
     assert base["interpolator"]["depends_on"] == ["_input", "_input"]
+
+
+def test_product_expansion_propagates_variables_and_product_name():
+    """Expanded product sub-workflows carry product variables and name."""
+    wf = workflow_plugins.get_plugin(
+        "mwr_tb165_imagery_clean", _expand=True, rebuild_registries=False
+    )
+    inner = wf["spec"]["steps"]["mwr_TB165"]["spec"]
+    assert inner["globals"]["product_name"] == "TB165"
+    assert inner["globals"]["variables"] == ["chan10", "latitude", "longitude"]

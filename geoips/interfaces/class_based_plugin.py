@@ -40,7 +40,11 @@ import xarray as xr
 
 from geoips import interfaces
 from geoips.utils.types.datatree_ditto import DataTreeDitto
-from geoips.utils.types.obp_conduits import OBP_CONDUITS
+from geoips.utils.types.obp_conduits import (
+    OBP_CONDUITS,
+    _extract_datatree_dict,
+    _extract_ds,
+)
 from geoips.utils.types.script_datatree import (
     attach_script_result,
     is_script_tree,
@@ -182,12 +186,13 @@ class BaseClassPlugin(ABC):
             if conversion_map is not None:
                 spec = conversion_map.get(self.family)
                 if spec is not None and spec.input_converter is not None:
+                    variables = kwargs.get("variables")
                     if spec.input_type is not None and not isinstance(
                         data, spec.input_type
                     ):
-                        data = spec.input_converter(data)
+                        data = spec.input_converter(data, variables=variables)
                     elif spec.input_type is None:
-                        data = spec.input_converter(data)
+                        data = spec.input_converter(data, variables=variables)
 
         return data
 
@@ -362,7 +367,7 @@ class BaseClassPlugin(ABC):
             ) from exc
 
     @staticmethod
-    def _extract_child_kwargs(data, kwargs):
+    def _extract_child_kwargs(data, kwargs, wants_dict=False, allow_rename=True):
         """Inject conduit-mapped keyword arguments from upstream DataTree children.
 
         Walks each child of *data* (a ``multi_input`` DataTree built by
@@ -373,7 +378,8 @@ class BaseClassPlugin(ABC):
         replace earlier conduit-derived values.
 
         After all conduits have been processed the legacy product-name
-        rename bridge is applied (``_apply_legacy_product_name_rename``).
+        rename bridge is applied (``_apply_legacy_product_name_rename``)
+        when *allow_rename* is true.
 
         Parameters
         ----------
@@ -383,6 +389,11 @@ class BaseClassPlugin(ABC):
         kwargs : dict
             Mutable keyword-argument dict (from step arguments).
             Conduit-injected keys are added in-place.
+        wants_dict : bool, default=False
+            Pass reader dependency children through as an ``xarray_dict``
+            instead of flattening them to a single Dataset.
+        allow_rename : bool, default=True
+            Whether to rename a generic data variable to ``product_name``.
 
         Returns
         -------
@@ -398,6 +409,9 @@ class BaseClassPlugin(ABC):
         if not children:
             return kwargs
 
+        variables = kwargs.get("variables")
+        xarray_kind = None
+
         for _child_name, child in children.items():
             pkind = (
                 str(child.ds.attrs.get("plugin_kind", ""))
@@ -408,14 +422,25 @@ class BaseClassPlugin(ABC):
             if conduit is None:
                 continue
             kwarg_name = conduit["kwarg"]
+            if pkind == "reader" and wants_dict:
+                val = _extract_datatree_dict(child)
+                if val is not None:
+                    kwargs["xarray_dict"] = val
+                continue
             if kwarg_name in explicit_kwargs:
                 continue
 
-            val = conduit["extract"](child)
+            if pkind in ("reader", "algorithm", "interpolator", "manual"):
+                val = _extract_ds(child, variables)
+            else:
+                val = conduit["extract"](child)
             if val is not None:
                 kwargs[kwarg_name] = val
+                if kwarg_name == "xarray_obj":
+                    xarray_kind = pkind
 
-        _apply_legacy_product_name_rename(kwargs)
+        if allow_rename and xarray_kind != "reader":
+            _apply_legacy_product_name_rename(kwargs)
 
         return kwargs
 
@@ -533,7 +558,17 @@ class BaseClassPlugin(ABC):
         # receive the accumulated script tree. Both use conduit extraction to
         # translate upstream child nodes into the kwargs this plugin understands.
         if _obp_initiated:
-            new_kwargs = self._extract_child_kwargs(data, new_kwargs)
+            wants_dict = "xarray_dict" in inspect.signature(self.call).parameters
+            allow_rename = getattr(self, "interface", None) in (
+                "filename_formatters",
+                "output_formatters",
+            )
+            new_kwargs = self._extract_child_kwargs(
+                data,
+                new_kwargs,
+                wants_dict=wants_dict,
+                allow_rename=allow_rename,
+            )
         if script_mode:
             # Script trees keep history. The plugin call itself should operate
             # on the current data input when one was discovered, while the
@@ -602,7 +637,9 @@ class BaseClassPlugin(ABC):
             result = self.call(*new_args, **call_kwargs)
         else:
             call_kwargs = self._call_kwargs(new_kwargs, _obp_initiated)
-            if _obp_initiated and not self._should_pass_positional_data(call_kwargs):
+            if _obp_initiated and not self._should_pass_positional_data(
+                call_kwargs, data
+            ):
                 # ``call`` has no free positional slot for the injected tree — its
                 # real input arrives via a kwarg (e.g. a colormapper's
                 # ``data_range``, a reader's ``filenames``, a conduit-injected
@@ -639,7 +676,7 @@ class BaseClassPlugin(ABC):
             )
         return data
 
-    def _should_pass_positional_data(self, call_kwargs):
+    def _should_pass_positional_data(self, call_kwargs, data=None):
         """Return True if injected ``data`` should be passed to ``call`` positionally.
 
         ``self.call`` is a bound method, so ``inspect.signature`` already drops
@@ -651,6 +688,8 @@ class BaseClassPlugin(ABC):
           unless that same name is already supplied via ``call_kwargs`` (e.g. a
           colormapper's ``data_range`` or a reader's ``filenames``), which would
           raise "multiple values for argument ...".
+        * An empty injected tree is not passed into a non-data positional
+          parameter such as a colormapper's ``data_range``.
         * Otherwise, pass positionally only if ``call`` accepts ``*args``
           (``VAR_POSITIONAL``) to absorb it.
         * A keyword-only-leading signature (``def call(self, *, x=...)``) or one
@@ -668,7 +707,17 @@ class BaseClassPlugin(ABC):
             ):
                 leading = name
         if leading is not None:
-            return leading not in call_kwargs
+            if leading in call_kwargs:
+                return False
+            if (
+                data is not None
+                and hasattr(data, "variables")
+                and not data.variables
+                and not getattr(data, "attrs", None)
+                and leading not in ("data", "xobj", "xarray_obj", "input_xarray")
+            ):
+                return False
+            return True
         return has_var_positional
 
     @staticmethod

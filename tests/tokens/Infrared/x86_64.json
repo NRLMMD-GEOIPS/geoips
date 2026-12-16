@@ -1,0 +1,87 @@
+{
+  "arch": {
+    "cpu": "AMD EPYC 9275F 24-Core Processor",
+    "machine": "x86_64",
+    "set": "x86_64",
+    "vendor": "AuthenticAMD"
+  },
+  "containers": {},
+  "env": {
+    "blas": {
+      "name": "scipy-openblas",
+      "threads": null,
+      "version": "0.3.31.188.0"
+    },
+    "byteorder": "little",
+    "dask": "2026.3.0",
+    "geoips": "1.20.0",
+    "numpy": "2.4.6",
+    "platform": "linux",
+    "python": "3.11.18",
+    "xarray": "2026.4.0"
+  },
+  "precision": 6,
+  "schema_version": 1,
+  "steps": {
+    "algorithm": {
+      "kind": "algorithm",
+      "parents": [
+        "interpolator"
+      ],
+      "plugin": "single_channel",
+      "token": "dask:37367e4ade5494c4ec837c9135eda030"
+    },
+    "colormapper": {
+      "kind": "colormapper",
+      "parents": [],
+      "plugin": "Infrared",
+      "token": "dask:e6869a17286f6109a9ce7867fc5fef50"
+    },
+    "features": {
+      "kind": "feature_annotator",
+      "parents": [],
+      "plugin": "default",
+      "token": "dask:b27c0376f5793d87784a77eed95e7970"
+    },
+    "gridlines": {
+      "kind": "gridline_annotator",
+      "parents": [],
+      "plugin": "default",
+      "token": "dask:0f1371b588554d6c43f73f045f42c252"
+    },
+    "interpolator": {
+      "kind": "interpolator",
+      "parents": [
+        "reader",
+        "sector"
+      ],
+      "plugin": "interp_nearest",
+      "token": "dask:6bdcc9c6c30981542dafe8ec75ed50be"
+    },
+    "output_formatter": {
+      "kind": "output_formatter",
+      "parents": [
+        "algorithm",
+        "colormapper",
+        "gridlines",
+        "features",
+        "sector"
+      ],
+      "plugin": "imagery_annotated",
+      "token": "dask:cd799d1765a37594a849f25f160bf076"
+    },
+    "reader": {
+      "kind": "reader",
+      "parents": [],
+      "plugin": "abi_netcdf",
+      "token": "dask:3a3eb21312103f23fe0732bccbc0fd83"
+    },
+    "sector": {
+      "kind": "sector",
+      "parents": [],
+      "plugin": "goes_east",
+      "token": "dask:00505723305ef14a48705d3a9f509f5d"
+    }
+  },
+  "workflow": "Infrared"
+}

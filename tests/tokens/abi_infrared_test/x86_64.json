@@ -1,0 +1,93 @@
+{
+  "arch": {
+    "cpu": "AMD EPYC 9275F 24-Core Processor",
+    "machine": "x86_64",
+    "set": "x86_64",
+    "vendor": "AuthenticAMD"
+  },
+  "containers": {},
+  "env": {
+    "blas": {
+      "name": "scipy-openblas",
+      "threads": null,
+      "version": "0.3.34.237.2"
+    },
+    "byteorder": "little",
+    "dask": "2026.11.0",
+    "geoips": "1.20.0",
+    "numpy": "2.5.5",
+    "platform": "linux",
+    "python": "3.12.16",
+    "xarray": "2026.12.0"
+  },
+  "precision": 6,
+  "schema_version": 1,
+  "steps": {
+    "algorithm": {
+      "kind": "algorithm",
+      "parents": [
+        "interpolator"
+      ],
+      "plugin": "single_channel",
+      "token": "dask:6f4ed2f8501dad20a07c970c438fc49f"
+    },
+    "colormapper": {
+      "kind": "colormapper",
+      "parents": [],
+      "plugin": "Infrared",
+      "token": "dask:e6869a17286f6109a9ce7867fc5fef50"
+    },
+    "coverage_checker": {
+      "kind": "coverage_checker",
+      "parents": [
+        "algorithm",
+        "sector"
+      ],
+      "plugin": "masked_arrays",
+      "token": "dask:f0fad3481ffad55fa74879c1f5b8c607"
+    },
+    "filename_formatter": {
+      "kind": "filename_formatter",
+      "parents": [
+        "algorithm",
+        "coverage_checker",
+        "sector"
+      ],
+      "plugin": "geoips_fname",
+      "token": "dask:b67f071814bd9929a69b333200691228"
+    },
+    "interpolator": {
+      "kind": "interpolator",
+      "parents": [
+        "reader",
+        "sector"
+      ],
+      "plugin": "interp_nearest",
+      "token": "dask:f49ba3fb9537def0da5076662e7dc85b"
+    },
+    "output_formatter": {
+      "kind": "output_formatter",
+      "parents": [
+        "algorithm",
+        "sector",
+        "colormapper",
+        "filename_formatter"
+      ],
+      "plugin": "imagery_clean",
+      "token": "dask:8da03c193212890a967ef705656c9033"
+    },
+    "reader": {
+      "kind": "reader",
+      "parents": [],
+      "plugin": "abi_netcdf",
+      "token": "dask:3a3eb21312103f23fe0732bccbc0fd83"
+    },
+    "sector": {
+      "kind": "sector",
+      "parents": [],
+      "plugin": "conus",
+      "token": "dask:91f605b027c217426886503e0fff9413"
+    }
+  },
+  "workflow": "abi_infrared_test"
+}

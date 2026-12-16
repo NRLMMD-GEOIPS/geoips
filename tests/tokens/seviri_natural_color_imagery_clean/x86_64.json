@@ -1,0 +1,102 @@
+{
+  "arch": {
+    "cpu": "AMD EPYC 9275F 24-Core Processor",
+    "machine": "x86_64",
+    "set": "x86_64",
+    "vendor": "AuthenticAMD"
+  },
+  "containers": {
+    "seviri_Natural_Color": {
+      "kind": "workflow",
+      "parents": [
+        "sector",
+        "reader"
+      ],
+      "plugin": "seviri_Natural_Color",
+      "scopes": [],
+      "token": "dask:867cea729be337e8180606a799cb7b80"
+    }
+  },
+  "env": {
+    "blas": {
+      "name": "scipy-openblas",
+      "threads": null,
+      "version": "0.3.31.188.0"
+    },
+    "byteorder": "little",
+    "dask": "2026.3.0",
+    "geoips": "1.20.0",
+    "numpy": "2.4.6",
+    "platform": "linux",
+    "python": "3.11.18",
+    "xarray": "2026.4.0"
+  },
+  "precision": 6,
+  "schema_version": 1,
+  "steps": {
+    "filename_formatter": {
+      "kind": "filename_formatter",
+      "parents": [
+        "seviri_Natural_Color.algorithm",
+        "sector",
+        "seviri_Natural_Color.coverage_checker"
+      ],
+      "plugin": "geoips_fname",
+      "token": "dask:00ea5b9461375059f5dd14dbe0eec350"
+    },
+    "output_formatter": {
+      "kind": "output_formatter",
+      "parents": [
+        "seviri_Natural_Color.algorithm",
+        "seviri_Natural_Color.colormapper",
+        "filename_formatter",
+        "sector"
+      ],
+      "plugin": "imagery_clean",
+      "token": "dask:c87a6834931b6dbd56c0dbd30d66e01c"
+    },
+    "reader": {
+      "kind": "reader",
+      "parents": [
+        "sector"
+      ],
+      "plugin": "seviri_hrit",
+      "token": "dask:de3e14ff86b6c654854772d03fb91e0b"
+    },
+    "sector": {
+      "kind": "sector",
+      "parents": [],
+      "plugin": "test_meteoeu_eqc_3km_landocean",
+      "token": "dask:78a8de897e54176852e2c81fadc32cd8"
+    },
+    "seviri_Natural_Color/algorithm": {
+      "kind": "algorithm",
+      "parents": [
+        "interpolator"
+      ],
+      "plugin": "Natural_Color",
+      "token": "dask:fa315eccea4682c65db8c5ca5dd08451"
+    },
+    "seviri_Natural_Color/colormapper": {
+      "kind": "colormapper",
+      "parents": [],
+      "plugin": "cmap_rgb",
+      "token": "dask:721c4927aaa77d1345da62597383d1e8"
+    },
+    "seviri_Natural_Color/coverage_checker": {
+      "kind": "coverage_checker",
+      "parents": [
+        "algorithm"
+      ],
+      "plugin": "rgba",
+      "token": "dask:d32e43a4b7f3d25a7001bb6ce07452aa"
+    },
+    "seviri_Natural_Color/interpolator": {
+      "kind": "interpolator",
+      "parents": [],
+      "plugin": "interp_nearest",
+      "token": "dask:293e6abe62781d468a14586f5df740f1"
+    }
+  },
+  "workflow": "seviri_natural_color_imagery_clean"
+}

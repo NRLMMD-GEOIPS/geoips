@@ -128,3 +128,38 @@ class TestDataArrayConverter:
         assert result.name == da.name
         # fully identical (values, dims, name, coords)
         xr.testing.assert_identical(result, da)
+
+
+def test_dataset_vars_to_numpy_list_uses_variables_order_and_masks():
+    """Requested variable order is kept and masks/fill values survive."""
+    from geoips.utils.types.converters import dataset_vars_to_numpy_list
+
+    ds = xr.Dataset(
+        {
+            "b": (("y", "x"), np.ma.array([[1.0, 2.0]], mask=[[0, 1]])),
+            "a": (("y", "x"), np.ma.array([[3.0, 4.0]], mask=[[1, 0]])),
+        }
+    )
+    arrays = dataset_vars_to_numpy_list(ds, variables=["a", "b"])
+    assert float(arrays[0][0, 1]) == 4.0
+    assert float(arrays[1][0, 0]) == 1.0
+    assert all(isinstance(arr, np.ma.MaskedArray) for arr in arrays)
+    assert arrays[0].mask[0, 0] and arrays[1].mask[0, 1]
+
+
+def test_to_mutable_dataset_selects_reader_child_by_variables():
+    """Multiple reader datasets pick the requested variable's dataset."""
+    from geoips.utils.types.datatree_helpers import to_mutable_dataset
+
+    root = xr.DataTree(name="multi_input")
+    reader = xr.DataTree(xr.Dataset(attrs={"source_name": "s"}), name="reader")
+    reader["one"] = xr.DataTree(
+        xr.Dataset({"a": ("x", [1, 2])}, attrs={"child": 1}), name="one"
+    )
+    reader["two"] = xr.DataTree(
+        xr.Dataset({"b": ("x", [3, 4])}, attrs={"child": 2}), name="two"
+    )
+    root["reader"] = reader
+    out = to_mutable_dataset(root, variables=["b"])
+    assert list(out.data_vars) == ["b"]
+    assert out.attrs["source_name"] == "s"

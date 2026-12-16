@@ -1,0 +1,102 @@
+{
+  "arch": {
+    "cpu": "AMD EPYC 9275F 24-Core Processor",
+    "machine": "x86_64",
+    "set": "x86_64",
+    "vendor": "AuthenticAMD"
+  },
+  "containers": {
+    "seviri_airmass": {
+      "kind": "workflow",
+      "parents": [
+        "sector",
+        "reader"
+      ],
+      "plugin": "seviri_airmass",
+      "scopes": [],
+      "token": "dask:e82422b55667679a8b59b9bc3c8e1a1f"
+    }
+  },
+  "env": {
+    "blas": {
+      "name": "scipy-openblas",
+      "threads": null,
+      "version": "0.3.31.188.0"
+    },
+    "byteorder": "little",
+    "dask": "2026.3.0",
+    "geoips": "1.20.0",
+    "numpy": "2.4.6",
+    "platform": "linux",
+    "python": "3.11.18",
+    "xarray": "2026.4.0"
+  },
+  "precision": 6,
+  "schema_version": 1,
+  "steps": {
+    "filename_formatter": {
+      "kind": "filename_formatter",
+      "parents": [
+        "seviri_airmass.algorithm",
+        "sector",
+        "seviri_airmass.coverage_checker"
+      ],
+      "plugin": "geoips_fname",
+      "token": "dask:0291fad6145b56efb7ed38e0e0ae84b9"
+    },
+    "output_formatter": {
+      "kind": "output_formatter",
+      "parents": [
+        "seviri_airmass.algorithm",
+        "seviri_airmass.colormapper",
+        "filename_formatter",
+        "sector"
+      ],
+      "plugin": "imagery_clean",
+      "token": "dask:047b849d44b6b7e5b5cf4db96ab89e8a"
+    },
+    "reader": {
+      "kind": "reader",
+      "parents": [
+        "sector"
+      ],
+      "plugin": "seviri_hrit",
+      "token": "dask:66ed3b695cdb93b13a87875cb55d325a"
+    },
+    "sector": {
+      "kind": "sector",
+      "parents": [],
+      "plugin": "test_meteoeu_eqc_3km_landocean",
+      "token": "dask:8fea63abdd72e4ef7ba644ac2659d442"
+    },
+    "seviri_airmass/algorithm": {
+      "kind": "algorithm",
+      "parents": [
+        "interpolator"
+      ],
+      "plugin": "airmass",
+      "token": "dask:ed6e60269a8a03b7993e53d1278b1ea3"
+    },
+    "seviri_airmass/colormapper": {
+      "kind": "colormapper",
+      "parents": [],
+      "plugin": "cmap_rgb",
+      "token": "dask:ed2a297e8343c78f74ab67304b3a2493"
+    },
+    "seviri_airmass/coverage_checker": {
+      "kind": "coverage_checker",
+      "parents": [
+        "algorithm"
+      ],
+      "plugin": "rgba",
+      "token": "dask:4e7b795aedc88a89dcd5cb40defb84b0"
+    },
+    "seviri_airmass/interpolator": {
+      "kind": "interpolator",
+      "parents": [],
+      "plugin": "interp_nearest",
+      "token": "dask:91f2ead5f7bc81c1e201d2f9e70482c4"
+    }
+  },
+  "workflow": "seviri_airmass_imagery_clean"
+}

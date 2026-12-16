@@ -1,0 +1,102 @@
+{
+  "arch": {
+    "cpu": "AMD EPYC 9275F 24-Core Processor",
+    "machine": "x86_64",
+    "set": "x86_64",
+    "vendor": "AuthenticAMD"
+  },
+  "containers": {
+    "seviri_Volcanic_Ash": {
+      "kind": "workflow",
+      "parents": [
+        "sector",
+        "reader"
+      ],
+      "plugin": "seviri_Volcanic_Ash",
+      "scopes": [],
+      "token": "dask:1e8fc227f3cafd8b848687c27ae69ca9"
+    }
+  },
+  "env": {
+    "blas": {
+      "name": "scipy-openblas",
+      "threads": null,
+      "version": "0.3.31.188.0"
+    },
+    "byteorder": "little",
+    "dask": "2026.3.0",
+    "geoips": "1.20.0",
+    "numpy": "2.4.6",
+    "platform": "linux",
+    "python": "3.11.18",
+    "xarray": "2026.4.0"
+  },
+  "precision": 6,
+  "schema_version": 1,
+  "steps": {
+    "filename_formatter": {
+      "kind": "filename_formatter",
+      "parents": [
+        "seviri_Volcanic_Ash.algorithm",
+        "sector",
+        "seviri_Volcanic_Ash.coverage_checker"
+      ],
+      "plugin": "geoips_fname",
+      "token": "dask:233bda521308ff1c9d7b27c32fef7f9f"
+    },
+    "output_formatter": {
+      "kind": "output_formatter",
+      "parents": [
+        "seviri_Volcanic_Ash.algorithm",
+        "seviri_Volcanic_Ash.colormapper",
+        "filename_formatter",
+        "sector"
+      ],
+      "plugin": "imagery_clean",
+      "token": "dask:552e2661a59c6cfa29cb674b045033e6"
+    },
+    "reader": {
+      "kind": "reader",
+      "parents": [
+        "sector"
+      ],
+      "plugin": "seviri_hrit",
+      "token": "dask:95a3f55b110ea22b1f0097d298c8c05f"
+    },
+    "sector": {
+      "kind": "sector",
+      "parents": [],
+      "plugin": "test_meteoeu_eqc_3km_landocean",
+      "token": "dask:22b1abfcb32715cd4b599b352da63ad3"
+    },
+    "seviri_Volcanic_Ash/algorithm": {
+      "kind": "algorithm",
+      "parents": [
+        "interpolator"
+      ],
+      "plugin": "Volcanic_Ash",
+      "token": "dask:9ff88476940dbf54b3dd1b45f081881e"
+    },
+    "seviri_Volcanic_Ash/colormapper": {
+      "kind": "colormapper",
+      "parents": [],
+      "plugin": "cmap_rgb",
+      "token": "dask:4cf86504904188e5c367df7b623bfc27"
+    },
+    "seviri_Volcanic_Ash/coverage_checker": {
+      "kind": "coverage_checker",
+      "parents": [
+        "algorithm"
+      ],
+      "plugin": "rgba",
+      "token": "dask:be31c03cb4ab67b3ef7e77fe75588a7e"
+    },
+    "seviri_Volcanic_Ash/interpolator": {
+      "kind": "interpolator",
+      "parents": [],
+      "plugin": "interp_nearest",
+      "token": "dask:5bf913f7e8f89dedecadbbdce473a83f"
+    }
+  },
+  "workflow": "seviri_volcanic_ash_imagery_clean"
+}

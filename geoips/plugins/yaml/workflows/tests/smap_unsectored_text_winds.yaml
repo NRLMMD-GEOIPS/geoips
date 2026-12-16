@@ -40,3 +40,6 @@ spec:
     output_formatter:
       kind: output_formatter
       name: text_winds
+      depends_on: [reader, filename_formatter]
+      arguments:
+        varlist: ["wind_speed_kts"]

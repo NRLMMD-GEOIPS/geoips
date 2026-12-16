@@ -47,6 +47,15 @@ spec:
     filename_formatter:
       kind: filename_formatter
       name: geoips_fname
+      depends_on:
+        - ami_absdiff_IR_BD.interpolator
+        - ami_absdiff_IR_BD.coverage_checker
+        - sector
     output_formatter:
       kind: output_formatter
       name: imagery_clean
+      depends_on:
+        - ami_absdiff_IR_BD.interpolator
+        - ami_absdiff_IR_BD.colormapper
+        - filename_formatter
+        - sector

@@ -1,0 +1,102 @@
+{
+  "arch": {
+    "cpu": "AMD EPYC 9275F 24-Core Processor",
+    "machine": "x86_64",
+    "set": "x86_64",
+    "vendor": "AuthenticAMD"
+  },
+  "containers": {
+    "ami_Infrared": {
+      "kind": "workflow",
+      "parents": [
+        "sector",
+        "reader"
+      ],
+      "plugin": "ami_Infrared",
+      "scopes": [],
+      "token": "dask:edf3232714f71cf6b6b0930baade7934"
+    }
+  },
+  "env": {
+    "blas": {
+      "name": "scipy-openblas",
+      "threads": null,
+      "version": "0.3.31.188.0"
+    },
+    "byteorder": "little",
+    "dask": "2026.3.0",
+    "geoips": "1.20.0",
+    "numpy": "2.4.6",
+    "platform": "linux",
+    "python": "3.11.18",
+    "xarray": "2026.4.0"
+  },
+  "precision": 6,
+  "schema_version": 1,
+  "steps": {
+    "ami_Infrared/algorithm": {
+      "kind": "algorithm",
+      "parents": [
+        "interpolator"
+      ],
+      "plugin": "single_channel",
+      "token": "dask:09586ce5e5ba0ad7ed03d0045b80866a"
+    },
+    "ami_Infrared/colormapper": {
+      "kind": "colormapper",
+      "parents": [],
+      "plugin": "Infrared",
+      "token": "dask:896c267e140f413dece10007f82ee55d"
+    },
+    "ami_Infrared/coverage_checker": {
+      "kind": "coverage_checker",
+      "parents": [
+        "algorithm"
+      ],
+      "plugin": "masked_arrays",
+      "token": "dask:b1a7383461ea56128754df5990c6eb3a"
+    },
+    "ami_Infrared/interpolator": {
+      "kind": "interpolator",
+      "parents": [],
+      "plugin": "interp_nearest",
+      "token": "dask:7fc443df7d48f9c512730d378840c2e0"
+    },
+    "filename_formatter": {
+      "kind": "filename_formatter",
+      "parents": [
+        "ami_Infrared.algorithm",
+        "sector",
+        "ami_Infrared.coverage_checker"
+      ],
+      "plugin": "geoips_fname",
+      "token": "dask:9a1a38cfaa46e3e5c29df6f28c5f8db1"
+    },
+    "output_formatter": {
+      "kind": "output_formatter",
+      "parents": [
+        "ami_Infrared.algorithm",
+        "ami_Infrared.colormapper",
+        "filename_formatter",
+        "sector"
+      ],
+      "plugin": "imagery_clean",
+      "token": "dask:7a076c3e4073d64db4e3b8d3234b89df"
+    },
+    "reader": {
+      "kind": "reader",
+      "parents": [
+        "sector"
+      ],
+      "plugin": "ami_netcdf",
+      "token": "dask:0b614bf7c71bfc1a8be7acb2272f0a23"
+    },
+    "sector": {
+      "kind": "sector",
+      "parents": [],
+      "plugin": "geokompsat",
+      "token": "dask:5eae5cc05a5c78fd3808dcb586b3fd87"
+    }
+  },
+  "workflow": "ami_static_infrared_imagery_clean"
+}

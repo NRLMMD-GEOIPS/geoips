@@ -1,0 +1,102 @@
+{
+  "arch": {
+    "cpu": "AMD EPYC 9275F 24-Core Processor",
+    "machine": "x86_64",
+    "set": "x86_64",
+    "vendor": "AuthenticAMD"
+  },
+  "containers": {
+    "apply_imagery_annotated": {
+      "kind": "workflow",
+      "parents": [
+        "infrared_workflow.apply_single_channel",
+        "infrared_workflow.infrared_colormap",
+        "sector"
+      ],
+      "plugin": "apply_imagery_annotated",
+      "scopes": [],
+      "token": "dask:c60493d5befc14f7757f37f391469b08"
+    },
+    "infrared_workflow": {
+      "kind": "workflow",
+      "parents": [
+        "reader",
+        "sector"
+      ],
+      "plugin": "infrared_workflow",
+      "scopes": [],
+      "token": "dask:59a8cd589919ab89b959a4f78269a00f"
+    }
+  },
+  "env": {
+    "blas": {
+      "name": "scipy-openblas",
+      "threads": null,
+      "version": "0.3.31.188.0"
+    },
+    "byteorder": "little",
+    "dask": "2026.3.0",
+    "geoips": "1.20.0",
+    "numpy": "2.4.6",
+    "platform": "linux",
+    "python": "3.11.18",
+    "xarray": "2026.4.0"
+  },
+  "precision": 6,
+  "schema_version": 1,
+  "steps": {
+    "apply_imagery_annotated/apply_imagery_annotated": {
+      "kind": "output_formatter",
+      "parents": [],
+      "plugin": "imagery_annotated",
+      "token": "dask:af3e7bdde524d5a6ea333130b2cd8834"
+    },
+    "apply_imagery_annotated/features": {
+      "kind": "feature_annotator",
+      "parents": [],
+      "plugin": "default",
+      "token": "dask:b27c0376f5793d87784a77eed95e7970"
+    },
+    "apply_imagery_annotated/gridlines": {
+      "kind": "gridline_annotator",
+      "parents": [],
+      "plugin": "default",
+      "token": "dask:0f1371b588554d6c43f73f045f42c252"
+    },
+    "infrared_workflow/apply_single_channel": {
+      "kind": "algorithm",
+      "parents": [
+        "interpolator"
+      ],
+      "plugin": "single_channel",
+      "token": "dask:39e98dfb73204e06f745b5e79bdc6e44"
+    },
+    "infrared_workflow/infrared_colormap": {
+      "kind": "colormapper",
+      "parents": [],
+      "plugin": "Infrared",
+      "token": "dask:581cb5113642207953ba35ce7445f366"
+    },
+    "infrared_workflow/interpolator": {
+      "kind": "interpolator",
+      "parents": [],
+      "plugin": "interp_nearest",
+      "token": "dask:cf53fee431e7583d17bcf41b3f45861b"
+    },
+    "reader": {
+      "kind": "reader",
+      "parents": [],
+      "plugin": "abi_netcdf",
+      "token": "dask:3a3eb21312103f23fe0732bccbc0fd83"
+    },
+    "sector": {
+      "kind": "sector",
+      "parents": [
+        "reader"
+      ],
+      "plugin": "goes_east",
+      "token": "dask:3a46d54d0a48946045f55fc56bf3a6cf"
+    }
+  },
+  "workflow": "ABI-Infrared"
+}

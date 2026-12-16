@@ -809,7 +809,20 @@ class WorkflowSpecModel(FrozenModel):
         steps = {}
         family = plugin.get("family")
         spec = plugin.get("spec", {})
-        global_vars = {"variables": spec["variables"]} if spec.get("variables") else {}
+        raw_vars = spec.get("variables")
+        if raw_vars:
+            if isinstance(raw_vars, dict):
+                variables = {
+                    key: [v.split(":")[-1] for v in vals]
+                    for key, vals in raw_vars.items()
+                }
+            else:
+                variables = [v.split(":")[-1] for v in raw_vars]
+            global_vars = {"variables": variables}
+        else:
+            global_vars = {}
+        if plugin.get("name"):
+            global_vars["product_name"] = plugin["name"]
         last_data_step = []
 
         if family in ORDERED_PRODUCT_FAMILIES:
@@ -827,7 +840,18 @@ class WorkflowSpecModel(FrozenModel):
                     steps[plugin_name]["depends_on"] = []
                     last_data_step = [plugin_name]
                 else:
-                    steps[plugin_name]["depends_on"] = last_data_step
+                    if plugin_name == "interpolator" and _inputs:
+                        steps[plugin_name]["depends_on"] = [
+                            *last_data_step,
+                            INPUT_REF,
+                        ]
+                        args = steps[plugin_name].setdefault("arguments", {})
+                        if args.get("varlist") is None and global_vars.get(
+                            "product_name"
+                        ):
+                            args["varlist"] = [global_vars["product_name"]]
+                    else:
+                        steps[plugin_name]["depends_on"] = last_data_step
                     last_data_step = [plugin_name]
 
             if "coverage_checker" in spec:
@@ -902,9 +926,10 @@ class WorkflowSpecModel(FrozenModel):
             plugin = interface.get_plugin(step.get("name"), _expand=expand)
 
         if kind in ["product", "product_default"]:
-            steps, global_vars = cls.product_to_steps(plugin, _inputs)  # NOQA
+            steps, global_vars = cls.product_to_steps(plugin, _inputs)
         else:
             steps = cls.expand_steps(plugin.get("spec"), info)["steps"]
+            global_vars = {}
 
         for key, value in override_args.items():
             # Try the dict form
@@ -944,7 +969,7 @@ class WorkflowSpecModel(FrozenModel):
                         steps[step_id]["depends_on"] = [INPUT_REF]
                         break
 
-        return steps
+        return steps, global_vars
 
     @model_validator(mode="before")
     @classmethod
@@ -978,7 +1003,10 @@ class WorkflowSpecModel(FrozenModel):
             if step.get("kind") in ["product", "product_default"]:
                 if step.get("depends_on"):
                     _inputs = step["depends_on"]
-                spec = {"steps": cls.expand_step(step, info, _inputs)}
+                steps, global_vars = cls.expand_step(step, info, _inputs)
+                spec = {"steps": steps}
+                if global_vars:
+                    spec["globals"] = global_vars
                 new_step = {
                     "kind": "workflow",
                     "spec": spec,
@@ -1010,7 +1038,7 @@ class WorkflowSpecModel(FrozenModel):
                     "depends_on": _inputs,
                 }
 
-                expanded_steps[name]["spec"]["steps"] = cls.expand_step(
+                expanded_steps[name]["spec"]["steps"], _ = cls.expand_step(
                     step, info, _inputs
                 )
                 # expanded_steps = cls.extend_dict(
@@ -1040,7 +1068,7 @@ class WorkflowSpecModel(FrozenModel):
                 and expand
                 and (step.get("spec") is None or step.get("name"))
             ):
-                expanded = cls.expand_step(step, info)
+                expanded, _ = cls.expand_step(step, info)
                 mapping[name] = list(expanded.keys())
 
         return data

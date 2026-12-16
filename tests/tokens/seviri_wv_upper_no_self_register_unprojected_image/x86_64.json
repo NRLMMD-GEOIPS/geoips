@@ -1,0 +1,85 @@
+{
+  "arch": {
+    "cpu": "AMD EPYC 9275F 24-Core Processor",
+    "machine": "x86_64",
+    "set": "x86_64",
+    "vendor": "AuthenticAMD"
+  },
+  "containers": {
+    "seviri_WV_Upper_No_SR": {
+      "kind": "workflow",
+      "parents": [
+        "reader"
+      ],
+      "plugin": "seviri_WV_Upper_No_SR",
+      "scopes": [],
+      "token": "dask:d9b00991968ea151c3f4f9cbb9b0038c"
+    }
+  },
+  "env": {
+    "blas": {
+      "name": "scipy-openblas",
+      "threads": null,
+      "version": "0.3.31.188.0"
+    },
+    "byteorder": "little",
+    "dask": "2026.3.0",
+    "geoips": "1.20.0",
+    "numpy": "2.4.6",
+    "platform": "linux",
+    "python": "3.11.18",
+    "xarray": "2026.4.0"
+  },
+  "precision": 6,
+  "schema_version": 1,
+  "steps": {
+    "filename_formatter": {
+      "kind": "filename_formatter",
+      "parents": [
+        "seviri_WV_Upper_No_SR.algorithm",
+        "seviri_WV_Upper_No_SR.coverage_checker"
+      ],
+      "plugin": "basic_fname",
+      "token": "dask:2808d549c7caf36568f3db2ca95b8815"
+    },
+    "output_formatter": {
+      "kind": "output_formatter",
+      "parents": [
+        "seviri_WV_Upper_No_SR.algorithm",
+        "seviri_WV_Upper_No_SR.colormapper",
+        "filename_formatter"
+      ],
+      "plugin": "unprojected_image",
+      "token": "dask:9961b3d387460362c0deac6feb076008"
+    },
+    "reader": {
+      "kind": "reader",
+      "parents": [],
+      "plugin": "seviri_hrit",
+      "token": "dask:b27dafad2f9952b86da1db569f3eb71d"
+    },
+    "seviri_WV_Upper_No_SR/algorithm": {
+      "kind": "algorithm",
+      "parents": [],
+      "plugin": "single_channel",
+      "token": "dask:dfb32853f5eca022dfe5719b9672894c"
+    },
+    "seviri_WV_Upper_No_SR/colormapper": {
+      "kind": "colormapper",
+      "parents": [
+        "algorithm"
+      ],
+      "plugin": "WV",
+      "token": "dask:2b2112be220857d91d544dd4abf3cf72"
+    },
+    "seviri_WV_Upper_No_SR/coverage_checker": {
+      "kind": "coverage_checker",
+      "parents": [
+        "algorithm"
+      ],
+      "plugin": "masked_arrays",
+      "token": "dask:1c01bae0c282dc9946cb331fdb19a42b"
+    }
+  },
+  "workflow": "seviri_wv_upper_no_self_register_unprojected_image"
+}

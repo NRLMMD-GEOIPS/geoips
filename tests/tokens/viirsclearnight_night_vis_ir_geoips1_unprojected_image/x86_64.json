@@ -1,0 +1,91 @@
+{
+  "arch": {
+    "cpu": "AMD EPYC 9275F 24-Core Processor",
+    "machine": "x86_64",
+    "set": "x86_64",
+    "vendor": "AuthenticAMD"
+  },
+  "containers": {
+    "viirs_Night_Vis_IR_GeoIPS1": {
+      "kind": "workflow",
+      "parents": [
+        "reader"
+      ],
+      "plugin": "viirs_Night_Vis_IR_GeoIPS1",
+      "scopes": [],
+      "token": "dask:277252baa2e7d5853b0480cb643d2063"
+    }
+  },
+  "env": {
+    "blas": {
+      "name": "scipy-openblas",
+      "threads": null,
+      "version": "0.3.31.188.0"
+    },
+    "byteorder": "little",
+    "dask": "2026.3.0",
+    "geoips": "1.20.0",
+    "numpy": "2.4.6",
+    "platform": "linux",
+    "python": "3.11.18",
+    "xarray": "2026.4.0"
+  },
+  "precision": 6,
+  "schema_version": 1,
+  "steps": {
+    "filename_formatter": {
+      "kind": "filename_formatter",
+      "parents": [
+        "viirs_Night_Vis_IR_GeoIPS1.algorithm",
+        "viirs_Night_Vis_IR_GeoIPS1.coverage_checker"
+      ],
+      "plugin": "geoips_fname",
+      "token": "dask:3a444af52e93116e4a8b774ce711e1cf"
+    },
+    "output_formatter": {
+      "kind": "output_formatter",
+      "parents": [
+        "viirs_Night_Vis_IR_GeoIPS1.algorithm",
+        "viirs_Night_Vis_IR_GeoIPS1.colormapper",
+        "filename_formatter"
+      ],
+      "plugin": "unprojected_image",
+      "token": "dask:9c9d668d1c15cdf34c5e055c5a65da37"
+    },
+    "reader": {
+      "kind": "reader",
+      "parents": [],
+      "plugin": "viirs_netcdf",
+      "token": "dask:74dc11d983cc54cf446d7c909eadac14"
+    },
+    "viirs_Night_Vis_IR_GeoIPS1/algorithm": {
+      "kind": "algorithm",
+      "parents": [
+        "interpolator"
+      ],
+      "plugin": "Night_Vis_IR_GeoIPS1",
+      "token": "dask:22a44722d3c958163ba694dfd598beb6"
+    },
+    "viirs_Night_Vis_IR_GeoIPS1/colormapper": {
+      "kind": "colormapper",
+      "parents": [],
+      "plugin": "cmap_rgb",
+      "token": "dask:cd547fafd6cd3a4b39791e5f6b43cc7e"
+    },
+    "viirs_Night_Vis_IR_GeoIPS1/coverage_checker": {
+      "kind": "coverage_checker",
+      "parents": [
+        "algorithm"
+      ],
+      "plugin": "rgba",
+      "token": "dask:a41ff02fe894a791b7f8c949f1aabc4d"
+    },
+    "viirs_Night_Vis_IR_GeoIPS1/interpolator": {
+      "kind": "interpolator",
+      "parents": [],
+      "plugin": "interp_nearest",
+      "token": "dask:d02a1fd8a5a60bebe575745982695414"
+    }
+  },
+  "workflow": "viirsclearnight_night_vis_ir_geoips1_unprojected_image"
+}
