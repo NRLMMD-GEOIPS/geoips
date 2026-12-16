@@ -33,6 +33,8 @@ def pytest_configure(config):
     if "geoips.config" in sys.modules:
         warnings.warn("geoips imported before conftest; xdist workers share outdirs")
         return
+    # test_integration.py's install lock must stay shared by all workers.
+    os.environ["GEOIPS_PYTEST_SHARED_OUTDIRS"] = outdirs
     os.environ["GEOIPS_OUTDIRS"] = os.path.join(outdirs, "xdist", worker)
 
 
