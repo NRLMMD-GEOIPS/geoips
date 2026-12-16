@@ -1,0 +1,41 @@
+testing:
+- title: 'Synthetic step token tests that need no test data'
+  description: |
+    Every algorithm, colormapper, interpolator and coverage checker plugin of
+    the geoips package now has a step token test that runs without
+    GEOIPS_TESTDATA_DIR: pytest -m "token and synthetic".
+
+    * tests/integration_tests/test_token_synthetic.py runs each plugin as a
+      one-step OBP workflow on a small in-memory input, built from the first
+      product that uses it, and compares its step token with the golden
+      tests/tokens/synthetic/<kind>/<plugin>/<arch set>.json. Each output also
+      gets a quick numeric check, which is all that runs on an unknown
+      architecture.
+    * Cases are collected from geoips.interfaces, so new plugins are covered
+      automatically; a plugin kind with no cases fails. The run ends with a
+      table of outcomes per plugin kind.
+    * pytest --update-tokens writes the goldens, as for the workflow tests.
+    * New 'synthetic' pytest marker. The synthetic tests and the existing
+      tests/integration_tests/test_obp_*.py tests are now marked 'base' and
+      'integration', so the base integration suite runs them in CI.
+  files:
+    added:
+    - docs/source/releases/latest/1550-synthetic-token-tier.yaml
+    - tests/integration_tests/test_token_synthetic.py
+    - tests/tokens/synthetic/
+    modified:
+    - docs/source/architecture/test-infrastructure/integration-tests.md
+    - docs/source/contribute/testing/running_tests.rst
+    - pytest.ini
+    - tests/integration_tests/conftest.py
+    - tests/integration_tests/test_obp_datatree.py
+    - tests/integration_tests/test_obp_family_conversions.py
+    - tests/integration_tests/test_obp_reader_path.py
+    - tests/integration_tests/test_obp_sectoring.py
+    - tests/integration_tests/test_obp_split_join.py
+  related-issue:
+    number: 1550
+    repo_url: 'https://github.com/NRLMMD-GEOIPS/geoips'
+  date:
+    start: 2026-12-14
+    finish: 2026-12-14

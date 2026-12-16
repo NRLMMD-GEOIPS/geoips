@@ -321,8 +321,10 @@ pytest -m token -n auto
 pytest -m token --update-tokens
 ```
 
-- `pytest -m token` selects tests marked `token`; the same tests are also
-  marked `full` and `integration`.
+- `pytest -m token` selects tests marked `token`: these workflow tests, also
+  marked `full` and `integration`, and the
+  [synthetic tests](#synthetic-token-tests), also marked `base` and
+  `integration`.
 - Under pytest-xdist, each worker writes under
   `$GEOIPS_OUTDIRS/xdist/<worker>` when `GEOIPS_OUTDIRS` is set, so parallel
   workers do not share output directories. Plugin registries load once per
@@ -413,8 +415,55 @@ Docker image through `reusable-ci.yaml` in
    `untokenizable:<Exception>`.
 6. Run `pytest -m token -k <workflow>` and `geoips test workflow <workflow>`.
 
-Synthetic tests (`pytest -m synthetic`, #1550) and step-output cache flags
-(#1549) are planned and not implemented yet.
+## Synthetic token tests
+
+`tests/integration_tests/test_token_synthetic.py` runs every algorithm,
+colormapper, interpolator and coverage checker plugin of the geoips package as
+a one-step OBP workflow on a small in-memory input. It needs no test data, runs
+in the base install and takes a few seconds. Each case's step token is compared
+with `tests/tokens/synthetic/<kind>/<plugin>/<arch set>.json`, in the same
+manifest format as the workflow goldens.
+
+```bash
+# Run the synthetic tests
+pytest -m "token and synthetic"
+
+# Refresh their goldens for this machine's architecture set
+pytest -m "token and synthetic" --update-tokens
+```
+
+- Cases are collected from `geoips.interfaces`, so a new geoips plugin of
+  these kinds is tested automatically, and fails until its golden is written.
+  A kind with no plugins fails `test_every_kind_has_cases`.
+- The step arguments and variables come from the first product (or else
+  product default) that uses the plugin. Each variable is a 4×5 `y`, `x` grid
+  of values in its physical range (matched by name in `RANGES`, else 0–1) with
+  one NaN. Colormappers get no input and their default arguments.
+- Each output also gets a quick numeric check: colors from a colormapper,
+  coverage within 0–100 from a coverage checker, finite values otherwise. On an
+  unknown architecture only that check runs, with a warning.
+- The run ends with a table of test outcomes per plugin kind and the
+  architecture set.
+- They are also marked `base` and `integration`, so the base integration suite
+  runs them in CI.
+
+### Adding a synthetic plugin case
+
+A new plugin needs no test code when a product uses it and its input is a plain
+`y`, `x` grid of that product's variables. Otherwise, add an entry keyed by
+`(kind, plugin name)` to `INPUTS` in `test_token_synthetic.py`:
+
+| Key | Use |
+| --- | --- |
+| `variables` | Input variables the product spec does not name. |
+| `lead` | Names of extra leading dimensions, each of length 2, e.g. `("time",)`. An algorithm with a `time_key` argument gets one automatically. |
+| `layers` | Length of a trailing `layer` dimension, e.g. `4` for RGBA. |
+| `args` | Step arguments the product spec does not give. |
+
+Then write its golden on a machine of each architecture set with
+`pytest -m "token and synthetic" -k <plugin> --update-tokens`.
+
+Step-output cache flags (#1549) are planned and not implemented yet.
 
 ## Troubleshooting
 

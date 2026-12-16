@@ -1,0 +1,34 @@
+{
+  "arch": {
+    "cpu": "Apple M3 Pro",
+    "machine": "arm64",
+    "set": "arm",
+    "vendor": null
+  },
+  "containers": {},
+  "env": {
+    "blas": {
+      "name": "accelerate",
+      "threads": null,
+      "version": "unknown"
+    },
+    "byteorder": "little",
+    "dask": "2026.11.0",
+    "geoips": "1.20.0a0.post18.dev0",
+    "numpy": "2.5.5",
+    "platform": "darwin",
+    "python": "3.12.12",
+    "xarray": "2026.12.0"
+  },
+  "precision": 6,
+  "schema_version": 1,
+  "steps": {
+    "coverage_checker": {
+      "kind": "coverage_checker",
+      "parents": [],
+      "plugin": "masked_arrays",
+      "token": "dask:9d6025eb4589b647bd3b230e253c3571"
+    }
+  },
+  "workflow": "synthetic/coverage_checker/masked_arrays"
+}

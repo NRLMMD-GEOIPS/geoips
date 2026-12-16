@@ -29,6 +29,7 @@ from geoips.interfaces.class_based_plugin import BaseClassPlugin
 from geoips.pydantic_models.v1.workflows import WorkflowSpecModel
 from geoips.utils.types.datatree_ditto import DataTreeDitto
 
+pytestmark = [pytest.mark.base, pytest.mark.integration]
 CTX = {"skip_plugin_name_validation": True}
 SECTORS = ["global_cylindrical", "australia"]
 
