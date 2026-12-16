@@ -292,7 +292,9 @@ def _run_ansible_check(tags, label):
         os.environ[key] = val
 
     run_uid = os.environ.get("PYTEST_XDIST_TESTRUNUID", "single-process")
-    state_dir = Path(os.getenv("GEOIPS_OUTDIRS", tmpdir)) / "pytest-install-state"
+    # Shared by all xdist workers, so only one of them runs the pip install.
+    shared = os.getenv("GEOIPS_PYTEST_SHARED_OUTDIRS") or os.getenv("GEOIPS_OUTDIRS")
+    state_dir = Path(shared or tmpdir) / "pytest-install-state"
     state_dir.mkdir(parents=True, exist_ok=True)
     lock_path = state_dir / "ansible-install.lock"
     done_path = state_dir / f"{run_uid}-{label}.done"
