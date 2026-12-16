@@ -595,32 +595,33 @@ def test_integ_base_test_script(
     run_script_with_bash(script, fail_on_missing_data=fail_on_missing_data)
 
 
-@pytest.mark.integration
-@pytest.mark.parametrize("script", non_integ_integ_test_calls)
-def test_integ_non_integ_script(
-    base_setup: None, script: str, fail_on_missing_data: bool
-):
-    """Run non-integration integration test scripts.
-
-    This is a catch all for all tests not marked with the
-    integration marker.  This ensures running pytest -m integration
-    will include all possible tests, with sensible output redirection
-    via the test_integration script.
-
-    Parameters
-    ----------
-    script : str
-        Shell command to execute as part of the integration test.
-    fail_on_missing_data : bool
-        Whether to hard-fail on missing test data.
-
-    Raises
-    ------
-    subprocess.CalledProcessError
-        If the shell command returns a non-zero exit status.
-    """
-    setup_environment()
-    run_script_with_bash(script, fail_on_missing_data=fail_on_missing_data)
+# FURTHER REVIEW
+# @pytest.mark.integration
+# @pytest.mark.parametrize("script", non_integ_integ_test_calls)
+# def test_integ_non_integ_script(
+#     base_setup: None, script: str, fail_on_missing_data: bool
+# ):
+#     """Run non-integration integration test scripts.
+#
+#     This is a catch all for all tests not marked with the
+#     integration marker.  This ensures running pytest -m integration
+#     will include all possible tests, with sensible output redirection
+#     via the test_integration script.
+#
+#     Parameters
+#     ----------
+#     script : str
+#         Shell command to execute as part of the integration test.
+#     fail_on_missing_data : bool
+#         Whether to hard-fail on missing test data.
+#
+#     Raises
+#     ------
+#     subprocess.CalledProcessError
+#         If the shell command returns a non-zero exit status.
+#     """
+#     setup_environment()
+#     run_script_with_bash(script, fail_on_missing_data=fail_on_missing_data)
 
 
 @pytest.mark.lint

@@ -830,8 +830,8 @@ class BaseOutputCheckerPlugin(BaseClassPlugin, abstract=True):
         self,
         compare_path,
         output_products,
-        output_checker_kwargs,
-        checker_override,
+        output_checker_kwargs=None,
+        checker_override=None,
     ):
         """Compare the "correct" imagery found the list of current output_products.
 
@@ -846,14 +846,15 @@ class BaseOutputCheckerPlugin(BaseClassPlugin, abstract=True):
         output_products : list of str
             List of strings of current output products,
             to compare with products in compare_path
-        output_checker_kwargs: dict
-            Dictionary containing kwargs for comparing products.
-            This gets passed through to the "test_products" method.
-        checker_override: str
+        output_checker_kwargs: dict, optional
+            Dictionary containing kwargs for comparing products, keyed by output
+            checker plugin name. This gets passed through to the "test_products"
+            method. Defaults to no kwargs.
+        checker_override: str, optional
             String specifying which output checker to explicitly use for the current
             comparisons. Eventually we will want this to be a dictionary, allowing
             specifying multiple output checkers, but for now it supports a single
-            checker override only.
+            checker override only. Defaults to identifying the checker per file.
 
         Returns
         -------
@@ -864,6 +865,8 @@ class BaseOutputCheckerPlugin(BaseClassPlugin, abstract=True):
         # We gunzip comparison files to a temporary location, so keep track of
         # all the temporary files so we can remove them at the end.
         remove_temp_files = []
+        if output_checker_kwargs is None:
+            output_checker_kwargs = {}
 
         compare_products, curr_remove_temp_files = self.get_compare_products(
             compare_path

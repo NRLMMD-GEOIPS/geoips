@@ -185,7 +185,7 @@ then hardcoded defaults.  Copy the inventory file to create a custom setup
        ``--no-binary :all:`` to compile all dependencies from source inside the container.
    * - ``geoips_use_private_plugins``
      - ``false``
-     - Set to ``true`` to include proprietary plugin repos (``ryglickicane``, ``tc_mint``,
+     - Set to ``true`` to include proprietary plugin repos (``ryglickicane``,
        ``lunarref``, ``true_color``).
    * - ``extra_plugin_packages``
      - ``""``
@@ -305,7 +305,7 @@ The roles live in ``tests/ansible/roles/`` and each handles one concern.
       ``geoips_plugin_example``, ``recenter_tc``, ``template_basic_plugin``
    2. **Fortran chain** (order critical): ``fortran_utils`` → ``rayleigh`` → ``ancildat``
       → ``synth_green`` → ``geocolor``
-   3. **Private plugins** (when enabled): ``ryglickicane``, ``tc_mint``
+   3. **Private plugins** (when enabled): ``ryglickicane``
    4. **Private fortran repos** (when enabled, order critical): ``lunarref``, ``true_color``
    5. **Extra plugins**: any repos passed via ``extra_plugin_packages``
 
