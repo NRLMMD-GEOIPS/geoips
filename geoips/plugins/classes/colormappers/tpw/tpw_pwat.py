@@ -31,7 +31,7 @@ class TpwPwatColormapperPlugin(BaseColormapperPlugin):
         See Also
         --------
         :ref:`api`
-            ASCII palette is found in image_utils/ascii_palettes/tpw_pwat.txt
+            ASCII palette is found in plugins/txt/ascii_palettes/tpw_pwat.txt
         """
         # levels in mm (evenly spaced by 2 mm except for 1-6):
         values = [
@@ -85,7 +85,7 @@ class TpwPwatColormapperPlugin(BaseColormapperPlugin):
             90,
         ]
 
-        from geoips.image_utils.colormap_utils import from_ascii
+        from geoips.utils.images.colormaps import from_ascii
         from matplotlib.colors import BoundaryNorm
         from geoips.utils.packages import find_ascii_palette
 

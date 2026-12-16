@@ -37,9 +37,9 @@ class ImageryCleanOutputFormatterPlugin(BaseOutputFormatterPlugin):
         plot_kwargs = {}
         if hasattr(xarray_obj, "fuse_order"):
             plot_kwargs = {"zorder": int(xarray_obj.fuse_order)}
-        from geoips.image_utils.mpl_utils import create_figure_and_main_ax_and_mapobj
-        from geoips.image_utils.colormap_utils import set_matplotlib_colors_standard
-        from geoips.image_utils.mpl_utils import plot_image, save_image
+        from geoips.utils.images.matplotlib import create_figure_and_main_ax_and_mapobj
+        from geoips.utils.images.colormaps import set_matplotlib_colors_standard
+        from geoips.utils.images.matplotlib import plot_image, save_image
 
         if not mpl_colors_info:
             # Create the matplotlib color info dict - the fields in this dictionary

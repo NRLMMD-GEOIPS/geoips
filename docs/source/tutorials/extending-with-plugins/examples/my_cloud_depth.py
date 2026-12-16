@@ -42,7 +42,7 @@ class MyCloudDepthAlgorithmPlugin(BaseAlgorithmPlugin):
         inverse=False,
     ):
         """Apply the cloud-depth manipulation steps to the input data."""
-        from geoips.data_manipulations.corrections import apply_data_range
+        from geoips.utils.corrections import apply_data_range
 
         cth = xobj[variables[0]]
         cbh = xobj[variables[1]]

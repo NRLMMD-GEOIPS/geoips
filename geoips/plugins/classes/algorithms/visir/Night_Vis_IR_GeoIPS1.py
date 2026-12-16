@@ -9,7 +9,7 @@ This algorithm expects two VIIRS channels (DNBRad and M16BT) for a RGB image
 from geoips.interfaces.class_based.algorithms import BaseAlgorithmPlugin
 
 import logging
-from geoips.data_manipulations.corrections import mask_day
+from geoips.utils.corrections import mask_day
 
 LOG = logging.getLogger(__name__)
 
@@ -63,7 +63,7 @@ class NightVisIrGeoips1AlgorithmPlugin(BaseAlgorithmPlugin):
         data_range1 = [0, 2.5e-8]
         data_range2 = [200, 300]
 
-        from geoips.data_manipulations.corrections import apply_data_range, apply_gamma
+        from geoips.utils.corrections import apply_data_range, apply_gamma
 
         red = ch1
         red = apply_data_range(
@@ -101,7 +101,7 @@ class NightVisIrGeoips1AlgorithmPlugin(BaseAlgorithmPlugin):
         )  # create image of deep clouds in blueish color
         blu = apply_gamma(blu, 1.2)
 
-        from geoips.image_utils.mpl_utils import (
+        from geoips.utils.images.matplotlib import (
             alpha_from_masked_arrays,
             rgba_from_arrays,
         )

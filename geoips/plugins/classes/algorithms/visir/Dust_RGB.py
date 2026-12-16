@@ -48,7 +48,7 @@ class DustRgbAlgorithmPlugin(BaseAlgorithmPlugin):
         bt09 = xobj["B09BT"].to_masked_array()  # 10.8 um TB, B09 SEVIRI
         bt10 = xobj["B10BT"].to_masked_array()  # 12.0 um TB, B10 SEVIRI
 
-        from geoips.data_manipulations.corrections import apply_data_range, apply_gamma
+        from geoips.utils.corrections import apply_data_range, apply_gamma
 
         data_range = [-4, 2.0]
         red = apply_data_range(
@@ -90,7 +90,7 @@ class DustRgbAlgorithmPlugin(BaseAlgorithmPlugin):
         blu = apply_gamma(blu, 1.0)
         blu = apply_gamma(blu, 1.0)
 
-        from geoips.image_utils.mpl_utils import (
+        from geoips.utils.images.matplotlib import (
             alpha_from_masked_arrays,
             rgba_from_arrays,
         )

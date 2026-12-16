@@ -43,13 +43,13 @@ class FullDiskImageOutputFormatterPlugin(BaseOutputFormatterPlugin):
 
         success_outputs = []
         plot_data = xarray_obj[product_name].to_masked_array()
-        from geoips.image_utils.mpl_utils import create_figure_and_main_ax_and_mapobj
-        from geoips.image_utils.mpl_utils import (
+        from geoips.utils.images.matplotlib import create_figure_and_main_ax_and_mapobj
+        from geoips.utils.images.matplotlib import (
             save_image,
             plot_overlays,
             create_colorbar,
         )
-        from geoips.image_utils.mpl_utils import (
+        from geoips.utils.images.matplotlib import (
             get_title_string_from_objects,
             set_title,
         )

@@ -13,7 +13,7 @@ from geoips.plugins.classes.interpolators.utils.interp_pyresample import (
     interp_kd_tree,
     get_data_box_definition,
 )
-from geoips.data_manipulations.info import percent_unmasked
+from geoips.utils.numeric import percent_unmasked
 from geoips.utils.metadata import copy_standard_metadata
 from geoips.utils.signatures import (
     _legacy_remove_unsupported_kwargs as remove_unsupported_kwargs,

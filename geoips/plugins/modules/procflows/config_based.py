@@ -25,8 +25,7 @@ from geoips.xarray_utils.data import (
     sector_xarrays,
     combine_preproc_xarrays_with_alg_xarray,
 )
-from geoips.filenames.duplicate_files import remove_duplicates
-from geoips.utils.paths import replace_geoips_paths
+from geoips.utils.paths import remove_duplicates, replace_geoips_paths
 from geoips.utils.context_managers import import_optional_dependencies
 
 with import_optional_dependencies(loglevel="info"):

@@ -98,7 +98,7 @@ class ModelChannelAlgorithmPlugin(BaseAlgorithmPlugin):
         idx_data = idx_data.squeeze()
 
         if output_data_range:
-            from geoips.data_manipulations.corrections import apply_data_range
+            from geoips.utils.corrections import apply_data_range
 
             idx_data = apply_data_range(
                 idx_data,

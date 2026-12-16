@@ -56,7 +56,7 @@ class Pmw37PctAlgorithmPlugin(BaseAlgorithmPlugin):
         if output_data_range is None:
             output_data_range = [230.0, 280.0]
 
-        from geoips.data_manipulations.corrections import apply_data_range
+        from geoips.utils.corrections import apply_data_range
 
         data = apply_data_range(
             out,

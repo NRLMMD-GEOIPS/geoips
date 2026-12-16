@@ -15,7 +15,7 @@ import numpy as np
 import xarray as xr
 
 from geoips.errors import PluginError
-from geoips.data_manipulations.corrections import apply_data_range
+from geoips.utils.corrections import apply_data_range
 
 LOG = logging.getLogger(__name__)
 
@@ -100,7 +100,7 @@ class AbsdiffMstAlgorithmPlugin(BaseAlgorithmPlugin):
               (True) or not (False)
 
                 * If True, returned data will have solar zenith correction applied
-                  (see data_manipulations.corrections.apply_solar_zenith_correction)
+                  (see geoips.utils.corrections.apply_solar_zenith_correction)
                 * If False, returned data will not be modified based on solar zenith
                   angle
 

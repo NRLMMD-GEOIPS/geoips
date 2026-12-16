@@ -1,14 +1,29 @@
 # # # This source code is subject to the license referenced at
 # # # https://github.com/NRLMMD-GEOIPS.
 
-"""Introspection functions on data arrays."""
+"""Introspection functions on data arrays.
 
-import logging
-import numpy
+Contents moved in v2.0.0 to geoips.utils.numeric; this file remains, but deprecated, for
+backwards compatibility.
+"""
 
-LOG = logging.getLogger(__name__)
+from typing_extensions import deprecated
+
+from geoips import deprecation
+import geoips.utils.numeric
 
 
+@deprecation.deprecate_callable()
+@deprecated(
+    """
+    Component: data_manipulations Utilities
+    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Replacement: Import from geoips.utils.numeric instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=None,
+)
 def percent_unmasked(data_array):
     """Determine percent of a numpy.ma.Masked array that is not masked.
 
@@ -22,9 +37,20 @@ def percent_unmasked(data_array):
     float
         percent of input data array that is not masked.
     """
-    return 100 * (float(numpy.ma.count(data_array)) / data_array.size)
+    return geoips.utils.numeric.percent_unmasked(data_array=data_array)
 
 
+@deprecation.deprecate_callable()
+@deprecated(
+    """
+    Component: data_manipulations Utilities
+    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Replacement: Import from geoips.utils.numeric instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=None,
+)
 def percent_not_nan(data_array):
     """Determine percent of a numpy.ndarray that is not NaN values.
 
@@ -39,6 +65,16 @@ def percent_not_nan(data_array):
     float
         percent of input data array that is not numpy.nan.
     """
-    return 100.0 * (
-        1.0 - (numpy.count_nonzero(numpy.isnan(data_array)) / data_array.size)
-    )
+    return geoips.utils.numeric.percent_not_nan(data_array=data_array)
+
+
+deprecation.deprecate_module(
+    """
+    Component: data_manipulations Utilities
+    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Replacement: Use geoips.utils.numeric instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    __name__,
+)

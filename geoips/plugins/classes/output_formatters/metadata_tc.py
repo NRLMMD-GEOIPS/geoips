@@ -9,7 +9,7 @@ import logging
 
 from geoips.filenames.base_paths import PATHS as gpaths
 from geoips.utils.paths import replace_geoips_paths
-from geoips.sector_utils.yaml_utils import write_yamldict
+from geoips.utils.sectors.yaml import write_yamldict
 from geoips.interfaces import products
 
 LOG = logging.getLogger(__name__)
@@ -51,7 +51,7 @@ class MetadataTcOutputFormatterPlugin(BaseOutputFormatterPlugin):
         str
             Metadata yaml filename, if one was produced.
         """
-        from geoips.sector_utils.utils import is_sector_type
+        from geoips.utils.sectors.general import is_sector_type
 
         if not is_sector_type(area_def, "tc"):
             return None

@@ -12,7 +12,7 @@ import xarray as xr
 
 from geoips.filenames.base_paths import PATHS as gpaths
 from geoips.interfaces.base import BaseYamlPlugin, BaseYamlInterface
-from geoips.image_utils.mpl_utils import create_figure_and_main_ax_and_mapobj
+from geoips.utils.images.matplotlib import create_figure_and_main_ax_and_mapobj
 from geoips.utils.types.datatree_ditto import DataTreeDitto
 
 

@@ -49,7 +49,7 @@ class NasaDustRgbAlgorithmPlugin(BaseAlgorithmPlugin):
         c14 = arrays[2]
         c15 = arrays[3]
 
-        from geoips.data_manipulations.corrections import apply_data_range, apply_gamma
+        from geoips.utils.corrections import apply_data_range, apply_gamma
 
         red = c15 - c13
         red = apply_data_range(
@@ -87,7 +87,7 @@ class NasaDustRgbAlgorithmPlugin(BaseAlgorithmPlugin):
         )
         blu = apply_gamma(blu, 1.0)
 
-        from geoips.image_utils.mpl_utils import (
+        from geoips.utils.images.matplotlib import (
             alpha_from_masked_arrays,
             rgba_from_arrays,
         )

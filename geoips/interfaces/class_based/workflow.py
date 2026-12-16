@@ -42,7 +42,7 @@ from geoips.utils.types.tokenization import (
     compute_arguments_hash,
     compute_step_output_token,
 )
-from geoips.sector_utils.utils import get_sectors_from_yamls
+from geoips.utils.sectors.general import get_sectors_from_yamls
 
 import geoips
 

@@ -8,13 +8,13 @@ import logging
 from typing_extensions import deprecated
 
 from geoips import deprecation
-import geoips.sector_utils.utils
-import geoips.sector_utils.xarray_sectoring
+import geoips.utils.sectors.general
+import geoips.utils.sectors.xarray_sectoring
 
 LOG = logging.getLogger(__name__)
 
 MIN_POINTS = deprecation.deprecate_instance(
-    geoips.sector_utils.xarray_sectoring.MIN_POINTS,
+    geoips.utils.sectors.xarray_sectoring.MIN_POINTS,
     """
     Component: xarray sector utilities
     Reference Issue: http://geoips.link#TODO-ACCESSOR-CLEANUP
@@ -28,7 +28,7 @@ MIN_POINTS = deprecation.deprecate_instance(
     """
     Component: xarray sector utilities
     Reference Issue: http://geoips.link#TODO-ACCESSOR-CLEANUP
-    Replacement: Use geoips.sector_utils.utils.get_lat_lon_points instead
+    Replacement: Use geoips.utils.sectors.general.get_lat_lon_points instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
     """,
@@ -60,7 +60,7 @@ def get_lat_lon_points(checklat, checklon, diff, sect_xarray, varname, drop=Fals
         * max value in range
         * and number of points in range
     """
-    return geoips.sector_utils.utils.get_lat_lon_points(
+    return geoips.utils.sectors.general.get_lat_lon_points(
         checklat=checklat,
         checklon=checklon,
         diff=diff,
@@ -74,7 +74,7 @@ def get_lat_lon_points(checklat, checklon, diff, sect_xarray, varname, drop=Fals
     """
     Component: xarray sector utilities
     Reference Issue: http://geoips.link#TODO-ACCESSOR-CLEANUP
-    Replacement: Use geoips.sector_utils.utils.get_lat_lon_points_numpy instead
+    Replacement: Use geoips.utils.sectors.general.get_lat_lon_points_numpy instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
     """,
@@ -110,7 +110,7 @@ def get_lat_lon_points_numpy(
         * max value in range
         * and number of points in range
     """
-    return geoips.sector_utils.utils.get_lat_lon_points_numpy(
+    return geoips.utils.sectors.general.get_lat_lon_points_numpy(
         checklat=checklat,
         checklon=checklon,
         diff=diff,
@@ -124,7 +124,7 @@ def get_lat_lon_points_numpy(
     """
     Component: xarray sector utilities
     Reference Issue: http://geoips.link#TODO-ACCESSOR-CLEANUP
-    Replacement: Use geoips.sector_utils.xarray_sectoring.sector_xarray_temporal instead
+    Replacement: Import from geoips.utils.sectors.xarray_sectoring instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
     """,
@@ -156,7 +156,7 @@ def sector_xarray_temporal(
         * else, return sectored xarray object with only the desired times,
           specified by mindt and maxdt
     """
-    return geoips.sector_utils.xarray_sectoring.sector_xarray_temporal(
+    return geoips.utils.sectors.xarray_sectoring.sector_xarray_temporal(
         full_xarray=full_xarray,
         mindt=mindt,
         maxdt=maxdt,
@@ -170,7 +170,7 @@ def sector_xarray_temporal(
     """
     Component: xarray sector utilities
     Reference Issue: http://geoips.link#TODO-ACCESSOR-CLEANUP
-    Replacement: Use geoips.sector_utils.xarray_sectoring.sector_xarray_spatial instead
+    Replacement: Use geoips.utils.sectors.xarray_sectoring.sector_xarray_spatial instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
     """,
@@ -205,7 +205,7 @@ def sector_xarray_spatial(
         * if full_xarray is None, return None,
         * else return resulting xarray Dataset.
     """
-    return geoips.sector_utils.xarray_sectoring.sector_xarray_spatial(
+    return geoips.utils.sectors.xarray_sectoring.sector_xarray_spatial(
         full_xarray=full_xarray,
         area_def=area_def,
         varnames=varnames,
@@ -220,7 +220,7 @@ def sector_xarray_spatial(
     """
     Component: xarray sector utilities
     Reference Issue: http://geoips.link#TODO-ACCESSOR-CLEANUP
-    Replacement: Use geoips.sector_utils.utils.get_minmax_latlon_from_area_def instead
+    Replacement: Import from geoips.utils.sectors.general instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
     """,
@@ -253,7 +253,7 @@ def get_minmax_latlon_from_area_def(area_def, lon_pad, lat_pad):
     min_lon, min_lat, max_lon, max_lat: float
         - These degree (float) values will be returned in the order listed above.
     """
-    return geoips.sector_utils.utils.get_minmax_latlon_from_area_def(
+    return geoips.utils.sectors.general.get_minmax_latlon_from_area_def(
         area_def=area_def, lon_pad=lon_pad, lat_pad=lat_pad
     )
 
@@ -262,7 +262,7 @@ def get_minmax_latlon_from_area_def(area_def, lon_pad, lat_pad):
     """
     Component: xarray sector utilities
     Reference Issue: http://geoips.link#TODO-ACCESSOR-CLEANUP
-    Replacement: Use geoips.sector_utils.utils.point_in_area_def instead
+    Replacement: Use geoips.utils.sectors.general.point_in_area_def instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
     """,
@@ -285,7 +285,7 @@ def point_in_area_def(area_def, lon, lat):
     bool:
         - Whether or not the point is contained in the area definition.
     """
-    return geoips.sector_utils.utils.point_in_area_def(
+    return geoips.utils.sectors.general.point_in_area_def(
         area_def=area_def, lon=lon, lat=lat
     )
 
@@ -294,7 +294,7 @@ def point_in_area_def(area_def, lon, lat):
     """
     Component: xarray sector utilities
     Reference Issue: http://geoips.link#TODO-ACCESSOR-CLEANUP
-    Replacement: Use geoips.sector_utils.xarray_sectoring.sector_xarray_dataset instead
+    Replacement: Use geoips.utils.sectors.xarray_sectoring.sector_xarray_dataset instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
     """,
@@ -355,7 +355,7 @@ def sector_xarray_dataset(
         sectored dataset containing requested "varnames" sectored spatially and
         temporally as requested.
     """
-    return geoips.sector_utils.xarray_sectoring.sector_xarray_dataset(
+    return geoips.utils.sectors.xarray_sectoring.sector_xarray_dataset(
         full_xarray=full_xarray,
         area_def=area_def,
         varnames=varnames,
@@ -374,7 +374,7 @@ def sector_xarray_dataset(
     """
     Component: xarray utilities
     Reference Issue: http://geoips.link#TODO-ACCESSOR-CLEANUP
-    Replacement: Use geoips.sector_utils.backgrounds.get_vis_ir_bg instead
+    Replacement: Use geoips.utils.sectors.backgrounds.get_vis_ir_bg instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
     """,
@@ -382,14 +382,14 @@ def sector_xarray_dataset(
 )
 def get_vis_ir_bg(sect_xarray):
     """Find matching vis/ir background for data in sect_xarray."""
-    return geoips.sector_utils.backgrounds.get_vis_ir_bg(sect_xarray)
+    return geoips.utils.sectors.backgrounds.get_vis_ir_bg(sect_xarray)
 
 
 @deprecated(
     """
     Component: xarray sector utilities
     Reference Issue: http://geoips.link#TODO-ACCESSOR-CLEANUP
-    Replacement: Use geoips.sector_utils.xarray_sectoring.sector_xarrays instead
+    Replacement: Use geoips.utils.sectors.xarray_sectoring.sector_xarrays instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
     """,
@@ -455,7 +455,7 @@ def sector_xarrays(
         Dictionary of sectored datasets containing requested "varnames",
         sectored spatially and temporally as requested.
     """
-    return geoips.sector_utils.xarray_sectoring.sector_xarrays(
+    return geoips.utils.sectors.xarray_sectoring.sector_xarrays(
         xobjs=xobjs,
         area_def=area_def,
         varlist=varlist,
@@ -475,7 +475,7 @@ def sector_xarrays(
     """
     Component: xarray sector utilities
     Reference Issue: http://geoips.link#TODO-ACCESSOR-CLEANUP
-    Replacement: Use geoips.sector_utils.xarray_sectoring.get_sectored_xarrays instead
+    Replacement: Use geoips.utils.sectors.xarray_sectoring.get_sectored_xarrays instead
     Deprecated In: 2.0.0
     Removal In: 2.2.0
     """,
@@ -488,7 +488,7 @@ def get_sectored_xarrays(
 
     Return primary dataset, as well as VIS/IR overlay datasets.
     """
-    return geoips.sector_utils.xarray_sectoring.get_sectored_xarrays(
+    return geoips.utils.sectors.xarray_sectoring.get_sectored_xarrays(
         xobjs=xobjs,
         area_def=area_def,
         varlist=varlist,

@@ -69,7 +69,7 @@ The output of the plugin can then be applied to the plot of the image. For examp
 
    .. code-block:: python
 
-      from geoips.image_utils.mpl_utils import create_colorbar
+      from geoips.utils.images.matplotlib import create_colorbar
 
       main_ax.imshow(
           data,

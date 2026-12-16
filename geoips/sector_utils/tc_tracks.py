@@ -3,25 +3,23 @@
 
 """Modules to access TC tracks, based on locations found in the deck files."""
 
-from datetime import datetime
-import logging
+from typing_extensions import deprecated
 
-from geoips.interfaces import (
-    sector_metadata_generators,
-    sector_spec_generators,
-    sectors,
+from geoips import deprecation
+import geoips.utils.sectors.tc_tracks
+
+
+@deprecation.deprecate_callable()
+@deprecated(
+    """
+    Component: sector_utils Utilities
+    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Replacement: Import from geoips.utils.sectors.tc_tracks instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=None,
 )
-
-LOG = logging.getLogger(__name__)
-
-# If we ever revert back to numbered storm from named storm, we may need to include this
-# list in "get_final_storm_name" rather than just INVEST
-# UNNAMED_STORM_NAMES = ['invest', 'one', 'two', 'three', 'four', 'five', 'six',
-#                        'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
-#                        'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen',
-#                        'eighteen', 'nineteen', 'twenty', 'twenty-one']
-
-
 def create_tc_sector_info_dict(
     clat,
     clon,
@@ -72,39 +70,34 @@ def create_tc_sector_info_dict(
     fields : dict
         Dictionary of sector information, as passed into function.
     """
-    fields = {}
-    fields["clat"] = clat
-    fields["clon"] = clon
-    fields["synoptic_time"] = synoptic_time
-    fields["storm_year"] = storm_year
-    fields["storm_basin"] = storm_basin
-    fields["storm_num"] = int(storm_num)
-    fields["storm_name"] = "unknown"
-    fields["aid_type"] = "unknown"
-    fields["final_storm_name"] = "unknown"
-    fields["source_sector_file"] = "unknown"
-    if aid_type:
-        fields["aid_type"] = aid_type
-    if storm_name:
-        fields["storm_name"] = storm_name
-    if final_storm_name:
-        LOG.info("USING passed final_storm_name %s", final_storm_name)
-        fields["final_storm_name"] = final_storm_name
-    else:
-        LOG.info("USING storm_name as final_storm_name %s", storm_name)
-        fields["final_storm_name"] = storm_name
-    if source_sector_file:
-        from geoips.utils.paths import replace_geoips_paths
-
-        fields["source_sector_file"] = replace_geoips_paths(source_sector_file)
-    fields["pressure"] = pressure
-    fields["deck_line"] = deck_line
-    fields["vmax"] = vmax
-    fields["source_filename"] = fields["source_sector_file"]
-    fields["parser_name"] = None
-    return fields
+    return geoips.utils.sectors.tc_tracks.create_tc_sector_info_dict(
+        clat=clat,
+        clon=clon,
+        synoptic_time=synoptic_time,
+        storm_year=storm_year,
+        storm_basin=storm_basin,
+        storm_num=storm_num,
+        aid_type=aid_type,
+        storm_name=storm_name,
+        final_storm_name=final_storm_name,
+        deck_line=deck_line,
+        source_sector_file=source_sector_file,
+        pressure=pressure,
+        vmax=vmax,
+    )
 
 
+@deprecation.deprecate_callable()
+@deprecated(
+    """
+    Component: sector_utils Utilities
+    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Replacement: Import from geoips.utils.sectors.tc_tracks instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=None,
+)
 def get_tc_area_id(fields, tcyear):
     """Get TC area_id from fields, to be used as pyresample AreaDefinition area_id.
 
@@ -120,65 +113,60 @@ def get_tc_area_id(fields, tcyear):
     Note we use `-` as a delimiter since by convention we reserve `.` and `_`
     throughout GeoIPS for filename delimiters.
     """
-    area_id = "{0}-{1}".format(
-        fields["storm_id"].lower(),
-        datetime.strftime(fields["synoptic_time"], "%Y%m%d%H"),
-    )
-    return area_id
+    return geoips.utils.sectors.tc_tracks.get_tc_area_id(fields=fields, tcyear=tcyear)
 
 
+@deprecation.deprecate_callable()
+@deprecated(
+    """
+    Component: sector_utils Utilities
+    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Replacement: Import from geoips.utils.sectors.tc_tracks instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=None,
+)
 def get_tc_long_description(area_id, fields):
     """Return long_description of TC sector.
 
     This is commonly used as the long name/description on the
     pyresample AreaDefinition.
     """
-    if "interpolated_time" in fields:
-        long_description = "{0} {1} interpolated_time {2}".format(
-            area_id, fields["final_storm_name"], str(fields["interpolated_time"])
-        )
-    else:
-        long_description = "{0} {1} synoptic_time {2}".format(
-            area_id, fields["final_storm_name"], str(fields["synoptic_time"])
-        )
-    return long_description
+    return geoips.utils.sectors.tc_tracks.get_tc_long_description(
+        area_id=area_id, fields=fields
+    )
 
 
+@deprecation.deprecate_callable()
+@deprecated(
+    """
+    Component: sector_utils Utilities
+    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Replacement: Import from geoips.utils.sectors.tc_tracks instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=None,
+)
 def set_volc_area_def(fields, storm_name, sector_spec_template):
     """Set volcano area definitions from fields."""
-    clat = fields["clat"]
-    clon = fields["clon"]
-    # TBD: reformat these to be part of a parser?
-    area_id = storm_name
-    long_description = "volcano {}".format(storm_name.lower())
-
-    tc_template_plugin = sectors.get_plugin(sector_spec_template)
-    # template_func_name = tc_template_plugin["spec"]["sector_spec_generator"]["name"]
-    template_args = tc_template_plugin["spec"]["sector_spec_generator"]["arguments"]
-
-    # Only one sector spec generator to choose from: 'center_coordinates'
-    template_func = sector_spec_generators.get_plugin("center_coordinates")
-    template_args["area_id"] = area_id
-    template_args["long_description"] = long_description
-    template_args["clat"] = clat
-    template_args["clon"] = clon
-    area_def = template_func(**template_args)
-
-    area_def.sector_start_datetime = fields["time"]
-    area_def.sector_end_datetime = fields["time"]
-    area_def.sector_type = "volc"
-    area_def.sector_info = {}
-
-    # area_def.description is Python3 compatible,
-    # and area_def.name is Python2 compatible
-    area_def.description = long_description
-
-    area_def.sector_info["storm_name"] = storm_name
-    area_def.sector_info["final_storm_name"] = storm_name
-    LOG.info("Finished volcano area def")
-    return area_def
+    return geoips.utils.sectors.tc_tracks.set_volc_area_def(
+        fields=fields, storm_name=storm_name, sector_spec_template=sector_spec_template
+    )
 
 
+@deprecation.deprecate_callable()
+@deprecated(
+    """
+    Component: sector_utils Utilities
+    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Replacement: Import from geoips.utils.sectors.tc_tracks instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=None,
+)
 def set_tc_area_def(
     fields,
     tcyear=None,
@@ -195,7 +183,7 @@ def set_tc_area_def(
     ----------
     fields : dict
         Dictionary of TC sector_info fields (clat, clon, storm name, etc)
-        Valid fields can be found in geoips.sector_utils.utils.SECTOR_INFO_ATTRS
+        Valid fields can be found in geoips.utils.sectors.general.SECTOR_INFO_ATTRS
     tcyear : int, default=None
         Passed tcyear - since current year may not match tcyear for SHEM storms
     finalstormname : str, default=None
@@ -216,82 +204,29 @@ def set_tc_area_def(
     pyresample.AreaDefinition
         pyresample AreaDefinition object with specified parameters.
     """
-    if tc_spec_template is None:
-        tc_spec_template = "tc_web"
-
-    tc_template_plugin = sectors.get_plugin(tc_spec_template)
-
-    # I think this is probably what we will want.
-    template_func_name = tc_template_plugin["spec"]["sector_spec_generator"]["name"]
-    template_args = tc_template_plugin["spec"]["sector_spec_generator"]["arguments"]
-
-    if not finalstormname and "final_storm_name" in fields:
-        finalstormname = fields["final_storm_name"]
-    if not source_sector_file and "source_sector_file" in fields:
-        source_sector_file = fields["source_sector_file"]
-    if not source_sector_file and "source_filename" in fields:
-        source_sector_file = fields["source_filename"]
-    if not tcyear:
-        tcyear = fields["storm_year"]
-    if clat is None:
-        clat = fields["clat"]
-    if clon is None:
-        clon = fields["clon"]
-
-    area_id = get_tc_area_id(fields, tcyear)
-    long_description = get_tc_long_description(area_id, fields)
-
-    # These are things like 'center_coordinates'
-    template_func = sector_spec_generators.get_plugin(template_func_name)
-    # Probably generalize this at some point. For now I know those are the
-    # ones that are <template>
-    template_args["area_id"] = area_id
-    template_args["long_description"] = long_description
-    template_args["clat"] = clat
-    template_args["clon"] = clon
-    area_def = template_func(**template_args)
-
-    if "interpolated_time" in fields:
-        area_def.sector_start_datetime = fields["interpolated_time"]
-        area_def.sector_end_datetime = fields["interpolated_time"]
-    else:
-        area_def.sector_start_datetime = fields["synoptic_time"]
-        area_def.sector_end_datetime = fields["synoptic_time"]
-    area_def.sector_type = "tc"
-    area_def.sector_info = {}
-
-    # area_def.description is Python3 compatible,
-    # and area_def.description is Python2 compatible
-    area_def.description = long_description
-    if not hasattr(area_def, "description"):
-        area_def.description = long_description
-
-    from geoips.utils.paths import replace_geoips_paths
-
-    area_def.sector_info["source_sector_file"] = replace_geoips_paths(
-        source_sector_file
+    return geoips.utils.sectors.tc_tracks.set_tc_area_def(
+        fields=fields,
+        tcyear=tcyear,
+        finalstormname=finalstormname,
+        source_sector_file=source_sector_file,
+        clat=clat,
+        clon=clon,
+        tc_spec_template=tc_spec_template,
+        aid_type=aid_type,
     )
-    # area_def.sector_info['sourcetemplate'] = dynamic_templatefname
-    # area_def.sector_info['sourcedynamicxmlpath'] = dynamic_xmlpath
-    # FNMOC sectorfile doesn't have pressure
-    for fieldname in fields.keys():
-        area_def.sector_info[fieldname] = fields[fieldname]
-    area_def.sector_info["storm_year"] = tcyear
-
-    # If storm_name is undefined in the current deck line, set it to finalstormname
-    if area_def.sector_info["storm_name"] == "" and finalstormname:
-        LOG.debug(
-            'USING finalstormname "%s" rather than deck storm name "%s"',
-            finalstormname,
-            area_def.sector_info["storm_name"],
-        )
-        area_def.sector_info["storm_name"] = finalstormname
-        area_def.sector_info["final_storm_name"] = finalstormname
-
-    LOG.debug("      Current TC sector: %s", fields["deck_line"])
-    return area_def
 
 
+@deprecation.deprecate_callable()
+@deprecated(
+    """
+    Component: sector_utils Utilities
+    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Replacement: Import from geoips.utils.sectors.tc_tracks instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=None,
+)
 def trackfile_to_area_defs(
     trackfile_name, trackfile_parser="bdeck_parser", tc_spec_template=None
 ):
@@ -311,51 +246,44 @@ def trackfile_to_area_defs(
     list
         List of pyresample AreaDefinition objects
     """
-    if trackfile_parser is None:
-        trackfile_parser = "bdeck_parser"
-
-    parser = sector_metadata_generators.get_plugin(trackfile_parser)
-
-    all_fields, final_storm_name, tc_year, allowed_aid_types = parser(trackfile_name)
-
-    # print(all_fields,final_storm_name,tc_year,trackfile_parser,tc_spec_template)
-
-    area_defs = []
-    if "volc" in final_storm_name.lower():
-        LOG.info("STARTING setting VOLCANO area_defs")
-        # raise
-        for fields in all_fields:
-
-            area_defs += [set_volc_area_def(fields, final_storm_name, tc_spec_template)]
-        return area_defs, allowed_aid_types
-    LOG.info("STARTING setting TC area_defs")
-
-    for fields in all_fields:
-        # area_defs += [set_tc_sector(fields, dynamic_templatefname, finalstormname,
-        #               tcyear, sfname, dynamic_xmlpath)]
-        area_defs += [
-            set_tc_area_def(
-                fields,
-                tc_year,
-                finalstormname=final_storm_name,
-                source_sector_file=trackfile_name,
-                tc_spec_template=tc_spec_template,
-            )
-        ]
-    LOG.info("FINISHED setting TC area_defs")
-
-    return area_defs, allowed_aid_types
+    return geoips.utils.sectors.tc_tracks.trackfile_to_area_defs(
+        trackfile_name=trackfile_name,
+        trackfile_parser=trackfile_parser,
+        tc_spec_template=tc_spec_template,
+    )
 
 
+@deprecation.deprecate_callable()
+@deprecated(
+    """
+    Component: sector_utils Utilities
+    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Replacement: Import from geoips.utils.sectors.tc_tracks instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=None,
+)
 def interpolate_storm_location(interp_dt, longitudes, latitudes, synoptic_times):
     """Interpolate the storm location at a specific time.
 
     Based on a list of known locations and times
     """
-    LOG.info(
-        "interp_dt: %s\nlatitudes:\n%s\nlongitudes:\n%s\nsynoptic_times:\n%s",
-        interp_dt,
-        latitudes,
-        longitudes,
-        synoptic_times,
+    return geoips.utils.sectors.tc_tracks.interpolate_storm_location(
+        interp_dt=interp_dt,
+        longitudes=longitudes,
+        latitudes=latitudes,
+        synoptic_times=synoptic_times,
     )
+
+
+deprecation.deprecate_module(
+    """
+    Component: sector_utils Utilities
+    Reference Issue: http://geoips.link#TODO-UTILS-CLEANUP
+    Replacement: Use geoips.utils.sectors.tc_tracks instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    __name__,
+)

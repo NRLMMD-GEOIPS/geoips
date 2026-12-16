@@ -79,7 +79,7 @@ class FdeckParserSectorMetadataGeneratorPlugin(DeckSectorMetaGeneratorPlugin):
         See Also
         --------
         :ref:`api`
-            Valid fields can be found in geoips.sector_utils.utils.SECTOR_INFO_ATTRS
+            Valid fields can be found in geoips.utils.sectors.general.SECTOR_INFO_ATTRS
         """
         if allowed_aid_types is None:
             allowed_aid_types = ["ANAL", "JTWC", "OFCL"]
@@ -192,7 +192,7 @@ class FdeckParserSectorMetadataGeneratorPlugin(DeckSectorMetaGeneratorPlugin):
         See Also
         --------
         :ref:`api`
-            Valid fields can be found in geoips.sector_utils.utils.SECTOR_INFO_ATTRS
+            Valid fields can be found in geoips.utils.sectors.general.SECTOR_INFO_ATTRS
         """
         # This works with G (GeoIPS) Deck files.
         # Need separate parser for F decks (forecast files)

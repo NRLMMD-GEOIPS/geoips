@@ -12,7 +12,7 @@ LOG = logging.getLogger(__name__)
 
 def get_vis_ir_bg(sect_xarray):
     """Find matching vis/ir background for data in sect_xarray."""
-    from geoips.data_manipulations.merge import get_matching_files
+    from geoips.utils.paths import get_matching_files
     from geoips.filenames.base_paths import PATHS as gpaths
 
     irfnames = get_matching_files(

@@ -160,7 +160,7 @@ class-based plugin, it subclasses its interface base class, sets the
             tickts = ticks + [int(max_tb)] # or even in the mpl_colors_info section.
 
             LOG.info("Setting cmap")  # Lines below are where gradients are created
-            from geoips.image_utils.colormap_utils import create_linear_segmented_colormap
+            from geoips.utils.images.colormaps import create_linear_segmented_colormap
             mpl_cmap = create_linear_segmented_colormap(
                 "89pct_cmap", min_tb, max_tb, transition_vals, transition_colors
             )
@@ -259,7 +259,7 @@ what you need for your own colormap.
             tickts = ticks + [int(data_range[1])]
 
             LOG.info("Setting cmap")
-            from geoips.image_utils.colormap_utils import create_linear_segmented_colormap
+            from geoips.utils.images.colormaps import create_linear_segmented_colormap
             mpl_cmap = create_linear_segmented_colormap(
                 "89pct_cmap", data_range[0], data_range[1], transition_vals, transition_colors
             )

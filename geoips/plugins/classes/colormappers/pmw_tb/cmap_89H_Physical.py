@@ -40,7 +40,7 @@ class Pmw89HPhysicalColormapperPlugin(BaseColormapperPlugin):
         if min_tb >= 180 or max_tb <= 280:
             raise ("89H TB range MUST include 180 and 280")
 
-        from geoips.image_utils.colormap_utils import create_linear_segmented_colormap
+        from geoips.utils.images.colormaps import create_linear_segmented_colormap
 
         transition_vals = [
             (min_tb, 125),
@@ -86,7 +86,7 @@ class Pmw89HPhysicalColormapperPlugin(BaseColormapperPlugin):
         mpl_tick_labels = None
         mpl_boundaries = None
 
-        # from geoips.image_utils.mpl_utils import create_colorbar
+        # from geoips.utils.images.matplotlib import create_colorbar
         # only create colorbar for final imagery
         # cbar = create_colorbar(fig, mpl_cmap, mpl_norm, ticks, cbar_label=cbar_label)
         mpl_colors_info = {

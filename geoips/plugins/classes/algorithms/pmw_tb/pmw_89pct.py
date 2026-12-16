@@ -53,7 +53,7 @@ class Pmw89PctAlgorithmPlugin(BaseAlgorithmPlugin):
 
         out = (1.7 * v89) - (0.7 * h89)
 
-        from geoips.data_manipulations.corrections import apply_data_range
+        from geoips.utils.corrections import apply_data_range
 
         data = apply_data_range(
             out,

@@ -4,10 +4,13 @@
 """GeoIPS datetime helpers."""
 
 import calendar
-from datetime import datetime, timezone
+import logging
+from datetime import datetime, timezone, timedelta
 
 import numpy as np
 from cftime import num2pydate
+
+LOG = logging.getLogger(__name__)
 
 
 def get_posix_from_datetime(dt):
@@ -135,3 +138,51 @@ def output_process_times(log, process_datetimes, num_jobs=None, job_str="GeoIPS 
             )
         else:
             log.info("    MISSING Process Time %s: %s", job_str, process_name)
+
+
+def minrange(start_date, end_date):
+    """Check one minute at a time."""
+    # log.info('in minrange')
+    tr = end_date - start_date
+    mins = int((tr.seconds + tr.days * 86400) / 60)
+    LOG.info("%s", mins)
+    for n in range(mins):
+        yield start_date + timedelta(seconds=(n * 60))
+
+
+def daterange(start_date, end_date):
+    """Check one day at a time.
+
+    If end_date - start_date is between 1 and 2, days will be 1,
+    and range(1) is 0. So add 2 to days to set range.
+    """
+    # log.info('in minrange')
+    tr = end_date - start_date
+    for n in range(tr.days + 2):
+        yield start_date + timedelta(n)
+
+
+def hourrange(start_date, end_date):
+    """Check one hour at a time."""
+    LOG.info("in hourrange")
+    tr = end_date - start_date
+    for n in range(tr.days * 24 + tr.seconds / 3600):
+        yield start_date + timedelta(seconds=(n * 3600))
+
+
+def floor_minute(datetime_obj):
+    """Remove seconds and microseconds from datetime object.
+
+    Parameters
+    ----------
+    datetime_obj : datetime.datetime
+        datetime
+
+    Returns
+    -------
+    datetime.datetime
+        datetime with no seconds/microseconds
+    """
+    second = datetime_obj.second
+    micro = datetime_obj.microsecond
+    return datetime_obj - timedelta(seconds=second, microseconds=micro)

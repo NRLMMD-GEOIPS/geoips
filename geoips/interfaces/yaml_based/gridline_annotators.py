@@ -16,7 +16,7 @@ class GridlineAnnotatorsInterface(BaseYamlInterface):
     use_pydantic = gpaths["GEOIPS_USE_PYDANTIC"]
 
     # Keyword arguments that can be used to adjust the style of lat/lon labels applied
-    # to annotated imagery. See geoips.image_utils.maps:draw_gridlines for how this is
+    # to annotated imagery. See geoips.utils.images.maps:draw_gridlines for how this is
     # implemented
     label_kwargs = {
         "alpha": ["number"],

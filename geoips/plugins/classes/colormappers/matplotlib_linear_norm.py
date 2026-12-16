@@ -10,7 +10,7 @@ import logging
 from matplotlib.colors import Normalize
 from matplotlib import pyplot as plt
 
-from geoips.image_utils.colormap_utils import from_ascii
+from geoips.utils.images.colormaps import from_ascii
 from geoips.utils.packages import find_ascii_palette
 from geoips.interfaces import colormappers
 
@@ -92,7 +92,7 @@ class MatplotlibLinearNormColormapperPlugin(BaseColormapperPlugin):
         See Also
         --------
         :ref:`api`
-            See geoips.image_utils.mpl_utils.create_colorbar for field descriptions.
+            See geoips.utils.images.matplotlib.create_colorbar for field descriptions.
         """
         min_val = None
         max_val = None

@@ -17,8 +17,8 @@ import numpy
 from pyresample import utils
 import xarray
 
-from geoips.sector_utils.backgrounds import get_vis_ir_bg
-from geoips.sector_utils.utils import get_minmax_latlon_from_area_def
+from geoips.utils.sectors.backgrounds import get_vis_ir_bg
+from geoips.utils.sectors.general import get_minmax_latlon_from_area_def
 
 LOG = logging.getLogger(__name__)
 
@@ -550,7 +550,7 @@ def sector_xarrays(
             LOG.info("  SKIPPING no required variables in dataset %s", key)
             continue
 
-        from geoips.sector_utils.utils import is_dynamic_sector
+        from geoips.utils.sectors.general import is_dynamic_sector
 
         if is_dynamic_sector(area_def):
             LOG.info(
@@ -605,10 +605,10 @@ def sector_xarrays(
 
         # check for any obs  near TC center (with a box of 8deg X 8deg), i.e.,
         # within a  range of 400km)
-        from geoips.sector_utils.utils import is_sector_type
+        from geoips.utils.sectors.general import is_sector_type
 
         if is_sector_type(area_def, "tc") and check_center:
-            from geoips.sector_utils.utils import check_center_coverage
+            from geoips.utils.sectors.general import check_center_coverage
 
             has_covg, covg_xarray = check_center_coverage(
                 sect_xarray,

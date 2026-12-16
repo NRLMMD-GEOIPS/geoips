@@ -11,7 +11,7 @@ from os.path import basename, dirname, join
 import matplotlib.pyplot as plt
 import matplotlib
 
-from geoips.image_utils.mpl_utils import save_image
+from geoips.utils.images.matplotlib import save_image
 
 matplotlib.use("agg")
 

@@ -314,7 +314,7 @@ class ViirsSdrSatpyHdf5ReaderPlugin(BaseReaderPlugin):
                     band_data, band_lat, band_lon = tmp_ma, lat, lon
 
                 if "Ref" in full_key:
-                    from geoips.data_manipulations.corrections import apply_gamma
+                    from geoips.utils.corrections import apply_gamma
 
                     # gamma expects data 0-1 range
                     # Gamma factor derived from log rule

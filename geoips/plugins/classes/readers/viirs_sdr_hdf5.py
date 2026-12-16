@@ -27,7 +27,7 @@ import xarray as xr
 from scipy.interpolate import NearestNDInterpolator
 
 # geoips libraries
-from geoips.data_manipulations.corrections import apply_gamma
+from geoips.utils.corrections import apply_gamma
 
 LOG = logging.getLogger(__name__)
 

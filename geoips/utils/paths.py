@@ -4,8 +4,14 @@
 """Filesystem path helpers used across GeoIPS."""
 
 # Python Standard Libraries
+from datetime import timedelta
+import logging
 import os
 from pathlib import Path
+
+from geoips.utils.time import minrange
+
+LOG = logging.getLogger(__name__)
 
 
 def path_exists(path: str | Path) -> bool:
@@ -232,3 +238,284 @@ def replace_geoips_paths(
                 f"${{{env_var}}}" if curly_braces else f"${env_var}",
             )
     return str(path)
+
+
+def netcdf_write_filename(
+    basedir,
+    product_name,
+    source_name,
+    platform_name,
+    sector_name,
+    product_datetime,
+    time_format,
+):
+    """Return netcdf filename according to expected format.
+
+    Notes
+    -----
+    This was an unimplemented function found in ``find_datafiles_in_range``, originally
+    imported from ``geoips.filenames.product_filenames``, a non-existant (as of 1.20.0)
+    path. Included here to resolve IDE hinting, but the utility functions which rely on
+    it (e.g. ``get_matching_files``) are expected to fail, just as they would have
+    previously.
+    """
+    raise NotImplementedError
+
+
+def find_datafiles_in_range(
+    sector_name,
+    platform_name,
+    source_name,
+    min_time,
+    max_time,
+    basedir,
+    product_name,
+    every_min=True,
+    verbose=False,
+    time_format="%H%M",
+    actual_datetime=None,
+    single_match=False,
+):
+    """Find datafiles from a specified set of parameters.
+
+    Parameters
+    ----------
+    sector_name : str
+        Sector of interest
+    platform_name : str
+        platform of interest
+    source_name : str
+        Source of interest
+    min_time : datetime.datetime
+        Minimum time to search
+    max_time : datetime.datetime
+        Maximum time to search
+    basedir : str
+        Base directory to search
+    product_name : str
+        Product of interest
+    every_min : bool, optional
+        Check every minute, by default True
+    verbose : bool, optional
+        Print a lot of log output during the search, by default False
+    time_format : str, optional
+        Format of time information in filenames, by default "%H%M"
+    actual_datetime : datetime.datetime, optional
+        Actual datetime of the requested data, required if single_match is
+        True, by default None
+    single_match : bool, optional
+        Only return the closest matching file if True, else return all
+        matching files, by default False
+
+    Returns
+    -------
+    list of str
+        List of all filenames matching the given parameters
+        (list of length 1 if single_match is True, all matching files
+        if single_match is false)
+    """
+    LOG.info(
+        "Finding %s %s %s files between %s and %s",
+        sector_name,
+        platform_name,
+        source_name,
+        min_time,
+        max_time,
+    )
+    from glob import glob
+
+    fnames = []
+    first = True
+    min_timediff = 10000000
+    if (min_time - max_time) < timedelta(minutes=30) or every_min is True:
+        for sdt in minrange(min_time, max_time):
+            ncdf_fname = netcdf_write_filename(
+                basedir,
+                product_name=product_name,
+                source_name=source_name,
+                platform_name=platform_name,
+                sector_name=sector_name,
+                product_datetime=sdt,
+                time_format=time_format,
+            )
+            ncdf_fnames = glob(ncdf_fname)
+            if first:
+                LOG.info("First path: %s", ncdf_fname)
+                first = False
+            if verbose:
+                LOG.info("Checking %s", ncdf_fname)
+            if ncdf_fnames:
+                if (
+                    single_match is True
+                    and abs((sdt - actual_datetime).seconds) < min_timediff
+                ):
+                    min_timediff = (sdt - actual_datetime).seconds
+                    LOG.info(
+                        "    Adding %s, min_timediff now %s", ncdf_fnames, min_timediff
+                    )
+                    fnames = ncdf_fnames
+                if single_match is not True:
+                    LOG.info("    Adding %s", ncdf_fnames)
+                    fnames += ncdf_fnames
+
+    return fnames
+
+
+def get_matching_files(
+    primary_sector_name,
+    subsector_names,
+    platforms,
+    sources,
+    max_time_diffs,
+    basedir,
+    merge_datetime,
+    product_name,
+    time_format="%H%M",
+    buffer_mins=30,
+    verbose=False,
+    single_match=False,
+):
+    """Given the current set of parameters, find all matching files.
+
+    Given the current primary sector, and associated subsectors, platforms,
+    and sources, find all matching files.
+
+    Parameters
+    ----------
+    primary_sector_name : str
+        The final sector that all data will be stitched into.
+        ie 'GlobalGlobal'
+    subsector_names : list of str
+        List of all subsectors that will be merged into the final sector.
+        (potentially including the full primary_sector_name.)
+        ie ['GlobalGlobal', 'GlobalAntarctic', 'GlobalArctic']
+    platforms : list of str
+        List of all desired platforms.
+        platforms, sources, and max_time_diffs correspond to one another
+        and should be the same length and in the same order.
+    sources : list of str
+        List of all desired sources.
+        platforms, sources, and max_time_diffs correspond to one another
+        and should be the same length and in the same order.
+    max_time_diffs : list of int
+        Minutes. List of allowed time diffs for given platform/source. Matches
+        max_time_diff before the requested merge_datetime argument.
+        platforms, sources, and max_time_diffs correspond to one another
+        and should be the same length and in the same order.
+    basedir : str
+        Base directory in which to look for the matching files.
+    merge_datetime : datetime
+        Attempt matching max_time_diff prior to merge_datetime
+    product_name : str
+        product_name string found in matching files
+    time_format : str, optional
+        Requested time format for filenames (strptime format string),
+        by default '%H%M'
+    verbose : bool, optional
+        Print a lot of log output during the search, by default False
+    single_match : bool, optional
+        Only return the closest matching file if True, else return all
+        matching files, by default False
+
+    Returns
+    -------
+    list of str
+        List of all filenames matching the given parameters
+        (list of length 1 if single_match is True, all matching files
+        if single_match is false)
+    """
+    from datetime import timedelta
+
+    # MLS1 prev_files should be a dictionary with primary sector names as keys
+    # - otherwise it will not work.
+    prev_files = []
+    actual_datetime = None
+    if single_match is True:
+        actual_datetime = merge_datetime
+
+    # Go through the list of platforms / sources / allowed time diffs to find
+    # the appropriate files for each data type
+    for platform, source, time_diff in zip(platforms, sources, max_time_diffs):
+        # Go through the list of all subsectors needed to merge into the primary
+        # sector listed above
+        for currsectname in subsector_names:
+            # Get the sector name from the current subsector.
+            LOG.info("Checking %s %s %s %s", currsectname, platform, source, time_diff)
+            curr_verbose = verbose
+            # if platform == 'npp':
+            #     curr_verbose=False
+
+            # Use the time/source/platform/sector name to find the desired
+            # matching files.
+            # MLS1 This should be prev_files[primary_sector_name]
+            prev_files += find_datafiles_in_range(
+                currsectname,
+                platform,
+                source,
+                merge_datetime - timedelta(minutes=time_diff),
+                merge_datetime + timedelta(minutes=buffer_mins),
+                basedir=basedir,
+                product_name=product_name,
+                every_min=True,
+                verbose=curr_verbose,
+                time_format=time_format,
+                actual_datetime=actual_datetime,
+                single_match=single_match,
+            )
+    return prev_files
+
+
+def remove_duplicates(fnames, remove_files=False):
+    """Remove duplicate files from all filenames included in dict fnames.
+
+    Parameters
+    ----------
+    fnames : dict
+        Dictionary with individual filenames as keys, and a field named
+        "filename_formatter" which indicates the filename format used to
+        generate the given filename.
+    remove_files : bool, optional
+        Specify whether to remove files (True), or just list what would have
+        been removed, default to False
+
+    Returns
+    -------
+    removed_files : list
+        List of files that were removed.
+    saved_files : list
+        List of files that were not removed.
+    """
+    removed_files = []
+    saved_files = []
+    from geoips.interfaces import filename_formatters
+    from importlib import import_module
+
+    for fname in fnames:
+        if "filename_formatter" not in fnames[fname]:
+            LOG.info("SKIPPING %s, no filename_formatter defined", fname)
+            saved_files += [fname]
+            continue
+        filename_formatter = fnames[fname]["filename_formatter"]
+        fname_fmt_plugin = filename_formatters.get_plugin(
+            fnames[fname]["filename_formatter"]
+        )
+        if hasattr(
+            import_module(fname_fmt_plugin.__module__),
+            f"{filename_formatter}_remove_duplicates",
+        ):
+            fnamer_remove_dups = getattr(
+                import_module(fname_fmt_plugin.__module__),
+                f"{filename_formatter}_remove_duplicates",
+            )
+            curr_removed_files, curr_saved_files = fnamer_remove_dups(
+                fname, remove_files=remove_files
+            )
+            removed_files += curr_removed_files
+            saved_files += curr_saved_files
+        else:
+            LOG.warning(
+                "SKIPPING DUPLICATE REMOVAL no "
+                f"{filename_formatter}_remove_duplicates defined"
+            )
+
+    return removed_files, saved_files

@@ -314,7 +314,7 @@ class WindbarbOutputFormatterPlugin(BaseOutputFormatterPlugin, abstract=True):
         list of str
             Full paths to all resulting output files.
         """
-        from geoips.image_utils.mpl_utils import (
+        from geoips.utils.images.matplotlib import (
             create_figure_and_main_ax_and_mapobj,
             save_image,
         )

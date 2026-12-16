@@ -10,9 +10,8 @@ from geoips.interfaces.class_based.algorithms import BaseAlgorithmPlugin
 
 import logging
 
-from geoips.image_utils.mpl_utils import alpha_from_masked_arrays, rgba_from_arrays
-from geoips.data_manipulations.corrections import apply_solar_zenith_correction
-from geoips.data_manipulations.corrections import apply_data_range
+from geoips.utils.images.matplotlib import alpha_from_masked_arrays, rgba_from_arrays
+from geoips.utils.corrections import apply_solar_zenith_correction, apply_data_range
 
 LOG = logging.getLogger(__name__)
 

@@ -42,7 +42,7 @@ class PmwColor89AlgorithmPlugin(BaseAlgorithmPlugin):
         h89 = arrays[0]
         v89 = arrays[1]
 
-        from geoips.data_manipulations.corrections import apply_data_range, apply_gamma
+        from geoips.utils.corrections import apply_data_range, apply_gamma
 
         red = 1.818 * v89 - 0.818 * h89
         red = apply_data_range(
@@ -80,7 +80,7 @@ class PmwColor89AlgorithmPlugin(BaseAlgorithmPlugin):
         )
         blu = apply_gamma(blu, 1.0)
 
-        from geoips.image_utils.mpl_utils import (
+        from geoips.utils.images.matplotlib import (
             alpha_from_masked_arrays,
             rgba_from_arrays,
         )

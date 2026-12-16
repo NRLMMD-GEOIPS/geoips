@@ -50,7 +50,7 @@ class NaturalColorAlgorithmPlugin(BaseAlgorithmPlugin):
 
         data_range = [0.0, 1.0]
 
-        from geoips.data_manipulations.corrections import apply_data_range
+        from geoips.utils.corrections import apply_data_range
 
         red = apply_data_range(
             bt03,
@@ -83,7 +83,7 @@ class NaturalColorAlgorithmPlugin(BaseAlgorithmPlugin):
         )  # create image of deep clouds in blueish color
         # norm=True, inverse=False)    #create image of deep clouds in yellowish color
 
-        from geoips.image_utils.mpl_utils import (
+        from geoips.utils.images.matplotlib import (
             alpha_from_masked_arrays,
             rgba_from_arrays,
         )

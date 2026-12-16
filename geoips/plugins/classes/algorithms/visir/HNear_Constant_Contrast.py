@@ -22,7 +22,7 @@ import logging
 import numpy as np
 
 # geoips libs
-from geoips.data_manipulations.corrections import apply_data_range
+from geoips.utils.corrections import apply_data_range
 
 LOG = logging.getLogger(__name__)
 

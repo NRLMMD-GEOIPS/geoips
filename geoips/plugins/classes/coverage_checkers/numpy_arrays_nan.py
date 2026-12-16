@@ -9,7 +9,7 @@ from geoips.interfaces.class_based.coverage_checkers import BaseCoverageCheckerP
 import logging
 
 # GeoIPS imports
-from geoips.data_manipulations.info import percent_not_nan
+from geoips.utils.numeric import percent_not_nan
 
 LOG = logging.getLogger(__name__)
 

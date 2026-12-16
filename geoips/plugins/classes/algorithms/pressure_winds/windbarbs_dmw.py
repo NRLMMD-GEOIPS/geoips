@@ -114,11 +114,11 @@ class WindbarbsDmwAlgorithmPlugin(BaseAlgorithmPlugin):
         if pressure_level_range is None:
             pressure_level_range = (float(pressure.min()), float(pressure.max()))
 
-        from geoips.data_manipulations.conversions import unit_conversion
+        from geoips.utils.units import unit_conversion
 
         spd = unit_conversion(spd, input_units, output_units)
 
-        from geoips.data_manipulations.corrections import apply_data_range
+        from geoips.utils.corrections import apply_data_range
 
         spd = apply_data_range(
             spd,

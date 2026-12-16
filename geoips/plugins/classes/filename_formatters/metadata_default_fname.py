@@ -51,7 +51,7 @@ class MetadataDefaultFnameFilenameFormatterPlugin(BaseFilenameFormatterPlugin):
         to the storm directory (so products and metadata end up in the same
         location)
         """
-        from geoips.sector_utils.utils import is_sector_type
+        from geoips.utils.sectors.general import is_sector_type
 
         if not is_sector_type(area_def, "tc"):
             return None
