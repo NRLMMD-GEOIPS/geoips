@@ -121,6 +121,9 @@ test:
       output_checker_name: image
 ```
 
+How tokens are computed and compared is specified in
+{ref}`DataTree specification §7.6 Token semantics <datatree-token-semantics>`.
+
 ## Model reference
 
 The workflow YAML is validated against the following Pydantic model. The fields below are

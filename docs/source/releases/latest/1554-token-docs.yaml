@@ -1,0 +1,37 @@
+documentation:
+- title: 'Document token testing and DataTree token semantics'
+  description: |
+    Documented token-based integration testing and the DataTree token
+    specification.
+
+    * docs/source/architecture/test-infrastructure/integration-tests.md now
+      covers how tokens are computed and excluded attrs, float precision and
+      precision-scoped goldens, architecture sets and detection, the workflow
+      test section fields (fnames, outputs.compare_path,
+      output_checker_name, full_test_policy, tokens.precision), writing and
+      refreshing goldens with a reviewer checklist, running token tests with
+      pytest and geoips test workflow, adding workflow cases with
+      KNOWN_FAILURES rules, and troubleshooting.
+    * docs/source/contribute/testing/running_tests.rst adds a short token
+      test section linking to the integration testing page.
+    * docs/source/devguide/datatree-spec.md defines normative token semantics
+      in section 7.6 (definition, excluded inputs, container tokens, numeric
+      precision, architecture scoping, versioning, consumer contract), the
+      manifest format and schema_version rule, and the #1399 parallelism note;
+      existing token examples and stability rules now match the code.
+    * docs/source/functionality/order-based-processing/workflows.md links to
+      the token semantics section.
+  files:
+    added:
+    - docs/source/releases/latest/1554-token-docs.yaml
+    modified:
+    - docs/source/architecture/test-infrastructure/integration-tests.md
+    - docs/source/contribute/testing/running_tests.rst
+    - docs/source/devguide/datatree-spec.md
+    - docs/source/functionality/order-based-processing/workflows.md
+  related-issue:
+    number: 1554
+    repo_url: 'https://github.com/NRLMMD-GEOIPS/geoips'
+  date:
+    start: 2026-12-14
+    finish: 2026-12-14
