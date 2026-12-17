@@ -153,6 +153,10 @@ OBP_CONDUITS: dict[str, dict] = {
         "kwarg": "area_def",
         "extract": lambda c: _extract_attr(c, "area_definition"),
     },
+    "dynamic_sector": {
+        "kwarg": "area_def",
+        "extract": lambda c: _extract_attr(c, "area_definition"),
+    },
 }
 
 

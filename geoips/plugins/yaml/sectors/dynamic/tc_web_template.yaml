@@ -1,4 +1,4 @@
-interface: sectors
+interface: dynamic_sectors
 family: generated
 name: tc_web
 docstring: |

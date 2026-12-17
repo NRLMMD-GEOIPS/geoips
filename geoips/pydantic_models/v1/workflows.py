@@ -52,6 +52,7 @@ from geoips.pydantic_models.v1.bases import (
 )
 from geoips.pydantic_models.v1.algorithms import AlgorithmArgumentsModel
 from geoips.pydantic_models.v1.coverage_checkers import CoverageCheckerArgumentsModel
+from geoips.pydantic_models.v1.dynamic_sectors import DynamicSectorArgumentsModel
 from geoips.pydantic_models.v1.filename_formatters import (
     FilenameFormatterArgumentsModel,
 )
@@ -252,6 +253,7 @@ _PLUGIN_ARGUMENTS_MODELS: dict[str, type] = {
     "AlgorithmArgumentsModel": AlgorithmArgumentsModel,
     "ColormapperArgumentsModel": ColormapperArgumentsModel,
     "CoverageCheckerArgumentsModel": CoverageCheckerArgumentsModel,
+    "DynamicSectorArgumentsModel": DynamicSectorArgumentsModel,
     "FeatureAnnotatorArgumentsModel": FeatureAnnotatorArgumentsModel,
     "FilenameFormatterArgumentsModel": FilenameFormatterArgumentsModel,
     "GridlineAnnotatorArgumentsModel": GridlineAnnotatorArgumentsModel,
@@ -363,7 +365,7 @@ class WorkflowStepDefinitionModel(FrozenModel):
             "``kind: workflow`` that supply an inline ``spec``."
         ),
     )
-    spec: WorkflowSpecModel | None = Field(
+    spec: Union[WorkflowSpecModel] | None = Field(
         None, description="The workflow specification"
     )
     arguments: Dict[str, Any] | None = Field(

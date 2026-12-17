@@ -681,6 +681,12 @@ class Workflow:
                     f"could be resolved from globals.sector_list"
                 )
             return branches
+        # elif isinstance(step_def.spec.over, list) and isinstance(
+        #     step_def.spec.over[0], AreaDefinition
+        # ):
+        #     return [
+        #         (str(area_def.area_id), area_def) for area_def in step_def.spec.over
+        #     ]
         raise PluginResolutionError(
             f"split step '{sid}' must define arguments with either 'scopes' "
             f"(explicit branch keys) or 'over: sector_list'"

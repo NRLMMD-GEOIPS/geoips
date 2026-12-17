@@ -1,0 +1,39 @@
+enhancement:
+- title: 'Workflows x Dynamic Sectors'
+  description: |
+    Integrates dynamic workflow steps in workflow plugins. Included adding an entirely
+    new dynamic_sector interface and base plugin class for that interface. Additionally
+    added pydantic models for the argument models for dynamic sectors and modified
+    relevant functionality to get these plugins to work in workflow plugins. There were
+    many minute corner cases that were causing bugs that I have since fixed. Unit tests
+    to come next.
+  files:
+    added:
+      - geoips/interfaces/yaml_based/dynamic_sectors.py
+      - geoips/plugins/yaml/workflows/unit_tests/dynamic_sectors.yaml
+      - geoips/pydantic_models/v1/dynamic_sectors.py
+      - geoips/pydantic_models/v1/scaffolds.py
+      - tests/unit_tests/plugins/yaml/dynamic_sectors/test_dynamic_sectors.py
+    modified:
+      - geoips/commandline/ancillary_info/alias_mapping.yaml
+      - geoips/commandline/ancillary_info/cmd_instructions.yaml
+      - geoips/commandline/geoips_test.py
+      - geoips/interfaces/__init__.py
+      - geoips/interfaces/base.py
+      - geoips/interfaces/class_based/algorithms.py
+      - geoips/interfaces/class_based/interpolators.py
+      - geoips/interfaces/class_based/procflows.py
+      - geoips/interfaces/class_based/workflow.py
+      - geoips/interfaces/class_based_plugin.py
+      - geoips/plugins/classes/interpolators/pyresample_wrappers/interp_nearest.py
+      - geoips/plugins/yaml/sectors/dynamic/tc_web_template.yaml
+      - geoips/pydantic_models/v1/workflows.py
+      - geoips/sector_utils/tc_tracks.py
+      - geoips/sector_utils/utils.py
+      - geoips/utils/types/obp_conduits.py
+  related-issue:
+    number: null
+    repo_url: ''
+  date:
+    start: null
+    finish: null

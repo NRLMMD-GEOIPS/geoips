@@ -25,6 +25,7 @@ class InterpNearestInterpolatorPlugin(BaseInterpolatorPlugin):
     interface = "interpolators"
     family = "2d"
     name = "interp_nearest"
+    _normalize_coords = False
 
     def get_final_roi(self, xarray_obj, area_def):
         """Get the final interpolation Radius of Influence.
