@@ -163,6 +163,7 @@ instructions:
   geoips_describe_sector-adjusters: *geoips-describe-artifact
   geoips_describe_sector-metadata-generators: *geoips-describe-artifact
   geoips_describe_sector-spec-generators: *geoips-describe-artifact
+  geoips_describe_split-operators: *geoips-describe-artifact
   geoips_describe_title-formatters: *geoips-describe-artifact
   geoips_describe_feature-annotators: *geoips-describe-artifact
   geoips_describe_gridline-annotators: *geoips-describe-artifact
@@ -248,12 +249,12 @@ instructions:
     help_str: |
       List off available GeoIPS artifacts provided further commands. Current artifacts
       available for listing are: ["algorithms", "colormappers", "coverage_checkers",
-      "databases",
-      "filename_formatters", "interpolators", "output_checkers", "output_formatters",
-      "procflows", "readers", "sector_adjusters", "sector_metadata_generators",
-      "sector_spec_generators", "title_formatters", "feature_annotators",
-      "gridline_annotators", "product_defaults", "products", "sectors", "interfaces",
-      "packages", "plugins", "scripts", "test-datasets", "unit-tests"].
+      "databases", "filename_formatters", "interpolators", "output_checkers",
+      "output_formatters", "procflows", "readers", "sector_adjusters",
+      "sector_metadata_generators", "sector_spec_generators", "split-operators",
+      "title_formatters", "feature_annotators", "gridline_annotators",
+      "product_defaults", "products", "sectors", "interfaces", "packages", "plugins",
+      "scripts", "test-datasets", "unit-tests"].
     usage_str: |
       To use, type `geoips list <cmd> <sub-cmd>`.
     output_info:
@@ -300,6 +301,7 @@ instructions:
   geoips_list_sector-adjusters: *list-single-interface
   geoips_list_sector-metadata-generators: *list-single-interface
   geoips_list_sector-spec-generators: *list-single-interface
+  geoips_list_split-operators: *list-single-interface
   geoips_list_title-formatters: *list-single-interface
   geoips_list_feature-annotators: *list-single-interface
   geoips_list_gridline-annotators: *list-single-interface

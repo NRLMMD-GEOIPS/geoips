@@ -50,6 +50,12 @@ sector-spec-generators:
   - ssgen
   - ssgens
   - sector-spec-generator
+split-operators:
+  - split
+  - splits
+  - sop
+  - sops
+  - split-operator
 title-formatters:
   - tfmt
   - tfmts
