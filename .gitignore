@@ -7,7 +7,6 @@
 docs/source/releases/*.rst
 # auto-generated plugin registry file
 registered_plugins.json
-registered_plugins.yaml
 # auto-generated version file, created at run-time
 _version.py
 # auto-generated diff images for test outputs
@@ -21,8 +20,6 @@ _version.py
 *.o
 *.swp
 *.simg
-# build mounts for dockerfile
-geoips_test_data
 
 # directory for profiling outputs
 profiling/
@@ -31,6 +28,8 @@ profiling/
 ####################################################
 # geoips package specific .gitignore options:
 
+# GeoIPS config file
+.geoips.yaml
 # auto-downloaded test datasets
 tests/data/**
 # auto-generated command instructions file
@@ -79,6 +78,7 @@ share/python-wheels/
 .installed.cfg
 *.egg
 MANIFEST
+uv.lock
 
 # PyInstaller
 #  Usually these files are written by a python script from a template
@@ -189,6 +189,9 @@ venv.bak/
 # Rope project settings
 .ropeproject
 
+# Ruff settings
+.ruff.toml
+
 # mkdocs documentation
 /site
 
@@ -212,3 +215,6 @@ cython_debug/
 #  and can be added to the global gitignore or merged into this file.  For a more nuclear
 #  option (not recommended) you can uncomment the following to ignore the entire idea folder.
 #.idea/
+
+# build mounts for dockerfile
+geoips_test_data

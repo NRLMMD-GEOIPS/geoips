@@ -564,6 +564,8 @@ def gunzip_product(fname, is_comparison_product=False, clobber=False):
 class BaseOutputCheckerPlugin(BaseClassPlugin, abstract=True):
     """Output Checkers Base Plugin for comparing data outputs."""
 
+    data_tree = False
+
     def is_gz(self, fname):
         """Check if fname is a gzip file.
 
@@ -1090,7 +1092,8 @@ class OutputCheckersInterface(BaseClassInterface):
             or not hasattr(plugin, "call")
         ):
             raise ValidationError(
-                "The plugin returned is missing one or more of the following functions."
+                f"The plugin '{plugin.module_name}' is missing one or more of the "
+                "following functions."
                 "\n[outputs_match, correct_file_format, call]. Please create those "
                 "before using this plugin."
             )
