@@ -288,11 +288,11 @@ def _numpy_scalar_token(value, ctx):
 
 
 def _values(var: xr.Variable) -> np.ndarray:
-    """Load ``var.values`` with the GeoIPS normalizers switched off."""
+    """Load ``var`` in place, so later steps reuse it, with GeoIPS normalizers off."""
     # Computing a dask array tokenizes its graph, which must use dask's defaults
     reset = _CONTEXT.set(None)
     try:
-        return var.values
+        return var.load().values
     finally:
         _CONTEXT.reset(reset)
 

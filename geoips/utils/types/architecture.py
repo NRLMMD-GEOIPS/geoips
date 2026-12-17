@@ -21,7 +21,8 @@ import sys
 
 LOG = logging.getLogger(__name__)
 
-ARCH_SETS = ("arm", "x86_64")
+# Golden token architecture set of each lowercased ``platform.machine()``
+ARCH_SETS = {"arm64": "arm", "aarch64": "arm", "x86_64": "x86_64", "amd64": "x86_64"}
 _VENDORS = ("AuthenticAMD", "GenuineIntel")
 _ENV_PACKAGES = ("geoips", "numpy", "dask", "xarray")
 
@@ -67,12 +68,7 @@ def detect_arch_set() -> tuple[str | None, dict]:
     """
     machine = platform.machine().lower()
     vendor, cpu = _cpu_vendor_and_model()
-    if machine in ("arm64", "aarch64"):
-        arch_set = "arm"
-    elif machine in ("x86_64", "amd64"):
-        arch_set = "x86_64"
-    else:
-        arch_set = None
+    arch_set = ARCH_SETS.get(machine)
     if arch_set is None:
         LOG.warning(
             "No golden token set for CPU architecture %r (vendor %r): tokens are "
