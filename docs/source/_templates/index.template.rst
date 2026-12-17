@@ -1,12 +1,5 @@
 :mod:`PKGNAME` is a free software program, using the NRL Open License Agreement.
 
-::
-
-    Distribution Statement A. Approved for public release. Distribution is unlimited.
-
-    This source code is protected under the license referenced at
-    https://github.com/NRLMMD-GEOIPS.
-
 .. dropdown:: Distribution Statement
 
  | # # # This source code is subject to the license referenced at
@@ -36,6 +29,13 @@
 `Migrating to 2.0 <getting-started/migrating-to-2.0.html>`__ |
 `NRLMMD <https://www.nrlmry.navy.mil/>`__ |
 `CIRA <https://www.cira.colostate.edu/>`__
+
+.. code-block:: text
+
+    Distribution Statement A. Approved for public release. Distribution is unlimited.
+
+    This Computer Software is subject to the license referenced at
+    https://github.com/NRLMMD-GEOIPS.
 
 {% if pkgname == "geoips" %}
 Introduction
