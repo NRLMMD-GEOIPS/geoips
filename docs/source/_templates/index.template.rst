@@ -36,7 +36,7 @@
 {% if pkgname == "geoips" %}
 
 .. module:: PKGNAME
-   :no-index:
+   :noindex:
 
 Introduction
 ------------
