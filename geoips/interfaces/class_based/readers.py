@@ -652,8 +652,8 @@ class ReadersInterface(BaseClassInterface):
         # Now, remove 'None' from the set (the files the don't need). This leaves a list
         # of unique file times that have been found in datasets that contain the correct
         # channels.
-        self.unique_stimes = list(set(self.start_times).difference(set([None])))
-        self.unique_etimes = list(set(self.end_times).difference(set([None])))
+        self.unique_stimes = sorted(set(self.start_times).difference({None}))
+        self.unique_etimes = sorted(set(self.end_times).difference({None}))
         if not self.unique_stimes:
             raise NoValidFilesError(
                 f"No valid files found out of {len(fnames)} provided. "

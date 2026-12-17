@@ -1,0 +1,41 @@
+enhancement:
+- title: 'Make workflow step output tokens deterministic'
+  description: |
+    Step output tokens are now reproducible across processes, output roots and
+    CPU architectures, so they can be stored as golden values.
+
+    * compute_token uses ensure_deterministic=True; objects without a
+      deterministic tokenizer give an untokenizable:<Exception> token instead of
+      a random UUID.
+    * Floats are hashed at 6 significant digits (compute_token(precision=...)),
+      relative to each array's largest magnitude. NaN, inf, -0.0 and masked
+      values are canonicalized.
+    * Runtime provenance attrs (TOKEN_EXCLUDED_ATTRS: times, tokens, gc_status,
+      plugin/step/workflow names, versions) no longer affect tokens, including
+      when a plugin copies its input's attrs.
+    * Lazy arrays inside xarray objects are hashed by value, not by graph.
+    * Split, join and sub-workflow nodes are hashed from their scopes and the
+      output tokens of their children, independent of retention policy.
+    * Paths under GEOIPS_OUTDIRS, GEOIPS_TESTDATA_DIR and GEOIPS_PACKAGES_DIR
+      are hashed relative to that root. Output formatter tokens include the
+      decoded content of each output product (image pixels, netCDF data).
+    * AreaDefinition, SwathDefinition, matplotlib colormaps and norms have
+      explicit tokenizers.
+    * Readers and text_winds no longer depend on set iteration order.
+    * dask is now a declared dependency (>=2024.9.0). Tokens change between dask
+      releases.
+  files:
+    added:
+    - docs/source/releases/latest/1542-deterministic-step-tokens.yaml
+    modified:
+    - geoips/utils/types/tokenization.py
+    - geoips/interfaces/class_based/readers.py
+    - geoips/plugins/classes/output_formatters/text_winds.py
+    - pyproject.toml
+    - tests/unit_tests/utils/types/test_tokenization.py
+  related-issue:
+    number: 1542
+    repo_url: 'https://github.com/NRLMMD-GEOIPS/geoips'
+  date:
+    start: 2026-12-13
+    finish: null
