@@ -271,6 +271,14 @@ class TestDeterministicTokens:
         assert split(kept) == split(dropped)
         assert split(kept) != split(other)
 
+    def test_container_ignores_output_checkers(self):
+        """A nested workflow's token is the same whether its checkers ran or not."""
+        algorithm = _ds([1, 2], output_token="dask:child")
+        checker = xr.Dataset(attrs={"plugin_kind": "output_checker"})
+        ran = xr.DataTree.from_dict({"/algorithm": algorithm, "/checker": checker})
+        skipped = xr.DataTree.from_dict({"/algorithm": algorithm})
+        assert compute_token(ran) == compute_token(skipped)
+
     def test_output_formatter_paths_and_content(self, tmp_path, monkeypatch):
         """Formatter tokens hash file content relative to the output root."""
 

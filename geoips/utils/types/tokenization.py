@@ -330,9 +330,13 @@ def _dataset_token(ds, ctx):
 @_register(xr.DataTree)
 def _datatree_token(tree, ctx):
     # The node's own name is cosmetic (plugins name it, the workflow renames it);
-    # an already tokenized child stands in for its content (spec §7.4).
+    # an already tokenized child stands in for its content (spec §7.4). Output
+    # checkers verify a run rather than produce data, and the token fast path
+    # skips them, so they would make every container token differ.
     children = {}
     for name, child in tree.children.items():
+        if child.attrs.get("plugin_kind") == "output_checker":
+            continue
         token = child.attrs.get("output_token")
         children[name] = token if isinstance(token, str) and token else child
     return (
