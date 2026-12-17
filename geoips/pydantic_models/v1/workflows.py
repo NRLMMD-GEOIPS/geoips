@@ -417,7 +417,8 @@ class WorkflowStepDefinitionModel(FrozenModel):
         description=(
             "Tells GeoIPS in what circumstances an output checker should run based on "
             "the result of the token comparison. Defaults to only running the specified"
-            " (or detected) output checker on failed token comparison."
+            " (or detected) output checker on failed token comparison. 'never' is a "
+            "deprecated alias of 'on_token_mismatch'. "
             "Should only EVER exist for an output checker step."
         ),
     )
@@ -1251,7 +1252,8 @@ class OutputCheckerOverrideModel(PermissiveFrozenModel):
         description=(
             "Tells GeoIPS in what circumstances an output checker should run based on "
             "the result of the token comparison. Defaults to only running the specified"
-            " (or detected) output checker on failed token comparison."
+            " (or detected) output checker on failed token comparison. 'never' is a "
+            "deprecated alias of 'on_token_mismatch'."
         ),
     )
 

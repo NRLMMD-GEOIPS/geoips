@@ -6,6 +6,7 @@
 See geoips/commandline/ancillary_info/cmd_instructions.yaml for more information.
 """
 
+import json
 import sys
 from types import SimpleNamespace
 
@@ -261,13 +262,171 @@ def test_stdout_and_list_tokens(token_workflow, tmp_path, monkeypatch, capsys):
     assert row == ["split/b/algorithm", "algorithm", "single_channel", token]
 
 
-def test_failed_checks_write_nothing(token_workflow, tmp_path, monkeypatch):
+def test_failed_checks_write_nothing(checked, tmp_path):
     """A run whose output checks fail never writes tokens."""
-    monkeypatch.setattr(geoips_test, "failed_output_checks", lambda tree: ["/check"])
-    out = tmp_path / "tokens.json"
-    with pytest.raises(SystemExit, match="failed output checks"):
-        _test_workflow(monkeypatch, token_workflow, "--token-file", out)
-    assert not out.exists()
+    state, run = checked
+    state.check = 3
+    _, code = run("on_token_mismatch", "--write-tokens")
+    assert code == 1
+    assert state.calls == 1
+    assert not (tmp_path / "tokens").exists()
+
+
+CHECKED_WORKFLOW = """\
+apiVersion: geoips/v1
+interface: workflows
+family: order_based
+name: token_check_test
+docstring: In-memory workflow with one output check, for token comparison tests.
+package: geoips
+spec:
+  steps:
+    reader:
+      kind: reader
+      name: abi_netcdf
+    output_formatter:
+      kind: output_formatter
+      name: netcdf_geoips
+test:
+  filenames: []
+  outputs:
+    output_formatter:
+      full_test_policy: {policy}
+      compare_path: /nowhere
+      output_checker_name: netcdf
+"""
+
+
+@pytest.fixture
+def checked(tmp_path, monkeypatch):
+    """Run a workflow with one output check on the 'arm' set, goldens in tmp_path.
+
+    Returns ``(state, run)``. ``state.offset`` shifts the reader's data and
+    ``state.check`` is the checker's result; ``state.calls`` counts checker
+    calls in the last run. ``run(policy, *args)`` returns the ``--token-report``
+    and the exit code.
+    """
+    state = SimpleNamespace(offset=0.0, check=0, calls=0)
+
+    class Plugin:
+        data_tree = True
+
+        def __init__(self, kind):
+            self.kind = kind
+
+        def __call__(self, data=None, **kwargs):
+            if self.kind == "reader":
+                values = np.linspace(0.0, 1.0, 5) + state.offset
+                return xr.DataTree(xr.Dataset({"v": ("x", values)}))
+            if self.kind == "output_checker":
+                state.calls += 1
+                return xr.DataTree(xr.Dataset(attrs={"value": state.check}))
+            return data
+
+    monkeypatch.setattr(
+        Workflow, "_resolve_plugin", staticmethod(lambda kind, name: Plugin(kind))
+    )
+    monkeypatch.setattr(
+        tokens, "detect_arch_set", lambda: ("arm", {"machine": "arm64"})
+    )
+    monkeypatch.setattr(
+        tokens,
+        "config",
+        SimpleNamespace(test=SimpleNamespace(token_dir=tmp_path / "tokens")),
+    )
+
+    def run(policy="on_token_mismatch", *args):
+        path = tmp_path / policy / "token_check_test.yaml"
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(CHECKED_WORKFLOW.format(policy=policy))
+        report = tmp_path / "report.json"
+        state.calls = 0
+        code = 0
+        try:
+            _test_workflow(monkeypatch, path, "--token-report", report, *args)
+        except SystemExit as exc:
+            code = exc.code if isinstance(exc.code, int) else 1
+        return json.loads(report.read_text()), code
+
+    return state, run
+
+
+def test_no_golden_runs_every_check(checked):
+    """Without a golden manifest every output check runs."""
+    state, run = checked
+    report, code = run()
+    assert code == 0
+    assert state.calls == 1
+    assert report["comparison"] is None
+    assert "no arm golden tokens" in report["full_check"]
+
+
+@pytest.mark.parametrize(
+    "policy, tokens_match, calls",
+    [
+        ("on_token_mismatch", True, 0),
+        ("never", True, 0),
+        ("always", True, 1),
+        ("on_token_mismatch", False, 1),
+        ("never", False, 1),
+        ("always", False, 1),
+    ],
+)
+def test_full_test_policy(checked, caplog, policy, tokens_match, calls):
+    """Matching tokens skip on_token_mismatch checks; a mismatch runs them all."""
+    state, run = checked
+    run("always", "--write-tokens")
+    state.offset = 0.0 if tokens_match else 1.0
+    report, code = run(policy)
+    assert code == 0
+    assert state.calls == calls
+    assert report["arch_set"] == "arm"
+    assert report["comparison"]["match"] is tokens_match
+    if tokens_match:
+        assert report["full_check"] is None
+    else:
+        assert report["comparison"]["first_divergence"]["step"] == "reader"
+        assert "at step 'reader'" in report["full_check"]
+    assert ("deprecated" in caplog.text) is (policy == "never")
+
+
+def test_cli_policy_overrides_workflow(checked):
+    """--full-test-policy overrides the policy in the workflow."""
+    state, run = checked
+    run("always", "--write-tokens")
+    run("always", "--full-test-policy", "on_token_mismatch")
+    assert state.calls == 0
+
+
+def test_mismatch_with_failed_check_exits_1(checked):
+    """A token mismatch whose output check fails fails the test."""
+    state, run = checked
+    run("always", "--write-tokens")
+    state.offset, state.check = 1.0, 3
+    report, code = run()
+    assert code == 1
+    assert report["failed"] == ["/output_checker1"]
+
+
+def test_precision_mismatch_runs_every_check(checked):
+    """A golden made at another precision is not compared."""
+    state, run = checked
+    run("always", "--write-tokens")
+    report, code = run("on_token_mismatch", "--token-precision", "3")
+    assert code == 0
+    assert state.calls == 1
+    assert report["comparison"] is None
+    assert "precision 6, this run 3" in report["full_check"]
+
+
+def test_unverifiable_run_exits_2(token_workflow, tmp_path, monkeypatch):
+    """No golden and no output check: nothing verifies the outputs."""
+    monkeypatch.setattr(
+        tokens, "config", SimpleNamespace(test=SimpleNamespace(token_dir=tmp_path))
+    )
+    with pytest.raises(SystemExit) as exc:
+        _test_workflow(monkeypatch, token_workflow)
+    assert exc.value.code == 2
 
 
 @pytest.mark.parametrize(
@@ -289,5 +448,6 @@ def test_run_workflow_test_precision(monkeypatch, flag, tokens, expected):
 
     monkeypatch.setattr(workflows, "_override_expanded_workflow", lambda wf: wf)
     monkeypatch.setattr(geoips_test.procflows, "get_plugin", lambda name: fake_obp)
-    run_workflow_test({"name": "wf", "test": {"tokens": tokens}}, precision=flag)
+    workflow = {"name": "wf", "spec": {"steps": {}}, "test": {"tokens": tokens}}
+    run_workflow_test(workflow, precision=flag)
     assert seen == [expected]

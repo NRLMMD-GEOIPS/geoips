@@ -12,7 +12,11 @@ import xarray as xr
 from pydantic import ValidationError
 
 from geoips.pydantic_models.v1 import tokens
-from geoips.pydantic_models.v1.tokens import TokenManifestModel, golden_token_path
+from geoips.pydantic_models.v1.tokens import (
+    TokenManifestModel,
+    compare_tokens,
+    golden_token_path,
+)
 
 TOKEN = "dask:" + "0123456789abcdef" * 2
 MANIFEST = {
@@ -158,3 +162,85 @@ def test_from_tree_needs_arch_set(monkeypatch):
     tree = xr.DataTree.from_dict({"/reader": _step("reader", TOKEN)})
     with pytest.raises(ValueError, match="architecture"):
         TokenManifestModel.from_tree(tree, workflow="wf", precision=6)
+
+
+OTHER = "dask:" + "f" * 32
+RUN_ORDER = ["reader", "split", "split/goes_east/algorithm"]
+
+
+def _run(**changes):
+    """Return MANIFEST as collected run entries, in run order, with *changes*.
+
+    Each change maps a step (``__`` for ``/``) to a token or an entry update.
+    """
+    golden = TokenManifestModel.model_validate(MANIFEST)
+    steps = {**golden.steps, **golden.containers}
+    entries = {p: steps[p].model_dump() for p in RUN_ORDER}
+    for key, change in changes.items():
+        path = key.replace("__", "/")
+        update = {"token": change} if isinstance(change, str) else change
+        entries[path] = {**entries.get(path, {}), **update}
+    return TokenManifestModel.model_validate(MANIFEST), entries
+
+
+def test_compare_match():
+    """Identical tokens match, with nothing to report."""
+    assert compare_tokens(*_run()) == {
+        "match": True,
+        "first_divergence": None,
+        "changed": [],
+        "untokenizable": [],
+        "extra": [],
+        "missing": [],
+    }
+
+
+def test_compare_first_divergence_is_first_plugin_step():
+    """A changed reader changes everything after it; the reader is reported."""
+    result = compare_tokens(
+        *_run(reader=OTHER, split=OTHER, split__goes_east__algorithm=OTHER)
+    )
+    assert not result["match"]
+    assert result["changed"] == RUN_ORDER
+    assert result["first_divergence"] == {
+        "step": "reader",
+        "kind": "reader",
+        "plugin": "abi_netcdf",
+        "expected": TOKEN,
+        "actual": OTHER,
+        "parents": {},
+    }
+
+
+def test_compare_skips_containers_and_reports_differing_parents():
+    """A container diverges only with its steps; differing parents are listed."""
+    result = compare_tokens(
+        *_run(
+            split=OTHER,
+            split__goes_east__algorithm={"token": OTHER, "parents": ["split"]},
+        )
+    )
+    first = result["first_divergence"]
+    assert first["step"] == "split/goes_east/algorithm"
+    assert first["parents"] == {"split": {"expected": TOKEN, "actual": OTHER}}
+    # Only the container changed: it is the divergence.
+    assert compare_tokens(*_run(split=OTHER))["first_divergence"]["step"] == "split"
+
+
+def test_compare_untokenizable_extra_and_missing():
+    """Untokenizable, new and vanished steps never match."""
+    golden, entries = _run(
+        split__goes_east__algorithm="untokenizable:TypeError",
+        split__goes_east__new={"kind": "algorithm", "plugin": "x", "token": TOKEN},
+    )
+    result = compare_tokens(golden, entries)
+    assert result["untokenizable"] == ["split/goes_east/algorithm"]
+    assert result["extra"] == ["split/goes_east/new"]
+    assert result["changed"] == []
+    assert result["first_divergence"]["step"] == "split/goes_east/algorithm"
+
+    del entries["split/goes_east/algorithm"], entries["split/goes_east/new"]
+    result = compare_tokens(golden, entries)
+    assert result["missing"] == ["split/goes_east/algorithm"]
+    assert result["first_divergence"]["actual"] is None
+    assert not result["match"]
