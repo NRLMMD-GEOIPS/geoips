@@ -224,9 +224,11 @@ class TestDeterministicTokens:
         assert compute_token(hidden_a) == compute_token(hidden_b)
 
     def test_lazy_values_hashed(self):
-        """Chunked xarray data hashes by value, like the loaded data."""
+        """Chunked xarray data hashes by value, and stays loaded for later steps."""
         ds = _ds(np.arange(100.0))
-        assert compute_token(ds.chunk(10)) == compute_token(ds)
+        lazy = ds.chunk(10)
+        assert compute_token(lazy) == compute_token(ds)
+        assert not any(var.chunks for var in lazy.variables.values())
 
     def test_dask_graph_names_unaffected(self):
         """Outside compute_token, dask keeps its own exact tokenization."""
