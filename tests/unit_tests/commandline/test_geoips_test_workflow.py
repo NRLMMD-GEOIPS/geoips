@@ -16,11 +16,13 @@ import xarray as xr
 
 from geoips.commandline import geoips_test
 from geoips.commandline.commandline_interface import GeoipsCLI
-from geoips.commandline.geoips_test import failed_output_checks
+from geoips.commandline.geoips_test import failed_output_checks, run_workflow_test
 from geoips.interfaces import workflows
 from geoips.interfaces.class_based.workflow import Workflow
 from geoips.pydantic_models.v1 import tokens
 from geoips.pydantic_models.v1.tokens import TokenManifestModel
+from geoips.utils.types import tokenization
+from geoips.utils.types.tokenization import DEFAULT_TOKEN_PRECISION
 from tests.unit_tests.commandline.cli_top_level_tester import BaseCliTest
 
 
@@ -355,7 +357,7 @@ def test_no_golden_runs_every_check(checked):
     """Without a golden manifest every output check runs."""
     state, run = checked
     report, code = run()
-    assert code == report["exit_code"] == 0
+    assert code == 0
     assert state.calls == 1
     assert report["comparison"] is None
     assert "no arm golden tokens" in report["full_check"]
@@ -380,7 +382,7 @@ def test_full_test_policy(checked, caplog, monkeypatch, policy, tokens_match, ca
     monkeypatch.setattr(geoips_test, "capture_env", lambda: {**env, "numpy": "0.0"})
     state.offset = 0.0 if tokens_match else 1.0
     report, code = run(policy)
-    assert code == report["exit_code"] == 0
+    assert code == 0
     assert state.calls == calls
     assert report["arch_set"] == "arm"
     assert report["comparison"]["match"] is tokens_match
@@ -408,7 +410,7 @@ def test_mismatch_with_failed_check_exits_1(checked):
     run("always", "--write-tokens")
     state.offset, state.check = 1.0, 3
     report, code = run()
-    assert code == report["exit_code"] == 1
+    assert code == 1
     assert report["failed"] == ["/output_checker1"]
 
 
@@ -493,3 +495,27 @@ def test_update_tokens_from_config(checked, tmp_path, monkeypatch):
     )
     assert run()[1] == 0
     assert tmp_path.joinpath(*GOLDEN).exists()
+
+
+@pytest.mark.parametrize(
+    "flag, tokens, expected",
+    [
+        (3, {"precision": 9}, 3),
+        (None, {"precision": 9}, 9),
+        (None, {"precision": None}, None),
+        (None, {}, DEFAULT_TOKEN_PRECISION),
+    ],
+)
+def test_run_workflow_test_precision(monkeypatch, flag, tokens, expected):
+    """Step tokens use the CLI flag, else test.tokens.precision, else the default."""
+    seen = []
+
+    def fake_obp(workflow_spec, filenames):
+        seen.append(tokenization._STEP_PRECISION.get())
+        return xr.DataTree()
+
+    monkeypatch.setattr(workflows, "_override_expanded_workflow", lambda wf: wf)
+    monkeypatch.setattr(geoips_test.procflows, "get_plugin", lambda name: fake_obp)
+    workflow = {"name": "wf", "spec": {"steps": {}}, "test": {"tokens": tokens}}
+    run_workflow_test(workflow, precision=flag)
+    assert seen == [expected]

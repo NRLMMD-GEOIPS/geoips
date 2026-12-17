@@ -288,11 +288,11 @@ def _numpy_scalar_token(value, ctx):
 
 
 def _values(var: xr.Variable) -> np.ndarray:
-    """Load ``var.values`` with the GeoIPS normalizers switched off."""
+    """Load ``var`` in place, so later steps reuse it, with GeoIPS normalizers off."""
     # Computing a dask array tokenizes its graph, which must use dask's defaults
     reset = _CONTEXT.set(None)
     try:
-        return var.values
+        return var.load().values
     finally:
         _CONTEXT.reset(reset)
 
@@ -330,9 +330,13 @@ def _dataset_token(ds, ctx):
 @_register(xr.DataTree)
 def _datatree_token(tree, ctx):
     # The node's own name is cosmetic (plugins name it, the workflow renames it);
-    # an already tokenized child stands in for its content (spec §7.4).
+    # an already tokenized child stands in for its content (spec §7.4). Output
+    # checkers verify a run rather than produce data, and the token fast path
+    # skips them, so they would make every container token differ.
     children = {}
     for name, child in tree.children.items():
+        if child.attrs.get("plugin_kind") == "output_checker":
+            continue
         token = child.attrs.get("output_token")
         children[name] = token if isinstance(token, str) and token else child
     return (

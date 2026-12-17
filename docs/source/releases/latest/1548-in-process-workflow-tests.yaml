@@ -9,8 +9,6 @@ testing:
     * Each test also writes its INFO log to
       ``$GEOIPS_OUTDIRS/logs/pytests/integration``.
     * Under pytest-xdist, each worker writes to ``$GEOIPS_OUTDIRS/xdist/<worker>``.
-    * Each test resets cartopy's Natural Earth features first, so maps draw as
-      in a fresh process and outputs don't depend on test order.
     * Require cartopy >= 0.26.0. Before it, a process's first map projected
       Natural Earth features from a different CRS than later maps, a few pixels
       apart (https://github.com/SciTools/cartopy/pull/2653). Six legacy image

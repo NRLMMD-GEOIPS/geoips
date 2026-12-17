@@ -11,7 +11,6 @@ import logging
 from datetime import datetime, timezone
 from pathlib import Path
 
-import cartopy.feature as cfeature
 import pytest
 
 from geoips.commandline.geoips_test import resolve_token_precision, run_workflow_test
@@ -53,33 +52,10 @@ KNOWN_FAILURES = {
 }
 assert KNOWN_FAILURES.keys() <= set(TEST_WORKFLOWS), "stale KNOWN_FAILURES entry"
 
-_NATURAL_EARTH_CRS = [
-    (feature, feature.crs)
-    for feature in vars(cfeature).values()
-    if isinstance(feature, cfeature.NaturalEarthFeature)
-]
-
 
 @pytest.fixture(autouse=True)
 def patch_plugin_registry():
     """Use the real plugin registry, not the conftest's synthetic plugins."""
-
-
-@pytest.fixture(autouse=True)
-def fresh_natural_earth():
-    """Draw maps as a fresh ``geoips run`` process does.
-
-    On a scale's first load, cartopy swaps a Natural Earth feature's ``crs`` for
-    its shapefile's, after ``FeatureArtist.draw`` has read it. A process's first
-    map projects coastlines from PlateCarree and later maps from WGS 84. Before
-    cartopy 0.26.0 (SciTools/cartopy#2653) those differ by a few antialiased
-    pixels, so outputs would depend on test order.
-    """
-    # shortcut: uses cartopy internals (true in 0.25-0.26); drop once cartopy
-    # reads feature.crs after loading geometries.
-    cfeature._NATURAL_EARTH_GEOM_CACHE.clear()
-    for feature, crs in _NATURAL_EARTH_CRS:
-        feature._crs = crs
 
 
 @pytest.fixture

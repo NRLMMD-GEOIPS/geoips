@@ -434,16 +434,10 @@ class WorkflowTestResult:
     failed: list
     error: str | None = None
 
-    @property
-    def exit_code(self):
-        """0 when the outputs are verified, 1 when checks failed, 2 on an error."""
-        return 2 if self.error else 1 if self.failed else 0
-
     def report(self):
         """Return the result as a JSON-serializable dict."""
         report = asdict(self)
         del report["tree"]
-        report["exit_code"] = self.exit_code
         return report
 
 
