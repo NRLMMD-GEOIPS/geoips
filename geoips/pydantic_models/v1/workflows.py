@@ -59,7 +59,6 @@ from geoips.pydantic_models.v1.filename_formatters import (
 from geoips.pydantic_models.v1.interpolators import InterpolatorArgumentsModel
 from geoips.pydantic_models.v1.output_checkers import OutputCheckerArgumentsModel
 from geoips.pydantic_models.v1.readers import ReaderArgumentsModel
-from geoips.pydantic_models.v1.scaffolds import JoinSpecModel, SplitSpecModel  # NOQA
 from geoips.pydantic_models.v1.title_formatters import TitleFormatterArgumentsModel
 from geoips.utils.types.partial_lexeme import Lexeme
 
@@ -366,7 +365,7 @@ class WorkflowStepDefinitionModel(FrozenModel):
             "``kind: workflow`` that supply an inline ``spec``."
         ),
     )
-    spec: Union[WorkflowSpecModel, SplitSpecModel] | None = Field(
+    spec: Union[WorkflowSpecModel] | None = Field(
         None, description="The workflow specification"
     )
     arguments: Dict[str, Any] | None = Field(
