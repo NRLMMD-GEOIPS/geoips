@@ -1,10 +1,14 @@
-:mod:`PKGNAME` is a free software program, using the NRL Open License Agreement.
-
-.. dropdown:: Distribution Statement
-
- | # # # This source code is subject to the license referenced at
- | # # # https://github.com/NRLMMD-GEOIPS.
-
+..
+    !#######################################################################
+    THIS SOURCE CODE IS PROPERTY OF THE GOVERNMENT OF THE UNITED STATES OF
+    AMERICA. BY USING, MODIFYING, OR DISSEMINATING THIS SOURCE CODE, YOU ACCEPT
+    THE TERMS AND CONDITIONS IN THE NRL OPEN LICENSE AGREEMENT. USE, MODIFICATION,
+    AND DISSEMINATION ARE PERMITTED ONLY IN ACCORDANCE WITH THE TERMS AND
+    CONDITIONS OF THE NRL OPEN LICENSE AGREEMENT. NO OTHER RIGHTS OR LICENSES
+    ARE GRANTED. UNAUTHORIZED USE, SALE, CONVEYANCE, DISPOSITION, OR MODIFICATION
+    OF THIS SOURCE CODE MAY RESULT IN CIVIL PENALTIES AND/OR CRIMINAL PENALTIES
+    UNDER 18 U.S.C. § 641.
+    !########################################################################
 
 .. module:: PKGNAME
    :noindex:
@@ -19,9 +23,6 @@
 {{ "=" * title|length }}
 
 **Date**: |today| **Version**: |release|
-
-**Previous versions**: Documentation of previous PKGNAME versions are available at
-`github.com/NRLMMD-GEOIPS <https://github.com/NRLMMD-GEOIPS/>`__.
 
 **Useful links**:
 `Source Repository <https://github.com/NRLMMD-GEOIPS/PKGNAME>`__ |
