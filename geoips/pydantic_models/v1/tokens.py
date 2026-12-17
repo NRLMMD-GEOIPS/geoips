@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import json
 import os
-import re
 from importlib import resources
 from pathlib import Path
 from typing import Annotated, Literal
@@ -129,13 +128,6 @@ class TokenManifestModel(FrozenModel):
             architecture set.
         """
         entries = collect_step_tokens(tree)
-        bad = [
-            f"{path} ({entry['token']!r})"
-            for path, entry in entries.items()
-            if not re.fullmatch(TOKEN_PATTERN, entry["token"])
-        ]
-        if bad:
-            raise ValueError(f"Steps without a usable token: {', '.join(bad)}")
         arch_set, arch = detect_arch_set()
         if arch_set is None:
             raise ValueError(f"No golden token set for this CPU architecture: {arch}")
