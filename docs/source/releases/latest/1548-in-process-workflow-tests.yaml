@@ -1,0 +1,44 @@
+testing:
+- title: 'Run all OBP test workflows in one pytest process'
+  description: |
+    * ``tests/integration_tests/test_obp_token_workflows.py`` runs every workflow
+      with a ``test`` section in-process, instead of one ``geoips test workflow``
+      subprocess per workflow, and fails on any output checker mismatch.
+    * The 22 workflows that fail today are listed in ``KNOWN_FAILURES`` and run
+      as strict xfails (#1552), so a fixed workflow fails until it is removed.
+    * Each test also writes its INFO log to
+      ``$GEOIPS_OUTDIRS/logs/pytests/integration``.
+    * Under pytest-xdist, each worker writes to ``$GEOIPS_OUTDIRS/xdist/<worker>``.
+    * Require cartopy >= 0.26.0. Before it, a process's first map projected
+      Natural Earth features from a different CRS than later maps, a few pixels
+      apart (https://github.com/SciTools/cartopy/pull/2653). Six legacy image
+      outputs are regenerated: 0.26.0 moves some annotation text by a pixel.
+    * The legacy suite's ansible install check stays locked across xdist
+      workers, so they don't run ``pip install -e`` at the same time.
+    * ``geoips test workflow`` and the tests share ``run_workflow_test``.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - 'docs/source/releases/latest/1548-in-process-workflow-tests.yaml'
+    - 'tests/integration_tests/test_obp_token_workflows.py'
+    modified:
+    - 'environments/requirements.txt'
+    - 'geoips/commandline/geoips_test.py'
+    - 'pyproject.toml'
+    - 'tests/integration_tests/conftest.py'
+    - 'tests/integration_tests/test_integration.py'
+    - 'tests/outputs/abi.static.DMW-LowMidHigh.imagery_windbarbs_multi_level/20210929.000020.goes-16.abi.DMW-LowMidHigh.w_atlantic.10p48.noaa.3p0.png'
+    - 'tests/outputs/amsr2.tc_overlay.37pct.imagery_annotated_over_Visible/20200518_073601_IO012020_amsr2_gcom-w1_37pct_140kts_95p89_res1p0-cr100-bgVisible.png'
+    - 'tests/outputs/amsr2.tc_overlay.89pct.imagery_annotated_over_Visible/20200518_073601_IO012020_amsr2_gcom-w1_89pct_140kts_98p32_res1p0-cr100-bgVisible.png'
+    - 'tests/outputs/ascat_knmi.tc.windbarbs.imagery_windbarbs_clean/20210421_014248_WP022021_ascat_metop-c_windbarbs_120kts_78p20_0p5-clean.png'
+    - 'tests/outputs/ascat_noaa_25km.tc.windbarbs.imagery_windbarbs/20230524_235259_WP022023_ascat_metop-c_windbarbs_135kts_39p90_0p7.png'
+    - 'tests/outputs/config_based/output_formatter_config_imagery_annotated/20200918.195020.goes-16.abi.Infrared-Gray.test_goeseast_eqc_3km_nadir.100p00.noaa.3p0.png'
+  related-issue:
+    number: 1548
+    repo_url: 'https://github.com/NRLMMD-GEOIPS/geoips'
+  date:
+    start: 2026-12-13
+    finish: 2026-12-13

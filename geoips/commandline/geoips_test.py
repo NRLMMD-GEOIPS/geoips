@@ -244,25 +244,39 @@ class GeoipsTestWorkflow(GeoipsWorkflowCommand):
                 "attempting to test this plugin again."
             )
 
-        fnames = test_section.get("filenames", test_section.get("fnames", []))
-        LOG.info(
-            "Testing workflow %r with %d input file(s).",
-            workflow["name"],
-            len(fnames),
-        )
-        LOG.debug("Workflow test input files: %s", fnames)
         name = workflow["name"]
-        workflow = workflows._override_expanded_workflow(workflow)
-
-        obp = procflows.get_plugin("order_based")
-
-        # TODO: Add additional logic here for other parameters included in a workflow
-        # test section, such as 'compare_path'. 'overrides' section not passed to obp
-        # as the override has already been applied to the workflow plugin.
-        tree = obp(workflow_spec=workflow, filenames=fnames)
-        failed = failed_output_checks(tree)
+        _, failed = run_workflow_test(workflow)
         if failed:
             raise SystemExit(f"Workflow {name!r} failed output checks: {failed}")
+
+
+def run_workflow_test(workflow):
+    """Run *workflow* in-process with its ``test`` section applied.
+
+    Shared by ``geoips test workflow`` and the in-process integration tests.
+
+    Returns
+    -------
+    tuple of (xarray.DataTree, list of str)
+        The workflow tree and the output checker steps that reported a mismatch.
+    """
+    test_section = workflow["test"]
+    fnames = test_section.get("filenames", test_section.get("fnames", []))
+    LOG.info(
+        "Testing workflow %r with %d input file(s).",
+        workflow["name"],
+        len(fnames),
+    )
+    LOG.debug("Workflow test input files: %s", fnames)
+    workflow = workflows._override_expanded_workflow(workflow)
+
+    obp = procflows.get_plugin("order_based")
+
+    # TODO: Add additional logic here for other parameters included in a workflow
+    # test section, such as 'compare_path'. 'overrides' section not passed to obp
+    # as the override has already been applied to the workflow plugin.
+    tree = obp(workflow_spec=workflow, filenames=fnames)
+    return tree, failed_output_checks(tree)
 
 
 def failed_output_checks(tree):

@@ -15,7 +15,7 @@ bandit==1.9.4
 beautifulsoup4==4.14.3
 black==26.5.1
 brassy==0.5.1
-Cartopy==0.25.0
+Cartopy==0.26.0
 certifi==2026.5.20
 cffi==2.0.0
 cftime==1.6.5
