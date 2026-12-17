@@ -22,9 +22,11 @@ from pydantic import Field
 from geoips.config import config
 from geoips.geoips_utils import is_editable
 from geoips.pydantic_models.v1.bases import FrozenModel
+from geoips.utils.types.architecture import capture_env, detect_arch_set
 
 SCHEMA_VERSION = 1
 TOKEN_PATTERN = r"^dask:[0-9a-f]+$"
+CONTAINER_KINDS = ("split", "join", "workflow")
 
 
 class ArchModel(FrozenModel):
@@ -100,6 +102,48 @@ class TokenManifestModel(FrozenModel):
         default_factory=dict, description="Split, join and nested workflow tokens."
     )
 
+    @classmethod
+    def from_tree(
+        cls, tree, *, workflow: str, precision: int | None
+    ) -> TokenManifestModel:
+        """Build the manifest of a finished workflow run on this machine.
+
+        Parameters
+        ----------
+        tree : xarray.DataTree
+            Workflow tree returned by the order-based procflow.
+        workflow : str
+            Workflow plugin name.
+        precision : int or None
+            Token precision the workflow ran with.
+
+        Returns
+        -------
+        TokenManifestModel
+
+        Raises
+        ------
+        ValueError
+            If a step's token is empty or untokenizable, or this machine has no
+            architecture set.
+        """
+        entries = collect_step_tokens(tree)
+        arch_set, arch = detect_arch_set()
+        if arch_set is None:
+            raise ValueError(f"No golden token set for this CPU architecture: {arch}")
+        return cls(
+            workflow=workflow,
+            arch={"set": arch_set, **arch},
+            env=capture_env(),
+            precision=precision,
+            steps={
+                p: e for p, e in entries.items() if e["kind"] not in CONTAINER_KINDS
+            },
+            containers={
+                p: e for p, e in entries.items() if e["kind"] in CONTAINER_KINDS
+            },
+        )
+
     def to_json(self) -> str:
         """Return the manifest as stable JSON: sorted keys, trailing newline."""
         return json.dumps(self.model_dump(mode="json"), indent=2, sort_keys=True) + "\n"
@@ -119,6 +163,50 @@ class TokenManifestModel(FrozenModel):
             os.replace(tmp, path)
         finally:
             tmp.unlink(missing_ok=True)
+
+
+def collect_step_tokens(tree) -> dict[str, dict]:
+    """Return the token entry of every step in a workflow DataTree.
+
+    Parameters
+    ----------
+    tree : xarray.DataTree
+        Workflow tree returned by the order-based procflow.
+
+    Returns
+    -------
+    dict
+        ``{path: {"kind", "plugin", "token", "parents"}}`` in execution order;
+        splits and joins also have ``"scopes"``. Steps inside a split branch or
+        nested workflow are included under their path. A join's branches repeat
+        its split's, so they are not.
+    """
+    entries: dict[str, dict] = {}
+
+    def visit(node, prefix):
+        for name, child in node.children.items():
+            attrs = child.attrs
+            kind = attrs.get("plugin_kind")
+            if kind is None:
+                continue  # not a step node
+            path = prefix + name
+            entry = entries[path] = {
+                "kind": kind,
+                "plugin": attrs.get("plugin_name", ""),
+                "token": str(attrs.get("output_token", "")),
+                "parents": list(attrs.get("depends_on", ())),
+            }
+            if kind == "split":
+                entry["scopes"] = list(attrs.get("split_scopes", ()))
+                for scope in entry["scopes"]:
+                    visit(child[scope], f"{path}/{scope}/")
+            elif kind == "join":
+                entry["scopes"] = list(attrs.get("joined_scopes", ()))
+            elif kind == "workflow":
+                visit(child, f"{path}/")
+
+    visit(tree, "")
+    return entries
 
 
 def golden_token_path(workflow: str, arch_set: str, package: str = "geoips") -> Path:

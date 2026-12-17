@@ -6,12 +6,20 @@
 See geoips/commandline/ancillary_info/cmd_instructions.yaml for more information.
 """
 
+import sys
+from types import SimpleNamespace
+
+import numpy as np
 import pytest
 import xarray as xr
 
 from geoips.commandline import geoips_test
+from geoips.commandline.commandline_interface import GeoipsCLI
 from geoips.commandline.geoips_test import failed_output_checks, run_workflow_test
 from geoips.interfaces import workflows
+from geoips.interfaces.class_based.workflow import Workflow
+from geoips.pydantic_models.v1 import tokens
+from geoips.pydantic_models.v1.tokens import TokenManifestModel
 from geoips.utils.types import tokenization
 from geoips.utils.types.tokenization import DEFAULT_TOKEN_PRECISION
 from tests.unit_tests.commandline.cli_top_level_tester import BaseCliTest
@@ -147,6 +155,119 @@ def test_failed_output_checks():
         }
     )
     assert failed_output_checks(tree) == ["/sub/bad"]
+
+
+TOKEN_WORKFLOW = """\
+apiVersion: geoips/v1
+interface: workflows
+family: order_based
+name: token_dump_test
+docstring: In-memory workflow for token dump tests.
+package: geoips
+spec:
+  steps:
+    reader:
+      kind: reader
+      name: abi_netcdf
+    split:
+      kind: split
+      arguments:
+        scopes: [a, b]
+      depends_on: [reader]
+      spec:
+        steps:
+          algorithm:
+            kind: algorithm
+            name: single_channel
+            depends_on: [_input]
+    join:
+      kind: join
+      depends_on: [split]
+test:
+  filenames: []
+"""
+
+
+class _FakePlugin:
+    """Stands in for every plugin: readers make a dataset, the rest pass it on."""
+
+    data_tree = True
+
+    def __call__(self, data=None, **kwargs):
+        if data is None:
+            return xr.DataTree(xr.Dataset({"v": ("x", np.linspace(0.0, 1.0, 5))}))
+        return data
+
+
+@pytest.fixture
+def token_workflow(tmp_path, monkeypatch):
+    """Path of a workflow that runs without test data, on the 'arm' set."""
+    monkeypatch.setattr(
+        Workflow, "_resolve_plugin", staticmethod(lambda kind, name: _FakePlugin())
+    )
+    monkeypatch.setattr(
+        tokens, "detect_arch_set", lambda: ("arm", {"machine": "arm64"})
+    )
+    path = tmp_path / "token_dump_test.yaml"
+    path.write_text(TOKEN_WORKFLOW)
+    return path
+
+
+def _test_workflow(monkeypatch, *args):
+    monkeypatch.setattr(sys, "argv", ["geoips", "test", "workflow", *map(str, args)])
+    GeoipsCLI().execute_command()
+
+
+def test_token_file_is_byte_identical(token_workflow, tmp_path, monkeypatch):
+    """--token-file writes a valid manifest, identical on a second run."""
+    out = tmp_path / "tokens.json"
+    _test_workflow(monkeypatch, token_workflow, "--token-file", out)
+    first = out.read_bytes()
+    manifest = TokenManifestModel.load(out)
+    assert manifest.workflow == "token_dump_test"
+    assert manifest.precision == 6
+    assert list(manifest.steps) == ["reader", "split/a/algorithm", "split/b/algorithm"]
+    assert manifest.steps["split/a/algorithm"].parents == []
+    assert manifest.containers["split"].scopes == ["a", "b"]
+    assert manifest.containers["join"].parents == ["split"]
+
+    _test_workflow(monkeypatch, token_workflow, "--token-file", out)
+    assert out.read_bytes() == first
+
+
+def test_write_tokens_default_path(token_workflow, tmp_path, monkeypatch):
+    """--write-tokens writes <token dir>/<workflow>/<arch set>.json."""
+    monkeypatch.setattr(
+        tokens, "config", SimpleNamespace(test=SimpleNamespace(token_dir=tmp_path))
+    )
+    _test_workflow(monkeypatch, token_workflow, "--write-tokens")
+    assert TokenManifestModel.load(tmp_path / "token_dump_test" / "arm.json")
+
+
+def test_stdout_and_list_tokens(token_workflow, tmp_path, monkeypatch, capsys):
+    """--stdout prints the written manifest; --list-tokens prints a table."""
+    out = tmp_path / "tokens.json"
+    _test_workflow(
+        monkeypatch, token_workflow, "--stdout", "--list-tokens", "--token-file", out
+    )
+    printed = capsys.readouterr().out
+    assert out.read_text() in printed
+    token = TokenManifestModel.load(out).steps["split/b/algorithm"].token
+    row = next(
+        line.split()
+        for line in printed.splitlines()
+        if line.startswith("split/b/algorithm")
+    )
+    assert row == ["split/b/algorithm", "algorithm", "single_channel", token]
+
+
+def test_failed_checks_write_nothing(token_workflow, tmp_path, monkeypatch):
+    """A run whose output checks fail never writes tokens."""
+    monkeypatch.setattr(geoips_test, "failed_output_checks", lambda tree: ["/check"])
+    out = tmp_path / "tokens.json"
+    with pytest.raises(SystemExit, match="failed output checks"):
+        _test_workflow(monkeypatch, token_workflow, "--token-file", out)
+    assert not out.exists()
 
 
 @pytest.mark.parametrize(

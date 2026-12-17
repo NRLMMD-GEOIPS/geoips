@@ -14,6 +14,8 @@ import sys
 
 from subprocess import call
 
+from tabulate import tabulate
+
 from geoips.commandline.geoips_command import (
     GeoipsCommand,
     GeoipsExecutableCommand,
@@ -23,6 +25,11 @@ from geoips.errors import PluginError
 from geoips.filenames.base_paths import PATHS
 from geoips.geoips_utils import is_editable
 from geoips.interfaces import procflows, sectors, workflows
+from geoips.pydantic_models.v1.tokens import (
+    TokenManifestModel,
+    collect_step_tokens,
+    golden_token_path,
+)
 from geoips.utils.types.tokenization import DEFAULT_TOKEN_PRECISION, token_precision
 
 LOG = logging.getLogger(__name__)
@@ -221,6 +228,30 @@ class GeoipsTestWorkflow(GeoipsWorkflowCommand):
                 "Overrides the workflow's test.tokens.precision."
             ),
         )
+        self.parser.add_argument(
+            "--write-tokens",
+            action="store_true",
+            help=(
+                "Write the step tokens of this run to the workflow's golden token "
+                "manifest for this CPU architecture set. Nothing is written if an "
+                "output check fails or a step has no usable token."
+            ),
+        )
+        self.parser.add_argument(
+            "--token-file",
+            default=None,
+            help="Write the token manifest here instead. Implies --write-tokens.",
+        )
+        self.parser.add_argument(
+            "--stdout",
+            action="store_true",
+            help="Print the token manifest as JSON. Add '-log error' for JSON only.",
+        )
+        self.parser.add_argument(
+            "--list-tokens",
+            action="store_true",
+            help="Print a table of every step's token.",
+        )
 
     def __call__(self, args):
         """CLI 'geoips test workflow <workflow_type>' command.
@@ -255,9 +286,57 @@ class GeoipsTestWorkflow(GeoipsWorkflowCommand):
             )
 
         name = workflow["name"]
-        _, failed = run_workflow_test(workflow, precision=args.token_precision)
+        precision = resolve_token_precision(workflow, args.token_precision)
+        tree, failed = run_workflow_test(workflow, precision=precision)
+        if args.list_tokens:
+            entries = collect_step_tokens(tree)
+            print(
+                tabulate(
+                    [
+                        (p, e["kind"], e["plugin"], e["token"])
+                        for p, e in entries.items()
+                    ],
+                    headers=["step", "kind", "plugin", "token"],
+                )
+            )
+        write = args.write_tokens or args.token_file
+        if write or args.stdout:
+            try:
+                manifest = TokenManifestModel.from_tree(
+                    tree, workflow=name, precision=precision
+                )
+            except ValueError as err:
+                raise SystemExit(f"No token manifest for {name!r}: {err}")
+            if args.stdout:
+                print(manifest.to_json(), end="")
         if failed:
             raise SystemExit(f"Workflow {name!r} failed output checks: {failed}")
+        if write:
+            path = args.token_file or golden_token_path(name, manifest.arch.set)
+            manifest.save(path)
+            LOG.interactive("Wrote step tokens of %r to %s", name, path)
+
+
+def resolve_token_precision(workflow, precision=None):
+    """Return *precision*, else the workflow's ``test.tokens.precision``.
+
+    Parameters
+    ----------
+    workflow : dict
+        Workflow plugin with a ``test`` section.
+    precision : int, optional
+        Precision given on the command line.
+
+    Returns
+    -------
+    int or None
+        Significant digits kept when hashing floats; ``None`` hashes them bit for
+        bit. Falls back to ``DEFAULT_TOKEN_PRECISION``.
+    """
+    if precision is None:
+        tokens = workflow["test"].get("tokens") or {}
+        precision = tokens.get("precision", DEFAULT_TOKEN_PRECISION)
+    return precision
 
 
 def run_workflow_test(workflow, precision=None):
@@ -294,9 +373,7 @@ def run_workflow_test(workflow, precision=None):
     # TODO: Add additional logic here for other parameters included in a workflow
     # test section, such as 'compare_path'. 'overrides' section not passed to obp
     # as the override has already been applied to the workflow plugin.
-    if precision is None:
-        tokens = test_section.get("tokens") or {}
-        precision = tokens.get("precision", DEFAULT_TOKEN_PRECISION)
+    precision = resolve_token_precision(workflow, precision)
     with token_precision(precision):
         tree = obp(workflow_spec=workflow, filenames=fnames)
     return tree, failed_output_checks(tree)

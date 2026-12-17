@@ -8,6 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+import xarray as xr
 from pydantic import ValidationError
 
 from geoips.pydantic_models.v1 import tokens
@@ -133,3 +134,27 @@ def test_golden_path_needs_editable_install(monkeypatch):
     monkeypatch.setattr(tokens, "is_editable", lambda package: False)
     with pytest.raises(ValueError, match="GEOIPS_TOKEN_DIR"):
         golden_token_path("wf", "x86_64")
+
+
+def _step(kind, token):
+    attrs = {"plugin_kind": kind, "plugin_name": kind, "output_token": token}
+    return xr.Dataset(attrs=attrs)
+
+
+@pytest.mark.parametrize("bad", ["", "untokenizable:TypeError"])
+def test_from_tree_names_steps_without_token(bad):
+    """from_tree refuses steps whose token is empty or untokenizable."""
+    tree = xr.DataTree.from_dict(
+        {"/reader": _step("reader", TOKEN), "/algorithm": _step("algorithm", bad)}
+    )
+    with pytest.raises(ValueError, match="algorithm") as err:
+        TokenManifestModel.from_tree(tree, workflow="wf", precision=6)
+    assert "reader" not in str(err.value)
+
+
+def test_from_tree_needs_arch_set(monkeypatch):
+    """An unknown architecture has no golden set, so no manifest."""
+    monkeypatch.setattr(tokens, "detect_arch_set", lambda: (None, {"machine": "z"}))
+    tree = xr.DataTree.from_dict({"/reader": _step("reader", TOKEN)})
+    with pytest.raises(ValueError, match="architecture"):
+        TokenManifestModel.from_tree(tree, workflow="wf", precision=6)
