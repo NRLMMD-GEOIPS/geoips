@@ -180,6 +180,13 @@ class TestSettings(BaseModel):
             "package repository's tests/tokens."
         ),
     )
+    update_tokens: bool = Field(
+        False,
+        description=(
+            "Write golden step tokens after testing a workflow, like "
+            "'geoips test workflow --update-tokens'."
+        ),
+    )
 
 
 class GeoSettings(BaseModel):
@@ -326,6 +333,7 @@ GEOIPS_ENV_MAP: dict[str, str] = {
     ),
     "GEOIPS_TEST_SECTOR_CREATE_GEOTIFF_OUTPUTS": ("test.sector_create_geotiff_outputs"),
     "GEOIPS_TOKEN_DIR": "test.token_dir",
+    "GEOIPS_UPDATE_TOKENS": "test.update_tokens",
     "GEOIPS_VERSION": "version",
     "GEOIPS_COPYRIGHT": "copyright",
     "GEOIPS_COPYRIGHT_ABBREVIATED": "copyright_abbreviated",

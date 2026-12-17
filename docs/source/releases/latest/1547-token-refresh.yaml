@@ -1,0 +1,39 @@
+enhancement:
+- title: 'Refresh golden step tokens for the current architecture set'
+  description: |
+    Golden step tokens can now be regenerated after an intended change, for
+    the CPU architecture set of the machine that runs the update only.
+
+    * geoips test workflow --update-tokens (an alias of --write-tokens), or
+      GEOIPS_UPDATE_TOKENS=1, runs every output check and writes the run's
+      tokens to the golden manifest of the detected architecture set. Nothing
+      is written when a check fails, unless --force is given (the command
+      still exits 1), or when the architecture set is unknown.
+    * The changed steps are printed as a table (step, old token, new token,
+      parents) and logged. A golden whose tokens and precision are unchanged
+      is left untouched, so its recorded environment stays as it was.
+    * Goldens are never written when $CI is set; --token-file PATH still is.
+    * When tokens diverge from a golden made with another python, numpy, dask
+      or xarray version, the divergence message names the old and new versions.
+    * pytest --update-tokens (or GEOIPS_UPDATE_TOKENS=1) does the same for
+      the in-process OBP workflow tests, which now carry the 'token' marker:
+      pytest -m token --update-tokens -k <workflow>.
+  files:
+    added:
+    - docs/source/releases/latest/1547-token-refresh.yaml
+    modified:
+    - geoips/commandline/geoips_test.py
+    - geoips/config/config.py
+    - geoips/config/schema.py
+    - geoips/pydantic_models/v1/tokens.py
+    - pytest.ini
+    - tests/conftest.py
+    - tests/integration_tests/test_obp_token_workflows.py
+    - tests/unit_tests/commandline/test_geoips_test_workflow.py
+    - tests/unit_tests/pydantic_models/v1/test_tokens.py
+  related-issue:
+    number: 1547
+    repo_url: 'https://github.com/NRLMMD-GEOIPS/geoips'
+  date:
+    start: 2026-12-14
+    finish: 2026-12-14

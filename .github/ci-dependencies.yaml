@@ -8,7 +8,7 @@
 #      dependencies include:
 # 1. Update top level branch to the downstream branch.
 # 2. Update all individual repositories appropriately (potentially removing them)
-v1.20.0-version-release:
+biosafetylvl5-patch-5:
   repos:
     # NOTE these are all repos with incoming changes.
     ancildat: "v1.20.0-version-release"
@@ -25,11 +25,11 @@ v1.20.0-version-release:
     geoips_wsfm: "v1.20.0-version-release"
     lunarref: "v1.20.0-version-release"
     pyrocb: "v1.20.0-version-release"
-    rayleigh: "v1.20.0-version-release"
+    rayleigh: "jthielen:fix-lint-xref-geoips-1510"  # rayleigh#9, based on v1.20.0-version-release
     recenter_tc: "v1.20.0-version-release"
     ryglickicane: "v1.20.0-version-release"
     synth_green: "v1.20.0-version-release"
-    tc_mint: "v1.20.0-version-release"
+    # tc_mint: "v1.20.0-version-release"  # repo not found (404); a missing ref fails the build
     template_basic_plugin: "v1.20.0-version-release"
     true_color: "v1.20.0-version-release"
   #test_data:

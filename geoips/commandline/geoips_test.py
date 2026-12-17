@@ -24,17 +24,20 @@ from geoips.commandline.geoips_command import (
     GeoipsExecutableCommand,
     GeoipsWorkflowCommand,
 )
+from geoips.config import config
 from geoips.errors import PluginError
 from geoips.filenames.base_paths import PATHS
 from geoips.geoips_utils import is_editable
 from geoips.interfaces import procflows, sectors, workflows
 from geoips.pydantic_models.v1.tokens import (
+    TOKEN_ENV_FIELDS,
     TokenManifestModel,
     collect_step_tokens,
     compare_tokens,
-    golden_token_path,
     load_golden,
+    update_golden,
 )
+from geoips.utils.types.architecture import capture_env
 from geoips.utils.types.tokenization import DEFAULT_TOKEN_PRECISION, token_precision
 
 LOG = logging.getLogger(__name__)
@@ -235,17 +238,25 @@ class GeoipsTestWorkflow(GeoipsWorkflowCommand):
         )
         self.parser.add_argument(
             "--write-tokens",
+            "--update-tokens",
             action="store_true",
             help=(
                 "Write the step tokens of this run to the workflow's golden token "
-                "manifest for this CPU architecture set. Runs every output check; "
-                "nothing is written if one fails or a step has no usable token."
+                "manifest for this CPU architecture set, and print the tokens that "
+                "changed. Runs every output check; nothing is written if one fails "
+                "or a step has no usable token. Refused in CI. GEOIPS_UPDATE_TOKENS=1 "
+                "does the same."
             ),
         )
         self.parser.add_argument(
             "--token-file",
             default=None,
             help="Write the token manifest here instead. Implies --write-tokens.",
+        )
+        self.parser.add_argument(
+            "--force",
+            action="store_true",
+            help="Write the token manifest even if an output check fails.",
         )
         self.parser.add_argument(
             "--stdout",
@@ -308,7 +319,7 @@ class GeoipsTestWorkflow(GeoipsWorkflowCommand):
 
         name = workflow["name"]
         precision = resolve_token_precision(workflow, args.token_precision)
-        write = args.write_tokens or args.token_file
+        write = args.write_tokens or args.token_file or config.test.update_tokens
         # Goldens are written only after every output check has passed.
         result = run_workflow_test(
             workflow,
@@ -340,7 +351,7 @@ class GeoipsTestWorkflow(GeoipsWorkflowCommand):
                 raise SystemExit(f"No token manifest for {name!r}: {err}")
             if args.stdout:
                 print(manifest.to_json(), end="")
-        if result.failed:
+        if result.failed and not (write and args.force):
             raise SystemExit(f"Workflow {name!r} failed output checks: {result.failed}")
         if result.error:
             if not write:
@@ -348,9 +359,23 @@ class GeoipsTestWorkflow(GeoipsWorkflowCommand):
             # No output check to fail: these tokens become the only check.
             LOG.warning(result.error)
         if write:
-            path = args.token_file or golden_token_path(name, manifest.arch.set)
-            manifest.save(path)
-            LOG.interactive("Wrote step tokens of %r to %s", name, path)
+            try:
+                path, diff = update_golden(manifest, args.token_file)
+            except RuntimeError as err:
+                raise SystemExit(f"Error: {err}")
+            if diff is None:
+                LOG.interactive("Step tokens of %r unchanged in %s", name, path)
+            else:
+                table = tabulate(diff, headers=["step", "old", "new", "parents"])
+                if not args.stdout:  # keep --stdout output pure JSON
+                    print(table)
+                LOG.info("Changed step tokens of %r:\n%s", name, table)
+                LOG.interactive("Wrote step tokens of %r to %s", name, path)
+        if result.failed:
+            raise SystemExit(
+                f"Workflow {name!r} failed output checks: {result.failed} "
+                "(tokens written anyway: --force)"
+            )
 
 
 def resolve_token_precision(workflow, precision=None):
@@ -467,9 +492,7 @@ def run_workflow_test(workflow, precision=None, policy=None):
             )
             result.failed = failed_output_checks(tree)
             return result
-        result.full_check = _divergence_message(
-            name, golden.arch.set, result.comparison
-        )
+        result.full_check = _divergence_message(name, golden, result.comparison)
         LOG.warning(result.full_check)
     if not policies:
         result.error = (
@@ -547,18 +570,29 @@ def _skip_checkers(steps, policy=None):
     return kept
 
 
-def _divergence_message(name, arch_set, comparison):
-    """Describe the first step whose token differs from the golden."""
+def _divergence_message(name, golden, comparison):
+    """Describe the first step whose token differs from the golden.
+
+    Ends with the token-relevant packages whose version changed since the golden
+    was made, which may explain the mismatch.
+    """
     first = comparison["first_divergence"]
     counts = ", ".join(
         f"{len(comparison[key])} {key}"
         for key in ("changed", "untokenizable", "extra", "missing")
     )
+    env = capture_env()
+    drift = ", ".join(
+        f"{field} {getattr(golden.env, field)} (now {env[field]})"
+        for field in TOKEN_ENV_FIELDS
+        if getattr(golden.env, field) != env[field]
+    )
     return (
-        f"Step tokens of {name!r} diverge from its {arch_set} golden at step "
+        f"Step tokens of {name!r} diverge from its {golden.arch.set} golden at step "
         f"{first['step']!r} ({first['kind']} {first['plugin']!r}): expected "
         f"{first['expected']}, got {first['actual']}; differing parents: "
         f"{', '.join(first['parents']) or 'none'} ({counts} step(s))"
+        + (f"; golden made with {drift}" if drift else "")
     )
 
 

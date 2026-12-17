@@ -45,7 +45,8 @@ def pytest_addoption(parser):
     Notes
     -----
     Adds --no-fail-on-missing-data flag to skip tests instead of
-    failing when test data is unavailable.
+    failing when test data is unavailable, and --update-tokens to write the
+    golden step tokens of the OBP workflow tests that pass.
     """
     try:
         parser.addoption(
@@ -57,6 +58,16 @@ def pytest_addoption(parser):
     except ValueError as resp:
         if "option names {'--no-fail-on-missing-data'} already added" in str(resp):
             pass
+    try:
+        parser.addoption(
+            "--update-tokens",
+            action="store_true",
+            default=False,
+            help="Write golden step tokens of OBP workflow tests that pass.",
+        )
+    except ValueError as resp:
+        if "already added" not in str(resp):
+            raise
 
 
 @pytest.fixture

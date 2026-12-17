@@ -203,6 +203,7 @@ class _FakePlugin:
 @pytest.fixture
 def token_workflow(tmp_path, monkeypatch):
     """Path of a workflow that runs without test data, on the 'arm' set."""
+    monkeypatch.delenv("CI", raising=False)  # goldens are never written in CI
     monkeypatch.setattr(
         Workflow, "_resolve_plugin", staticmethod(lambda kind, name: _FakePlugin())
     )
@@ -306,6 +307,7 @@ def checked(tmp_path, monkeypatch):
     calls in the last run. ``run(policy, *args)`` returns the ``--token-report``
     and the exit code.
     """
+    monkeypatch.delenv("CI", raising=False)  # goldens are never written in CI
     state = SimpleNamespace(offset=0.0, check=0, calls=0)
 
     class Plugin:
@@ -372,10 +374,12 @@ def test_no_golden_runs_every_check(checked):
         ("always", False, 1),
     ],
 )
-def test_full_test_policy(checked, caplog, policy, tokens_match, calls):
+def test_full_test_policy(checked, caplog, monkeypatch, policy, tokens_match, calls):
     """Matching tokens skip on_token_mismatch checks; a mismatch runs them all."""
     state, run = checked
     run("always", "--write-tokens")
+    env = geoips_test.capture_env()
+    monkeypatch.setattr(geoips_test, "capture_env", lambda: {**env, "numpy": "0.0"})
     state.offset = 0.0 if tokens_match else 1.0
     report, code = run(policy)
     assert code == 0
@@ -388,6 +392,8 @@ def test_full_test_policy(checked, caplog, policy, tokens_match, calls):
         assert report["comparison"]["first_divergence"]["step"] == "reader"
         assert "at step 'reader'" in report["full_check"]
     assert ("deprecated" in caplog.text) is (policy == "never")
+    # Environment drift is only worth mentioning when it may explain a mismatch
+    assert (f"numpy {env['numpy']} (now 0.0)" in caplog.text) is not tokens_match
 
 
 def test_cli_policy_overrides_workflow(checked):
@@ -427,6 +433,68 @@ def test_unverifiable_run_exits_2(token_workflow, tmp_path, monkeypatch):
     with pytest.raises(SystemExit) as exc:
         _test_workflow(monkeypatch, token_workflow)
     assert exc.value.code == 2
+
+
+GOLDEN = ("tokens", "token_check_test", "arm.json")
+
+
+def test_update_tokens_prints_changed_steps(checked, tmp_path, capsys):
+    """--update-tokens prints changed tokens and leaves an unchanged golden alone."""
+    state, run = checked
+    golden = tmp_path.joinpath(*GOLDEN)
+    assert run("on_token_mismatch", "--update-tokens")[1] == 0
+    first = golden.read_bytes()
+    old = TokenManifestModel.load(golden).steps["reader"].token
+    capsys.readouterr()
+
+    assert run("on_token_mismatch", "--update-tokens")[1] == 0
+    assert golden.read_bytes() == first
+    lines = capsys.readouterr().out.splitlines()
+    assert not any(line.startswith("reader") for line in lines)
+
+    state.offset = 1.0
+    assert run("on_token_mismatch", "--update-tokens")[1] == 0
+    new = TokenManifestModel.load(golden).steps["reader"].token
+    lines = capsys.readouterr().out.splitlines()
+    assert next(ln.split() for ln in lines if ln.startswith("reader")) == [
+        "reader",
+        old,
+        new,
+    ]
+
+
+def test_force_writes_despite_failed_check(checked, tmp_path):
+    """--force writes the tokens of a failed run, which still exits 1."""
+    state, run = checked
+    state.check = 3
+    assert run("on_token_mismatch", "--update-tokens", "--force")[1] == 1
+    assert TokenManifestModel.load(tmp_path.joinpath(*GOLDEN))
+
+
+def test_update_tokens_refused_in_ci(checked, tmp_path, monkeypatch):
+    """CI never writes goldens, even when every output check passes."""
+    _, run = checked
+    monkeypatch.setenv("CI", "true")
+    assert run("on_token_mismatch", "--update-tokens")[1] == 1
+    assert not (tmp_path / "tokens").exists()
+
+
+def test_unknown_arch_writes_nothing(checked, tmp_path, monkeypatch):
+    """Without a detected architecture set no golden is written."""
+    _, run = checked
+    monkeypatch.setattr(tokens, "detect_arch_set", lambda: (None, {"machine": "z"}))
+    assert run("on_token_mismatch", "--update-tokens")[1] == 1
+    assert not (tmp_path / "tokens").exists()
+
+
+def test_update_tokens_from_config(checked, tmp_path, monkeypatch):
+    """GEOIPS_UPDATE_TOKENS (config test.update_tokens) acts as --update-tokens."""
+    _, run = checked
+    monkeypatch.setattr(
+        geoips_test, "config", SimpleNamespace(test=SimpleNamespace(update_tokens=True))
+    )
+    assert run()[1] == 0
+    assert tmp_path.joinpath(*GOLDEN).exists()
 
 
 @pytest.mark.parametrize(
