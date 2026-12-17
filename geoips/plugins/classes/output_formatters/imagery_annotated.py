@@ -3,14 +3,21 @@
 
 """Matplot-lib based annotated image output."""
 
+# cspell:ignore bkgrnd, rdrplg, xycoords
+
 from geoips.interfaces.class_based.output_formatters import BaseOutputFormatterPlugin
 
 import logging
 
 from jsonschema.exceptions import ValidationError
+import yaml
+import matplotlib.pyplot as plt
+from matplotlib.offsetbox import OffsetImage, AnnotationBbox
 
 from geoips.errors import PluginError
-from geoips.interfaces import products
+from geoips.interfaces import products, readers
+from geoips.geoips_utils import remove_unsupported_kwargs
+import cartopy.crs as crs
 
 LOG = logging.getLogger(__name__)
 
@@ -21,6 +28,195 @@ class ImageryAnnotatedOutputFormatterPlugin(BaseOutputFormatterPlugin):
     interface = "output_formatters"
     family = "image_overlay"
     name = "imagery_annotated"
+
+    def add_corner_labels(self, label_config, ax, default_padding=0.01):
+        """Add corner labels to image.
+
+        label_config specified in output_formatter_kwargs, including information for
+        top/bottom left/right inside/outside corner labeling.
+        """
+        # Define the coordinates and alignments for each corner
+        padding = {}
+        for location in ["top_left", "top_right", "bottom_left", "bottom_right"]:
+            for orientation in ["inside", "outside"]:
+                corner = f"{location}_{orientation}"
+                if corner in label_config and label_config[corner].get("padding"):
+                    padding[corner] = label_config[corner].get("padding")
+                else:
+                    padding[corner] = default_padding
+
+        corner_specs = {
+            # Use these formulas to force the coordinates INSIDE the 0.0 to 1.0 box
+            "top_left_inside": {
+                "x": padding["top_left_inside"],
+                "y": 1.0 - padding["top_left_inside"],
+                "ha": "left",
+                "va": "top",
+            },
+            "top_right_inside": {
+                "x": 1.0 - padding["top_right_inside"],
+                "y": 1.0 - padding["top_right_inside"],
+                "ha": "right",
+                "va": "top",
+            },
+            "bottom_left_inside": {
+                "x": padding["bottom_left_inside"],
+                "y": padding["bottom_left_inside"],
+                "ha": "left",
+                "va": "bottom",
+            },
+            "bottom_right_inside": {
+                "x": 1.0 - padding["bottom_right_inside"],
+                "y": padding["bottom_right_inside"],
+                "ha": "right",
+                "va": "bottom",
+            },
+            # Use these formulas to force the coordinates OUTSIDE the 0.0 to 1.0 box
+            "top_left_outside": {
+                "x": 0.0,
+                "y": 1.0 + padding["top_left_outside"],
+                "ha": "left",
+                "va": "bottom",
+            },
+            "top_right_outside": {
+                "x": 1.0,
+                "y": 1.0 + padding["top_right_outside"],
+                "ha": "right",
+                "va": "bottom",
+            },
+            "bottom_left_outside": {
+                "x": 0.0,
+                "y": 0.0 - padding["bottom_left_outside"],
+                "ha": "left",
+                "va": "top",
+            },
+            "bottom_right_outside": {
+                "x": 1.0,
+                "y": 0.0 - padding["bottom_right_outside"],
+                "ha": "right",
+                "va": "top",
+            },
+        }
+
+        for corner, info in label_config.items():
+            if not info or corner not in corner_specs:
+                continue
+            if "label" not in label_config[corner]:
+                continue
+
+            spec = corner_specs[corner]
+            label = label_config[corner]["label"]
+            text_kwargs = label_config[corner].get("text_kwargs")
+            if not text_kwargs:
+                text_kwargs = {}
+            LOG.info(f"Adding {corner} label {label} {text_kwargs}")
+
+            # Apply the text to the axes
+            ax.text(
+                spec["x"],
+                spec["y"],
+                info["label"],
+                transform=ax.transAxes,
+                ha=spec["ha"],
+                va=spec["va"],
+                **text_kwargs,
+            )
+        ax.figure.tight_layout()
+
+    def plot_point_location(
+        self, point_location_config, main_ax, start_datetime, area_def
+    ):
+        """Plot point location."""
+        location_reader_config = point_location_config.get("location_reader")
+        fname = location_reader_config.get("filename")
+        plugin_name = location_reader_config.get("geoips_reader_plugin_name")
+        args = location_reader_config.get("geoips_reader_args")
+        # Optional argument to all location parsers, in case they need the actual
+        # datetime we are interested in. This is important for any location files
+        # that may contain multiple times, to ensure we use the location with the
+        # closest time. If a location parser does not support the actual_datetime
+        # argument, it will be stripped out and not passed into the location
+        # parser.
+        args["actual_datetime"] = start_datetime
+
+        marker_scatter_config = point_location_config.get("marker_scatter")
+        marker_image_config = point_location_config.get("marker_image")
+        if marker_scatter_config:
+            scatter_kwargs = marker_scatter_config.get("scatter_kwargs")
+
+        rdrplg = readers.get_plugin(plugin_name)
+
+        # Remove any kwargs that are not supported by the reader.
+        args = remove_unsupported_kwargs(rdrplg, args)
+        xobj = rdrplg([fname], **args)
+        for dsname in xobj.keys():
+            if dsname == "METADATA":
+                continue
+            longitude = xobj[dsname].longitude
+            latitude = xobj[dsname].latitude
+
+            # Only plot the image marker if it was requested.
+            if marker_image_config:
+                image_marker_fname = marker_image_config.get("image_path")
+                image_marker_zoom = marker_image_config.get("image_zoom", 1.0)
+                image_marker_zorder = marker_image_config.get("image_zorder", 1)
+                image_marker_obj = plt.imread(image_marker_fname)
+                im = OffsetImage(image_marker_obj, zoom=image_marker_zoom)
+
+                # --- COORDINATE TRANSFORMATION ---
+                # 1. Define the source coordinate system (where our lon/lat comes from).
+                source_crs = crs.PlateCarree()
+
+                # 2. Manually transform the (lon, lat) point into the map's native
+                #    projection coordinates. The result is a simple (x, y) tuple.
+                x_transformed, y_transformed = main_ax.projection.transform_point(
+                    longitude, latitude, src_crs=source_crs
+                )
+
+                # 3. Create the AnnotationBbox using the *transformed* coordinates.
+                #    'xycoords' is now 'data' because the coordinates are in the
+                #    native system of the axes.
+                ab = AnnotationBbox(
+                    im,
+                    (x_transformed, y_transformed),
+                    xycoords="data",
+                    frameon=False,
+                    pad=0,
+                )
+                ab.zorder = image_marker_zorder
+
+                [minlon, minlat, maxlon, maxlat] = area_def.area_extent_ll
+                if (
+                    minlon < longitude
+                    and maxlon > longitude
+                    and minlat < latitude
+                    and maxlat > latitude
+                ):
+                    LOG.info(
+                        "Adding annotation box, %s %s %s",
+                        latitude.data,
+                        longitude.data,
+                        area_def.area_extent_ll,
+                    )
+                    main_ax.add_artist(ab)
+                else:
+                    LOG.info(
+                        "AnnotationBox out of range, not plotting %s %s %s",
+                        latitude.data,
+                        longitude.data,
+                        area_def.area_extent_ll,
+                    )
+
+            # Only plot the scatter marker if it was requested.
+            if marker_scatter_config:
+                main_ax.scatter(
+                    x=longitude,
+                    y=latitude,
+                    transform=crs.PlateCarree(),
+                    **scatter_kwargs,
+                )
+
+        return
 
     def call(
         self,
@@ -47,6 +243,7 @@ class ImageryAnnotatedOutputFormatterPlugin(BaseOutputFormatterPlugin):
         var_name=None,
         x_size=None,
         y_size=None,
+        output_formatter_config=None,
     ):
         """Plot annotated imagery."""
         if product_name_title is None:
@@ -115,6 +312,23 @@ class ImageryAnnotatedOutputFormatterPlugin(BaseOutputFormatterPlugin):
                 mpl_colors_info=mpl_colors_info,
                 bkgrnd_clr=bkgrnd_clr,
             )
+
+            # Plot additional stuff on clean imagery.
+            if output_formatter_config is not None:
+                cfg = yaml.safe_load(open(output_formatter_config))
+                if "point_locations" in cfg:
+                    for point_location_config in cfg["point_locations"]:
+                        self.plot_point_location(
+                            point_location_config,
+                            main_ax,
+                            xarray_obj.start_datetime,
+                            area_def,
+                        )
+                if "corner_labels" in cfg:
+                    self.add_corner_labels(
+                        cfg["corner_labels"],
+                        main_ax,
+                    )
 
             LOG.info("Saving the clean image %s", clean_fname)
             # Save the clean image with no gridlines or coastlines
@@ -221,6 +435,23 @@ class ImageryAnnotatedOutputFormatterPlugin(BaseOutputFormatterPlugin):
                 product_name,
                 xarray_obj.source_name,
             )
+
+        # Plot additional stuff on clean imagery.
+        if output_formatter_config is not None:
+            cfg = yaml.safe_load(open(output_formatter_config))
+            if "point_locations" in cfg:
+                for point_location_config in cfg["point_locations"]:
+                    self.plot_point_location(
+                        point_location_config,
+                        main_ax,
+                        xarray_obj.start_datetime,
+                        area_def,
+                    )
+                if "corner_labels" in cfg:
+                    self.add_corner_labels(
+                        cfg["corner_labels"],
+                        main_ax,
+                    )
         if prod_plugin and "coverage_checker" in prod_plugin:
             from geoips.dev.product import get_covg_from_product
             from importlib import import_module

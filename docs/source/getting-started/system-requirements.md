@@ -2,6 +2,9 @@
 orphan: true
 ---
 
+    # # # This source code is subject to the license referenced at
+    # # # https://github.com/NRLMMD-GEOIPS.
+
 (system-requirements)=
 
 :::{dropdown} Distribution Statement

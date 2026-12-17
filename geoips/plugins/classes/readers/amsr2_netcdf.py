@@ -3,6 +3,9 @@
 
 """Read Advanced Microwave Scanning Radiometer (AMSR2) data products."""
 
+# cspell:ignore MTIFs, PRECIP, WSPD, QC, loqf, hiqf, satazm, sunglint, usetime, dtstrs
+# cspell:ignore gcom, xars,
+
 from geoips.interfaces.class_based.readers import BaseReaderPlugin
 
 # Python Standard Libraries

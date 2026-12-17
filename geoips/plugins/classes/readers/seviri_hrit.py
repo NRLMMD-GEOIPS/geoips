@@ -16,11 +16,16 @@ Notes
   (decompressed) filenames, so built in filename dependence by using satpy.
 """
 
+# cspell:ignore Chebyshev, GEOLL, Xrit, chebychev, coeff, coefs, gvar, imgf, iodc, irrad
+# cspell:ignore meteo, segs, unneed, xcoef, ycoef, zcoef
+
 from geoips.interfaces.class_based.readers import BaseReaderPlugin
 
 # Python Standard Libraries
 import os
 import logging
+import shutil
+import tempfile
 import numpy as np
 from geoips.plugins.classes.readers.utils.hrit_reader import HritFile, HritError
 from pathlib import Path
@@ -562,7 +567,7 @@ class SeviriHritReaderPlugin(BaseReaderPlugin):
             # Create memmap to the lat/lon file
             # Nothing will be read until explicitly requested
             # We are mapping this here so that the lats and lons are available when
-            # calculating satlelite angles
+            # calculating satellite angles
             if geolocation_cache_backend == "memmap":
                 shape = (gmd["num_lines"], gmd["num_samples"])
                 offset = 8 * gmd["num_samples"] * gmd["num_lines"]
@@ -625,7 +630,7 @@ class SeviriHritReaderPlugin(BaseReaderPlugin):
         rad[counts > 0] = offset + (slope * counts[counts > 0])
         return rad
 
-    def radToRef(self, rad, sun_zen, platform, band):
+    def radToRef(self, rad, platform, band):
         """Convert Rad to Ref."""
         irrad = self.VIS_CALIB[platform][band]
         ref = np.full_like(rad, -999.0)
@@ -639,8 +644,6 @@ class SeviriHritReaderPlugin(BaseReaderPlugin):
         ref[rad > 0] = np.pi * rad[rad > 0] / irrad
         ref[ref < 0] = 0
         ref[ref > 1] = 1
-        ref[sun_zen > 95] = -999.0
-        ref[sun_zen <= -999] = -999.0
         return ref
 
     def radToBT(self, rad, platform, band):
@@ -838,6 +841,13 @@ class SeviriHritReaderPlugin(BaseReaderPlugin):
         if not pro:
             raise HritError("No prologue file found")
 
+        # If specific channels were requested, see if solar angles were requested.
+        if chans:
+            include_solar_angles_flag = any("solar" in x for x in chans)
+        else:
+            # If all channels requested, then calculate solar angles.
+            include_solar_angles_flag = True
+
         # If specific channels were requested, check them against the input data
         if chans:
             chlist = ChanList(list(set(chans) - set(self.geolocation_variable_names)))
@@ -868,6 +878,7 @@ class SeviriHritReaderPlugin(BaseReaderPlugin):
             chunk_size=cache_chunk_size,
             resource_tracker=resource_tracker,
         )
+
         gvars[adname] = get_geolocation(
             sdt,
             gmd,
@@ -879,6 +890,7 @@ class SeviriHritReaderPlugin(BaseReaderPlugin):
             cache_solar_angles=cache_solar_angles,
             chunk_size=cache_chunk_size,
             resource_tracker=resource_tracker,
+            include_solar_angles=include_solar_angles_flag,
         )
         if geolocation_only:
             geo_xarrays = {"METADATA": xarray_obj}
@@ -891,8 +903,10 @@ class SeviriHritReaderPlugin(BaseReaderPlugin):
                     )
             return geo_xarrays
 
-        # Drop files for channels other than those requested and decompress
-        outdir = os.path.join(
+        # Drop files for channels other than those requested and decompress.
+        # Decompress into a private dir: concurrent reads of the same scene
+        # sharing one dir read each other's half-written segments.
+        scene_dir = os.path.join(
             gpaths["LOCALSCRATCH"],
             xarray_obj.attrs["source_name"],
             xarray_obj.attrs["platform_name"],
@@ -901,7 +915,8 @@ class SeviriHritReaderPlugin(BaseReaderPlugin):
 
         from geoips.filenames.base_paths import make_dirs
 
-        make_dirs(outdir)
+        make_dirs(scene_dir)
+        outdir = tempfile.mkdtemp(dir=scene_dir)
 
         # Can not change dictionary size during iteration for Python 3
         skip_bands = []
@@ -948,7 +963,7 @@ class SeviriHritReaderPlugin(BaseReaderPlugin):
                 LOG.error("No data in band %s, SKIPPING", band)
                 continue
             if resource_tracker:
-                key = f"READ CHAN: abi_netcdf_chan_{chan}_{adname}"
+                key = f"READ CHAN: abi_netcdf_chan;{chan};{adname}"
                 resource_tracker.track_resource_usage(
                     logstr="MEMUSG",
                     verbose=False,
@@ -978,6 +993,7 @@ class SeviriHritReaderPlugin(BaseReaderPlugin):
                 resource_tracker.track_resource_usage(
                     logstr="MEMUSG", verbose=False, key=key
                 )
+        shutil.rmtree(outdir, ignore_errors=True)
 
         datavars[adname] = {}
         radiances = {}
@@ -998,9 +1014,10 @@ class SeviriHritReaderPlugin(BaseReaderPlugin):
                     radiances[chan.band].min(),
                     radiances[chan.band].max(),
                 )
+                # 1.20.0 reviewers, had we intentionally removed solar_zenith_angle
+                # from this call, or did open source intentionally add it?
                 datavars[adname][chan.name] = self.radToRef(
                     radiances[chan.band],
-                    gvars[adname]["solar_zenith_angle"],
                     xarray_obj.attrs["satellite_name"],
                     chan.band,
                 )

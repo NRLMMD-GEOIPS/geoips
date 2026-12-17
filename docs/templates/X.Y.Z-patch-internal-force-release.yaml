@@ -1,0 +1,20 @@
+Release Process:
+- title: No bug fixes required on this release, but needed to force release
+  description: |
+    This release required no bug fixes during the release process, but as this is
+    release is performed during an open source merge, we need to tag it with a
+    patch-internal-force-release note. This ensures the open source upload process
+    tracks that this repo needs to be uploaded with the next release.
+
+    If you actually have bug fixes during the release process, you need to create
+    an informative release note tracking the changes made during the release.
+
+    * docs/source/releases/X.Y.Z/X.Y.Z-patch-internal-name-description.yaml
+    * OR
+    * docs/source/releases/X.Y.Z/X.Y.Z-patch-os-name-description.yaml
+
+    If neither the patch release note nor the bug-free release note exist on a release
+    branch, the CI will fail, forcing you to decide if there were bugs or not.
+  files:
+    added:
+    - docs/source/releases/X.Y.Z/X.Y.Z-patch-internal-force-release.yaml

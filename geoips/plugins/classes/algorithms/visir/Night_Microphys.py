@@ -1,7 +1,7 @@
 # # # This source code is subject to the license referenced at
 # # # https://github.com/NRLMMD-GEOIPS.
 
-"""Data manipulation steps for "Night_Microphy" EUMETSAT RGB product.
+"""Data manipulation steps for "Night_Microphys" EUMETSAT RGB product.
 
 This algorithm expects three Infrared/Visible channels for an RGB image:
 * Red SEVIRI B10BT - B09BT
@@ -16,8 +16,8 @@ import logging
 LOG = logging.getLogger(__name__)
 
 
-class NightMicrophyAlgorithmPlugin(BaseAlgorithmPlugin):
-    """Night Microphy algorithm plugin class."""
+class NightMicrophysAlgorithmPlugin(BaseAlgorithmPlugin):
+    """Night Microphys algorithm plugin class."""
 
     interface = "algorithms"
     family = "xarray_to_numpy"
@@ -110,4 +110,4 @@ class NightMicrophyAlgorithmPlugin(BaseAlgorithmPlugin):
         return rgba
 
 
-PLUGIN_CLASS = NightMicrophyAlgorithmPlugin
+PLUGIN_CLASS = NightMicrophysAlgorithmPlugin

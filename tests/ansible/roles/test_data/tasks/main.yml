@@ -20,6 +20,42 @@
     mode: "0755"
   tags: [base, full, site]
 
+# Download the archives next to the datasets rather than to the system /tmp,
+# which may be on a smaller disk (in CI, the container's /tmp is on the Docker
+# disk). The largest, emiss.tgz, is 7.7 GB. geoips removes each archive after
+# extracting it.
+- name: Ensure the download directory exists
+  ansible.builtin.file:
+    path: "{{ geoips_testdata_dir }}/.download-tmp"
+    state: directory
+    mode: "0755"
+  when: not (test_data_all_from_github | bool)
+  tags: [base, full, site]
+
+# test_data_github_datasets: the datasets to clone with `geoips config
+# install-github` instead of downloading them with `geoips config install`.
+# test_data_all_from_github (GEOIPS_TESTDATA_ALL_FROM_GITHUB) clones them all.
+- name: Parse test_data_github_datasets
+  ansible.builtin.set_fact:
+    _github_datasets: >-
+      {{ test_data_github_datasets.replace(',', ' ').split() if test_data_github_datasets is string
+         else test_data_github_datasets }}
+  tags: [base, full, site]
+
+# A misspelt name would otherwise quietly fall back to the NextCloud.
+- name: Check test_data_github_datasets
+  ansible.builtin.assert:
+    that: unknown | length == 0
+    fail_msg: >-
+      test_data_github_datasets: not in any test dataset list:
+      {{ unknown | join(', ') }}.
+    quiet: true
+  vars:
+    unknown: >-
+      {{ _github_datasets | difference(base_test_datasets + full_test_datasets
+         + site_test_datasets + private_test_datasets) }}
+  tags: [base, full, site]
+
 # ---- base tier datasets ----
 - name: Install base datasets
   ansible.builtin.include_tasks: install_datasets.yml

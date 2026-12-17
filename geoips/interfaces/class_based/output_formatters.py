@@ -3,6 +3,8 @@
 
 """Output formatters interface class."""
 
+# cspell:ignore Carree
+
 from datetime import datetime
 import functools
 import inspect
@@ -790,7 +792,7 @@ class OutputFormattersInterface(BaseClassInterface):
         "xarray_dict_data": ["append", "overwrite"],
         "xarray_dict_to_image": [],
         "xarray_data": [],
-        "standard_metadata": ["metadata_dir", "basedir", "output_dict"],
+        "standard_metadata": ["output_dict"],
         "xrdict_varlist_outfnames_to_outlist": [],
         "xrdict_area_varlist_to_outlist": [],
         "xrdict_area_product_outfnames_to_outlist": [],

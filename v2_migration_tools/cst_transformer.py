@@ -1,3 +1,6 @@
+# # # This source code is subject to the license referenced at
+# # # https://github.com/NRLMMD-GEOIPS.
+
 """Convert GeoIPS module-based plugin source files to class-based plugins.
 
 This module uses LibCST to move plugin metadata and functions into a generated
