@@ -1,7 +1,17 @@
 #!/bin/env python
 
-# # # This source code is subject to the license referenced at
-# # # https://github.com/NRLMMD-GEOIPS.
+# !#######################################################################
+#
+# THIS SOURCE CODE IS PROPERTY OF THE GOVERNMENT OF THE UNITED STATES OF
+# AMERICA. BY USING, MODIFYING, OR DISSEMINATING THIS SOURCE CODE, YOU ACCEPT
+# THE TERMS AND CONDITIONS IN THE NRL OPEN LICENSE AGREEMENT. USE, MODIFICATION,
+# AND DISSEMINATION ARE PERMITTED ONLY IN ACCORDANCE WITH THE TERMS AND
+# CONDITIONS OF THE NRL OPEN LICENSE AGREEMENT. NO OTHER RIGHTS OR LICENSES
+# ARE GRANTED. UNAUTHORIZED USE, SALE, CONVEYANCE, DISPOSITION, OR MODIFICATION
+# OF THIS SOURCE CODE MAY RESULT IN CIVIL PENALTIES AND/OR CRIMINAL PENALTIES
+# UNDER 18 U.S.C. § 641.
+#
+# !########################################################################
 
 """Update release note index with latest version release reference."""
 
@@ -81,10 +91,9 @@ def main(index_filename, release_note_path):
     # No other release note name formatting supported.
 
     # Include standard top level headers
-    lines = [".. dropdown:: Distribution Statement\n"]
-    lines += ["\n"]
-    lines += [" | This is an auto-generated file.\n"]
-    lines += [" | Please abide by license packaged with this software.\n"]
+    lines = [".. \n"]
+    lines += ["    This is an auto-generated file.\n"]
+    lines += ["    Please abide by the license packaged with this software.\n"]
     lines += ["\n"]
     lines += [".. _release_notes:\n"]
     lines += ["\n"]
