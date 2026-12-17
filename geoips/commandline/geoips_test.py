@@ -30,12 +30,14 @@ from geoips.filenames.base_paths import PATHS
 from geoips.geoips_utils import is_editable
 from geoips.interfaces import procflows, sectors, workflows
 from geoips.pydantic_models.v1.tokens import (
+    TOKEN_ENV_FIELDS,
     TokenManifestModel,
     collect_step_tokens,
     compare_tokens,
     load_golden,
     update_golden,
 )
+from geoips.utils.types.architecture import capture_env
 from geoips.utils.types.tokenization import DEFAULT_TOKEN_PRECISION, token_precision
 
 LOG = logging.getLogger(__name__)
@@ -496,9 +498,7 @@ def run_workflow_test(workflow, precision=None, policy=None):
             )
             result.failed = failed_output_checks(tree)
             return result
-        result.full_check = _divergence_message(
-            name, golden.arch.set, result.comparison
-        )
+        result.full_check = _divergence_message(name, golden, result.comparison)
         LOG.warning(result.full_check)
     if not policies:
         result.error = (
@@ -576,18 +576,29 @@ def _skip_checkers(steps, policy=None):
     return kept
 
 
-def _divergence_message(name, arch_set, comparison):
-    """Describe the first step whose token differs from the golden."""
+def _divergence_message(name, golden, comparison):
+    """Describe the first step whose token differs from the golden.
+
+    Ends with the token-relevant packages whose version changed since the golden
+    was made, which may explain the mismatch.
+    """
     first = comparison["first_divergence"]
     counts = ", ".join(
         f"{len(comparison[key])} {key}"
         for key in ("changed", "untokenizable", "extra", "missing")
     )
+    env = capture_env()
+    drift = ", ".join(
+        f"{field} {getattr(golden.env, field)} (now {env[field]})"
+        for field in TOKEN_ENV_FIELDS
+        if getattr(golden.env, field) != env[field]
+    )
     return (
-        f"Step tokens of {name!r} diverge from its {arch_set} golden at step "
+        f"Step tokens of {name!r} diverge from its {golden.arch.set} golden at step "
         f"{first['step']!r} ({first['kind']} {first['plugin']!r}): expected "
         f"{first['expected']}, got {first['actual']}; differing parents: "
         f"{', '.join(first['parents']) or 'none'} ({counts} step(s))"
+        + (f"; golden made with {drift}" if drift else "")
     )
 
 

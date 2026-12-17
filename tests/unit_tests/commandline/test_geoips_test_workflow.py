@@ -372,10 +372,12 @@ def test_no_golden_runs_every_check(checked):
         ("always", False, 1),
     ],
 )
-def test_full_test_policy(checked, caplog, policy, tokens_match, calls):
+def test_full_test_policy(checked, caplog, monkeypatch, policy, tokens_match, calls):
     """Matching tokens skip on_token_mismatch checks; a mismatch runs them all."""
     state, run = checked
     run("always", "--write-tokens")
+    env = geoips_test.capture_env()
+    monkeypatch.setattr(geoips_test, "capture_env", lambda: {**env, "numpy": "0.0"})
     state.offset = 0.0 if tokens_match else 1.0
     report, code = run(policy)
     assert code == report["exit_code"] == 0
@@ -388,6 +390,8 @@ def test_full_test_policy(checked, caplog, policy, tokens_match, calls):
         assert report["comparison"]["first_divergence"]["step"] == "reader"
         assert "at step 'reader'" in report["full_check"]
     assert ("deprecated" in caplog.text) is (policy == "never")
+    # Environment drift is only worth mentioning when it may explain a mismatch
+    assert (f"numpy {env['numpy']} (now 0.0)" in caplog.text) is not tokens_match
 
 
 def test_cli_policy_overrides_workflow(checked):

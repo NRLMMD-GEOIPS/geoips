@@ -13,8 +13,8 @@ enhancement:
       parents) and logged. A golden whose tokens and precision are unchanged
       is left untouched, so its recorded environment stays as it was.
     * Goldens are never written when $CI is set; --token-file PATH still is.
-    * A golden made with another python, numpy, dask or xarray version logs a
-      warning when it is compared, since a mismatch may come from that.
+    * When tokens diverge from a golden made with another python, numpy, dask
+      or xarray version, the divergence message names the old and new versions.
     * pytest --update-tokens (or GEOIPS_UPDATE_TOKENS=1) does the same for
       the in-process OBP workflow tests, which now carry the 'token' marker:
       pytest -m token --update-tokens -k <workflow>.

@@ -363,18 +363,6 @@ def load_golden(
             f"golden tokens {path} have precision {golden.precision}, this run "
             f"{precision}"
         )
-    drift = [
-        f"{field} {getattr(golden.env, field)} (now {now})"
-        for field, now in capture_env().items()
-        if field in TOKEN_ENV_FIELDS and getattr(golden.env, field) != now
-    ]
-    if drift:
-        LOG.warning(
-            "Golden tokens %s were made with %s; a token mismatch may come from "
-            "the environment.",
-            path,
-            ", ".join(drift),
-        )
     return golden, None
 
 
