@@ -14,10 +14,13 @@ import xarray as xr
 from PIL import Image
 from pyresample.geometry import AreaDefinition
 
+from geoips.pydantic_models.v1.workflows import WorkflowTestTokensModel
 from geoips.utils.types.tokenization import (
+    DEFAULT_TOKEN_PRECISION,
     compute_token,
     compute_arguments_hash,
     compute_step_output_token,
+    token_precision,
 )
 
 # Fixed result of compute_step_output_token(*_golden_case()). It must be the same
@@ -212,6 +215,27 @@ class TestDeterministicTokens:
         )
         with pytest.raises(ValueError):
             compute_token(base, precision=16)
+
+    def test_token_precision_sets_step_tokens(self):
+        """token_precision() sets step output token precision inside its block."""
+        base = np.array([1.0, 0.5, 0.25])
+
+        def step(values):
+            return compute_step_output_token(values, "alg", "algorithm", {})
+
+        assert step(base) != step(base + 1e-5)
+        with token_precision(3):
+            assert step(base) == step(base + 1e-5)
+        assert step(base) != step(base + 1e-5)
+        with pytest.raises(ValueError), token_precision(0):
+            pass
+
+    def test_workflow_test_tokens_model(self):
+        """test.tokens.precision defaults, allows null, and is bounded."""
+        assert WorkflowTestTokensModel().precision == DEFAULT_TOKEN_PRECISION
+        assert WorkflowTestTokensModel(precision=None).precision is None
+        with pytest.raises(ValueError):
+            WorkflowTestTokensModel(precision=16)
 
     def test_special_and_masked_values(self):
         """-0.0 equals 0.0, NaN differs from inf, masked values are ignored."""

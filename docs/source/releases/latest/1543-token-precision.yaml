@@ -1,0 +1,26 @@
+enhancement:
+- title: 'Configurable step output token precision'
+  description: |
+    The float precision used for workflow step output tokens can now be set per
+    test run.
+
+    * New workflow test field test.tokens.precision: significant digits (1-15),
+      or null to hash floats bit for bit. Defaults to 6.
+    * New geoips test workflow --token-precision flag, which overrides the
+      workflow's value.
+    * New token_precision() context manager in geoips.utils.types.tokenization
+      sets the precision of step tokens computed inside its block.
+  files:
+    added:
+    - docs/source/releases/latest/1543-token-precision.yaml
+    modified:
+    - geoips/commandline/geoips_test.py
+    - geoips/pydantic_models/v1/workflows.py
+    - geoips/utils/types/tokenization.py
+    - tests/unit_tests/utils/types/test_tokenization.py
+  related-issue:
+    number: 1543
+    repo_url: 'https://github.com/NRLMMD-GEOIPS/geoips'
+  date:
+    start: 2026-12-14
+    finish: 2026-12-14

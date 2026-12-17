@@ -33,6 +33,7 @@ manifest must record.
 
 from __future__ import annotations
 
+import contextlib
 import contextvars
 import datetime as dt
 import hashlib
@@ -112,6 +113,9 @@ class _Context(NamedTuple):
 
 _CONTEXT: contextvars.ContextVar[_Context | None] = contextvars.ContextVar(
     "geoips_token_context", default=None
+)
+_STEP_PRECISION: contextvars.ContextVar[int | None] = contextvars.ContextVar(
+    "geoips_step_token_precision", default=DEFAULT_TOKEN_PRECISION
 )
 
 
@@ -400,6 +404,28 @@ def _output_file_token(output_file, ctx):
     return ("file", _str_token(path, ctx), content)
 
 
+def _check_precision(precision: int | None) -> None:
+    if precision is not None and not 1 <= precision <= 15:
+        raise ValueError(f"precision must be 1-15 or None, got {precision!r}")
+
+
+@contextlib.contextmanager
+def token_precision(precision: int | None):
+    """Set the float precision of step output tokens computed in this block.
+
+    Parameters
+    ----------
+    precision : int or None
+        Significant digits (1-15), or ``None`` to hash floats bit for bit.
+    """
+    _check_precision(precision)
+    reset = _STEP_PRECISION.set(precision)
+    try:
+        yield
+    finally:
+        _STEP_PRECISION.reset(reset)
+
+
 def compute_token(*objs: Any, precision: int | None = DEFAULT_TOKEN_PRECISION) -> str:
     r"""Compute a deterministic token over the given objects.
 
@@ -430,8 +456,7 @@ def compute_token(*objs: Any, precision: int | None = DEFAULT_TOKEN_PRECISION) -
     >>> compute_token("hello", 42) == compute_token("hello", 42)
     True
     """
-    if precision is not None and not 1 <= precision <= 15:
-        raise ValueError(f"precision must be 1-15 or None, got {precision!r}")
+    _check_precision(precision)
     reset = _CONTEXT.set(_Context(precision, _path_roots()))
     try:
         # One tuple argument, so every element goes through normalize_token
@@ -476,7 +501,8 @@ def compute_step_output_token(
     The token MUST change when any of *plugin identity*, *arguments*,
     *upstream tokens* or the output content change. It MUST NOT change for
     runtime provenance (timestamps, versions), the output root, or float
-    noise below ``DEFAULT_TOKEN_PRECISION``. Output formatter steps also
+    noise below the :func:`token_precision` in effect (default
+    ``DEFAULT_TOKEN_PRECISION``). Output formatter steps also
     hash the decoded content of every file in ``attrs["output_products"]``.
 
     Parameters
@@ -512,6 +538,7 @@ def compute_step_output_token(
             tuple(sorted((upstream_tokens or {}).items())),
             step_output,
             output_files,
+            precision=_STEP_PRECISION.get(),
         )
     except Exception as exc:
         LOG.warning(
