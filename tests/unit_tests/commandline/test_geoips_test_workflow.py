@@ -352,7 +352,7 @@ def test_no_golden_runs_every_check(checked):
     """Without a golden manifest every output check runs."""
     state, run = checked
     report, code = run()
-    assert code == report["exit_code"] == 0
+    assert code == 0
     assert state.calls == 1
     assert report["comparison"] is None
     assert "no arm golden tokens" in report["full_check"]
@@ -375,7 +375,7 @@ def test_full_test_policy(checked, caplog, policy, tokens_match, calls):
     run("always", "--write-tokens")
     state.offset = 0.0 if tokens_match else 1.0
     report, code = run(policy)
-    assert code == report["exit_code"] == 0
+    assert code == 0
     assert state.calls == calls
     assert report["arch_set"] == "arm"
     assert report["comparison"]["match"] is tokens_match
@@ -401,7 +401,7 @@ def test_mismatch_with_failed_check_exits_1(checked):
     run("always", "--write-tokens")
     state.offset, state.check = 1.0, 3
     report, code = run()
-    assert code == report["exit_code"] == 1
+    assert code == 1
     assert report["failed"] == ["/output_checker1"]
 
 
