@@ -1,3 +1,6 @@
+    # # # This source code is subject to the license referenced at
+    # # # https://github.com/NRLMMD-GEOIPS.
+
 # Script DataTree Developer Notes
 
 This document describes how to extend the script DataTree helpers used by

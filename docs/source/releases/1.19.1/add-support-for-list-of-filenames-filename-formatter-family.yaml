@@ -1,0 +1,23 @@
+interface:
+- title: 'Add support for list of filenames filename formatter family'
+  description: |
+    Add new "list_of_filenames" family to the FilenameFormattersInterface. This family
+    expects the same inputs as the "standard" family, but the output will be a list of
+    filenames rather than a single filename string.
+
+    Update the single_source procflow to check if the filename_formatter plugin is from
+    the "list_of_filenames" family. If the plugin is a member of that family and the
+    output is a list, each file is added to the output filename dictionary.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/interfaces/class_based/filename_formatters.py'
+    - 'geoips/plugins/modules/procflows/single_source.py'
+  date:
+    start: 2026-07-17
+    finish: 2026-08-21

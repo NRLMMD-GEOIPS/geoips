@@ -115,6 +115,20 @@
   when: geoips_use_private_plugins | bool
   tags: [site]
 
+# The makefiles rebuild incrementally, so stale objects from an earlier build
+# can be linked into the new one. Clean first, as for the public fortran chain.
+- name: "Clean private fortran repos"
+  ansible.builtin.command:
+    cmd: make clean
+    chdir: "{{ geoips_packages_dir }}/{{ repo_name }}"
+  loop: "{{ private_fortran_repos }}"
+  loop_control:
+    loop_var: repo_name
+  when: geoips_use_private_plugins | bool
+  failed_when: false
+  changed_when: false
+  tags: [site]
+
 - name: "Pip install private fortran repos"
   ansible.builtin.pip:
     name: "{{ geoips_packages_dir }}/{{ repo_name }}"
