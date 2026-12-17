@@ -7,6 +7,7 @@ import abc
 import contextlib
 from importlib import metadata
 import io
+import os
 from numpy import any
 import pytest
 import subprocess
@@ -74,8 +75,14 @@ class BaseCliTest(abc.ABC):
     alias_mapping = alias_mapping
 
     def generate_id(self, args):
-        """Generate an ID for the test-arguments provided."""
-        return " ".join(args)
+        """Generate an ID for the test-arguments provided.
+
+        GEOIPS_OUTDIRS is per xdist worker under the integration conftest, and
+        workers must agree on test IDs, so it appears as ``$GEOIPS_OUTDIRS``.
+        """
+        test_id = " ".join(args)
+        outdirs = os.environ.get("GEOIPS_OUTDIRS")
+        return test_id.replace(outdirs, "$GEOIPS_OUTDIRS") if outdirs else test_id
 
     @property
     def plugin_package_names(self):
