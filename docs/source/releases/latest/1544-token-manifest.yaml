@@ -1,0 +1,35 @@
+enhancement:
+- title: 'Golden token manifest and architecture detection'
+  description: |
+    Adds the file format for golden workflow step tokens, one file per
+    workflow and CPU architecture set, and detection of that set.
+
+    * New geoips.utils.types.architecture: detect_arch_set() returns "arm",
+      "x86_64" or None (any other machine, which logs that the full output
+      checks run instead) plus machine, vendor and CPU model;
+      capture_env() returns the geoips, python, numpy, dask, xarray and BLAS
+      versions, platform and byte order.
+    * New geoips.pydantic_models.v1.tokens.TokenManifestModel (schema_version
+      1) with load(), save() (atomic replace) and to_json() (sorted keys,
+      trailing newline, so rewrites are byte-identical). It rejects unknown
+      architecture sets, other schema versions, extra keys and tokens that are
+      empty or untokenizable.
+    * New golden_token_path(): <token dir>/<workflow>/<arch set>.json, where
+      the token dir is the workflow package repository's tests/tokens, or the
+      new GEOIPS_TOKEN_DIR setting (config test.token_dir).
+  files:
+    added:
+    - docs/source/releases/latest/1544-token-manifest.yaml
+    - geoips/pydantic_models/v1/tokens.py
+    - geoips/utils/types/architecture.py
+    - tests/unit_tests/pydantic_models/v1/test_tokens.py
+    - tests/unit_tests/utils/types/test_architecture.py
+    modified:
+    - geoips/config/config.py
+    - geoips/config/schema.py
+  related-issue:
+    number: 1544
+    repo_url: 'https://github.com/NRLMMD-GEOIPS/geoips'
+  date:
+    start: 2026-12-14
+    finish: 2026-12-14
