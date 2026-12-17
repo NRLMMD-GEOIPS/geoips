@@ -32,6 +32,7 @@ spec:
       kind: reader
       name: seviri_hrit
       arguments:
+        variables: ["B05BT"]  # OBP drops product variables (#1567)
         self_register_dataset: FULL_DISK
         self_register_source: seviri
     seviri_WV_Upper:
@@ -47,6 +48,9 @@ spec:
     output_formatter:
       kind: output_formatter
       name: unprojected_image
+      arguments:
+        x_size: 300
+        y_size: 300
       depends_on:
         - seviri_WV_Upper.algorithm
         - seviri_WV_Upper.colormapper

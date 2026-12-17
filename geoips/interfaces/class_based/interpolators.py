@@ -74,7 +74,12 @@ class BaseInterpolatorPlugin(BaseClassPlugin, abstract=True):
         kwargs["input_xarray"] = input_xarray
         kwargs.setdefault("output_xarray", xr.Dataset())
         if kwargs.get("varlist") is None:
-            kwargs["varlist"] = list(input_xarray.variables.keys())
+            # Target lat/lon come from area_def; interpolating them overwrites it.
+            kwargs["varlist"] = [
+                name
+                for name in input_xarray.variables
+                if name not in ("latitude", "longitude")
+            ]
 
         return kwargs
 

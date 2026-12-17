@@ -96,3 +96,15 @@ def test_compare_outputs_without_kwargs(tmp_path, image_checker):
     out_path, ref_path = _write_pair(tmp_path, [])
     retval = image_checker.compare_outputs(str(tmp_path / "compare"), [out_path])
     assert retval == 0
+
+
+def test_obp_kwargs_fill_product_placeholder(image_checker):
+    """Under OBP, ``<product>`` in compare_path is filled from product_name."""
+    kwargs = {"compare_path": "out/abi.<product>.clean", "product_name": "Infrared"}
+    assert image_checker._normalize_obp_kwargs(kwargs)["compare_path"] == (
+        "out/abi.Infrared.clean"
+    )
+    no_name = {"compare_path": "out/abi.<product>.clean"}
+    assert image_checker._normalize_obp_kwargs(no_name)["compare_path"] == (
+        "out/abi.<product>.clean"
+    )

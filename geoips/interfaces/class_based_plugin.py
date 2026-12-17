@@ -219,6 +219,10 @@ class BaseClassPlugin(ABC):
             (``numpy_to_dataset``, …) do not lose metadata such as
             ``source_name`` or ``start_datetime``.  Injected by
             ``_invoke``.
+        _pre_call_coords : dict or None
+            Upstream ``latitude``/``longitude`` captured before ``_pre_call``.
+            Re-attached to converter-rebuilt Datasets on the dims of a data
+            variable with matching shape. Injected by ``_invoke``.
 
         Returns
         -------
@@ -242,6 +246,15 @@ class BaseClassPlugin(ABC):
         if _obp_initiated and pre_call_attrs and hasattr(data, "attrs"):
             for k, v in pre_call_attrs.items():
                 data.attrs.setdefault(k, v)
+        pre_call_coords = kwargs.pop("_pre_call_coords", None)
+        if _obp_initiated and pre_call_coords and isinstance(data, xr.Dataset):
+            for name, coord in pre_call_coords.items():
+                like = next(
+                    (v for v in data.data_vars.values() if v.shape == coord.shape),
+                    None,
+                )
+                if name not in data.variables and like is not None:
+                    data = data.assign_coords({name: (like.dims, coord.data)})
 
         if _obp_initiated:
             data = normalize_geoips_dataset_coords(data)
@@ -530,7 +543,13 @@ class BaseClassPlugin(ABC):
         # Hooks own interface-level preprocessing and postprocessing. Some hooks
         # currently return ``(data, kwargs)`` while the contract is migrating;
         # keep both forms supported until that follow-on cleanup happens.
-        pre_call_attrs = self._capture_attrs(self._unwrap(data))
+        upstream = self._unwrap(data)
+        pre_call_attrs = self._capture_attrs(upstream)
+        pre_call_coords = {
+            name: upstream[name]
+            for name in ("latitude", "longitude")
+            if name in getattr(upstream, "variables", ())
+        }
         pre_call_result = self._pre_call(
             data, *args, _obp_initiated=_obp_initiated, **new_kwargs
         )
@@ -555,6 +574,7 @@ class BaseClassPlugin(ABC):
                 *args,
                 _obp_initiated=_obp_initiated,
                 _pre_call_attrs=pre_call_attrs,
+                _pre_call_coords=pre_call_coords,
                 **new_kwargs,
             )
             if script_mode:
@@ -602,6 +622,7 @@ class BaseClassPlugin(ABC):
             *args,
             _obp_initiated=_obp_initiated,
             _pre_call_attrs=pre_call_attrs,
+            _pre_call_coords=pre_call_coords,
             **new_kwargs,
         )
         if script_mode:

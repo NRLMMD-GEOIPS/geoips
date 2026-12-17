@@ -36,6 +36,8 @@ spec:
     reader:
       kind: reader
       name: ewsg_netcdf
+      arguments:
+        variables: ["gvar_ch4"]  # OBP drops product variables (#1567)
       depends_on: [sector]
     gvar_Infrared:
       kind: product

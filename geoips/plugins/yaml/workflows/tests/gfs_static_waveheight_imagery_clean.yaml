@@ -37,6 +37,8 @@ spec:
     reader:
       kind: reader
       name: gfs_grib
+      arguments:
+        variables: ["significant_height_of_combined_wind_waves_and_swell"]  # OBP drops product variables (#1567)
       depends_on: [sector]
     gfs_Model_WaveHeight:
       kind: product

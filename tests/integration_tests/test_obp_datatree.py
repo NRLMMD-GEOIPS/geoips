@@ -182,18 +182,41 @@ class TestRetention:
     """Retention policies affect GC behavior."""
 
     def test_keep_referenced_gcs_unreferenced_steps(self):
-        """keep_referenced marks steps as data_dropped after consumers run."""
+        """keep_referenced drops consumed steps and keeps terminal ones."""
         spec = _build_linear_spec()
         result = Workflow(spec, workflow_name="ret").call(fnames=[])
 
         read_node = result.get("read")
         algo_node = result.get("algo")
-        assert algo_node is not None
-        assert algo_node.ds is not None
-
         assert read_node is not None
+        assert algo_node is not None
+
         assert read_node.attrs.get("gc_status") == "data_dropped"
-        assert algo_node.attrs.get("gc_status") == "data_dropped"
+        assert not read_node.data_vars
+        assert read_node.attrs.get("output_token", "").startswith("dask:")
+        assert algo_node.attrs.get("gc_status") == "kept"
+        assert algo_node.attrs.get("output_token", "").startswith("dask:")
+
+    def test_nested_steps_survive_for_parent_refs(self):
+        """A nested step consumed inside its sub-workflow stays for the parent."""
+        sub = _build_linear_spec().model_dump(exclude_none=True)
+        spec = WorkflowSpecModel.model_validate(
+            {
+                "steps": {
+                    "sub": {"kind": "workflow", "depends_on": [], "spec": sub},
+                    "after": {
+                        "kind": "algorithm",
+                        "name": "single_channel",
+                        "arguments": sub["steps"]["algo"]["arguments"],
+                        "depends_on": ["sub.read"],
+                    },
+                },
+            },
+            context=CTX,
+        )
+        result = Workflow(spec, workflow_name="parent").call(fnames=[])
+        assert result["sub/read"].data_vars
+        assert result["sub/read"].attrs["gc_status"] == "kept"
 
 
 class TestInputMagicRef:

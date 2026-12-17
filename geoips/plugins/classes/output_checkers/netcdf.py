@@ -214,7 +214,7 @@ class NetcdfOutputCheckerPlugin(BaseOutputCheckerPlugin):
                 logged_messages = self.log_object_diff_values(
                     out_xobj, compare_xobj, varname, log_function=LOG.warning
                 )
-                diffout.extend([[m] for m in logged_messages])
+                diffout.extend(logged_messages)
             retval = False
 
         try:

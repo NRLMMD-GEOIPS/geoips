@@ -35,6 +35,8 @@ spec:
     reader:
       kind: reader
       name: viirs_netcdf
+      arguments:
+        variables: ["DNBRad", "M16BT"]  # OBP drops product variables (#1567)
       depends_on: [sector]
     viirs_Night_Vis_IR:
       kind: product

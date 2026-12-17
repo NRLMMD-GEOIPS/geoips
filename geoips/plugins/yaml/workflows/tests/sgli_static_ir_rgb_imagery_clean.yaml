@@ -35,6 +35,8 @@ spec:
     reader:
       kind: reader
       name: sgli_l1b_hdf5
+      arguments:
+        variables: ["SW03Ref", "VN11Ref", "VN08Ref", "solar_zenith_angle"]  # OBP drops product variables (#1567)
       depends_on: [sector]
     sgli_IR_RGB:
       kind: product
