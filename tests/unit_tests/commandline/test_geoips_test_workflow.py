@@ -15,11 +15,13 @@ import xarray as xr
 
 from geoips.commandline import geoips_test
 from geoips.commandline.commandline_interface import GeoipsCLI
-from geoips.commandline.geoips_test import failed_output_checks
+from geoips.commandline.geoips_test import failed_output_checks, run_workflow_test
 from geoips.interfaces import workflows
 from geoips.interfaces.class_based.workflow import Workflow
 from geoips.pydantic_models.v1 import tokens
 from geoips.pydantic_models.v1.tokens import TokenManifestModel
+from geoips.utils.types import tokenization
+from geoips.utils.types.tokenization import DEFAULT_TOKEN_PRECISION
 from tests.unit_tests.commandline.cli_top_level_tester import BaseCliTest
 
 
@@ -266,3 +268,26 @@ def test_failed_checks_write_nothing(token_workflow, tmp_path, monkeypatch):
     with pytest.raises(SystemExit, match="failed output checks"):
         _test_workflow(monkeypatch, token_workflow, "--token-file", out)
     assert not out.exists()
+
+
+@pytest.mark.parametrize(
+    "flag, tokens, expected",
+    [
+        (3, {"precision": 9}, 3),
+        (None, {"precision": 9}, 9),
+        (None, {"precision": None}, None),
+        (None, {}, DEFAULT_TOKEN_PRECISION),
+    ],
+)
+def test_run_workflow_test_precision(monkeypatch, flag, tokens, expected):
+    """Step tokens use the CLI flag, else test.tokens.precision, else the default."""
+    seen = []
+
+    def fake_obp(workflow_spec, filenames):
+        seen.append(tokenization._STEP_PRECISION.get())
+        return xr.DataTree()
+
+    monkeypatch.setattr(workflows, "_override_expanded_workflow", lambda wf: wf)
+    monkeypatch.setattr(geoips_test.procflows, "get_plugin", lambda name: fake_obp)
+    run_workflow_test({"name": "wf", "test": {"tokens": tokens}}, precision=flag)
+    assert seen == [expected]
