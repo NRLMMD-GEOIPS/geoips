@@ -36,6 +36,7 @@ from geoips.interfaces.class_based.sector_metadata_generators import (
 from geoips.interfaces.class_based.sector_spec_generators import (
     sector_spec_generators,
 )
+from geoips.interfaces.class_based.split_operators import split_operators
 from geoips.interfaces.class_based.title_formatters import (
     title_formatters,
 )
@@ -69,6 +70,7 @@ class_based_interfaces = [
     "sector_adjusters",
     "sector_metadata_generators",
     "sector_spec_generators",
+    "split_operators",
     "title_formatters",
     "validators",
 ]

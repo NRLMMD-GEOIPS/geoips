@@ -779,6 +779,7 @@ For example, running ``geoips tree`` returns:
             geoips describe sector-metadata-generators
             geoips describe sector-spec-generators
             geoips describe sectors
+            geoips describe split-operators
             geoips describe title-formatters
             geoips describe package
         geoips list
@@ -799,6 +800,7 @@ For example, running ``geoips tree`` returns:
             geoips list sector-metadata-generators
             geoips list sector-spec-generators
             geoips list sectors
+            geoips list split-operators
             geoips list title-formatters
             geoips list interfaces
             geoips list packages

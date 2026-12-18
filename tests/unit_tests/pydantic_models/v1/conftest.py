@@ -169,6 +169,17 @@ def valid_title_formatter_arguments():
 
 
 @pytest.fixture
+def valid_split_operator_arguments():
+    """Fixture providing valid data for SplitOperatorArgumentsModel."""
+    return {
+        "split_on": ["B08BT", "H183-1"],
+        "per_branch_overrides": {
+            "B08BT": {"algorithm.output_units": "celsius"},
+        },
+    }
+
+
+@pytest.fixture
 def valid_output_checker_arguments(file_generated_from_pytest_fixture):
     """Fixture providing valid data OutputCheckerArgumentsModel tests."""
     return {
