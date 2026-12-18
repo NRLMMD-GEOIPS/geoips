@@ -91,4 +91,23 @@ step_definition_additional_field:
   cls: WorkflowStepDefinitionModel
   loc: [steps, read_data, unexpected_field]
   err_str: "Extra inputs are not permitted"
+step_definition_split_operator_missing_name:
+  description: "Split operator step without a plugin name is rejected."
+  key: steps/read_data
+  val:
+    kind: split_operator
+    spec:
+      steps: {}
+  cls: WorkflowStepDefinitionModel
+  loc: [steps, read_data]
+  err_str: "Split Operator steps must define a plugin name."
+step_definition_split_operator_missing_spec:
+  description: "Split operator step without any steps to run per branch is rejected."
+  key: steps/read_data
+  val:
+    kind: split_operator
+    name: split_by_channel
+  cls: WorkflowStepDefinitionModel
+  loc: [steps, read_data]
+  err_str: "Split Operator steps must define an inline spec."
 
