@@ -1,0 +1,18 @@
+override_for_unknown_branch:
+  description: "Overrides are rejected for a branch that is not in split_on"
+  key: per_branch_overrides/B09BT
+  val: {}
+  cls: SplitOperatorArgumentsModel
+  err_str: "which are not in split_on"
+two_names_give_the_same_id:
+  description: "Due to input sanitization, two different branch names can result in step_id collisions."
+  key: split_on
+  val: ["H183-1", "H183_1"]
+  cls: SplitOperatorArgumentsModel
+  err_str: "would both create a branch named 'H183_1'"
+split_operator_cannot_remove_step:
+  description: "A split_operator cannot remove a step by passing null"
+  key: per_branch_overrides/B08BT/colormapper
+  val: null
+  cls: SplitOperatorArgumentsModel
+  err_str: "Steps cannot be removed."
