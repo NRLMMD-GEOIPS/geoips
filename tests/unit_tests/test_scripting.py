@@ -1,9 +1,13 @@
 # # # This source code is subject to the license referenced at
 # # # https://github.com/NRLMMD-GEOIPS.
 
-"""Unit tests for the public GeoIPS scripting helpers."""
+"""Unit tests for the public GeoIPS scripting helpers.
 
-import geoips.scripting as scripting
+TODO: This will require substantial updating with the upcoming
+accessor/scripting/invocation refactor.
+"""
+
+import geoips.utils.scripting._shared as scripting
 
 
 def test_initialize_script_tree_public_helper():
@@ -24,8 +28,9 @@ def test_initialize_script_tree_docstring_describes_plugin_calls():
 
 def test_retention_policies_public_constant():
     """Test supported retention policies are available from scripting API."""
-    assert "RETENTION_POLICIES" in scripting.__all__
-    assert scripting.RETENTION_POLICIES == (
+    import geoips.scripting
+
+    assert geoips.scripting.RETENTION_POLICIES == (
         scripting.RetentionPolicy.keep_all,
         scripting.RetentionPolicy.metadata_only,
         scripting.RetentionPolicy.current_only,
@@ -34,23 +39,17 @@ def test_retention_policies_public_constant():
 
 def test_retention_policy_enum_public():
     """Test retention policy enum is available from scripting API."""
-    assert "RetentionPolicy" in scripting.__all__
     assert scripting.RetentionPolicy.metadata_only == "metadata_only"
     assert "attrs only" in scripting.RetentionPolicy.metadata_only.__doc__
 
 
 def test_internal_validation_helper_not_public():
     """Test low-level validation helper is not part of public scripting API."""
-    assert "validate_retention_policy" not in scripting.__all__
     assert not hasattr(scripting, "validate_retention_policy")
 
 
 def test_current_data_helpers_public():
     """Test current data helpers are available from scripting API."""
-    assert "get_current_data" in scripting.__all__
-    assert "get_output_products" in scripting.__all__
-    assert "add_data_step" in scripting.__all__
-    assert "attach_plugin_result" in scripting.__all__
     assert hasattr(scripting, "get_current_data")
     assert hasattr(scripting, "get_output_products")
     assert hasattr(scripting, "add_data_step")

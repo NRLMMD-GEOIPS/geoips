@@ -6,7 +6,8 @@ import inspect
 from importlib import resources, util
 import os
 
-from geoips.utils.types.partial_lexeme import Lexeme
+from lexeme_type.lexeme import Lexeme
+
 from geoips import interfaces
 from geoips.interfaces import class_based
 
@@ -15,8 +16,8 @@ from cst_transformer import convert_single_file
 
 def get_class_name(interface_name, plugin_name):
     """Generate a class' name from its interface type and its plugin name."""
-    plugin_interface_name = Lexeme(interface_name).singular.title().replace("_", "")
-    p_name = Lexeme(plugin_name).singular.title().replace("_", "")
+    plugin_interface_name = str(Lexeme(interface_name).singular).title().replace("_", "")
+    p_name = str(Lexeme(plugin_name).singular).title().replace("_", "")
     class_name = f"{p_name}{plugin_interface_name}Plugin"
 
     return class_name
@@ -24,7 +25,7 @@ def get_class_name(interface_name, plugin_name):
 
 def get_base_class_name(interface):
     """Pass."""
-    lex = Lexeme(interface.name).singular.title().replace("_", "")
+    lex = str(Lexeme(interface.name).singular).title().replace("_", "")
     base_name = f"Base{lex}Plugin"
     # base_plugin_class = getattr(
     #     getattr(class_based, interface.name),
@@ -109,9 +110,9 @@ def create_class(module, members, plugin_base_class):
     obj_attrs["call"] = staticmethod(getattr(module, "call"))
 
     plugin_interface_name = (
-        Lexeme(obj_attrs["interface"]).singular.title().replace("_", "")
+        str(Lexeme(obj_attrs["interface"]).singular).title().replace("_", "")
     )
-    plugin_name = Lexeme(obj_attrs["name"]).singular.title().replace("_", "")
+    plugin_name = str(Lexeme(obj_attrs["name"]).singular).title().replace("_", "")
     plugin_type = f"{plugin_name}{plugin_interface_name}Plugin"
 
     # Create an object of type ``plugin_type`` with attributes from ``obj_attrs``
@@ -137,7 +138,7 @@ def module_to_class(interface, package, relpath):
     # module_name = os.path.splitext(os.path.basename(relpath))[0]
     module = load_module(package, relpath)
 
-    lex = Lexeme(interface.name).singular.title().replace("_", "")
+    lex = str(Lexeme(interface.name).singular).title().replace("_", "")
     base_name = f"Base{lex}Plugin"
 
     base_plugin_class = getattr(

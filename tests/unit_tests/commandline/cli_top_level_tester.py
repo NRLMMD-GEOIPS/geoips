@@ -16,7 +16,7 @@ from geoips.commandline.ancillary_info import alias_mapping
 from geoips.commandline.ancillary_info.test_data import test_dataset_dict
 from geoips.commandline.commandline_interface import GeoipsCLI
 from geoips.commandline.commandline_interface import main as cli_main
-from geoips.geoips_utils import is_editable
+from geoips.utils.packages import is_editable
 
 gcli = GeoipsCLI()
 

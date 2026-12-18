@@ -39,8 +39,8 @@ from pydantic._internal._model_construction import (
 
 # GeoIPS imports
 from geoips import interfaces, deprecation
-from geoips.geoips_utils import get_interface_module
 from geoips.constants import MAX_LENGTH_PRIMARY_LABEL
+from geoips.utils.packages import get_interface_module
 
 LOG = logging.getLogger(__name__)
 

@@ -26,6 +26,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 import xarray as xr
+from lexeme_type.lexeme import Lexeme
 
 from geoips.commandline.log_setup import setup_logging
 from geoips.pydantic_models.v1.workflows import (
@@ -36,13 +37,12 @@ from geoips.pydantic_models.v1.workflows import (
 )
 from geoips.errors import PluginResolutionError
 from geoips.utils.types.datatree_ditto import DataTreeDitto
-from geoips.utils.types.partial_lexeme import Lexeme
 from geoips.utils.types.yaml_plugin_callable import YamlPluginCallable
 from geoips.utils.types.tokenization import (
     compute_arguments_hash,
     compute_step_output_token,
 )
-from geoips.sector_utils.utils import get_sectors_from_yamls
+from geoips.utils.sectors.general import get_sectors_from_yamls
 
 import geoips
 

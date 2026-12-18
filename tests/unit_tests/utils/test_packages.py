@@ -1,14 +1,14 @@
 # # # This source code is subject to the license referenced at
 # # # https://github.com/NRLMMD-GEOIPS.
 
-"""Unit Tests for log output for optional dependencies found throughout geoips."""
+"""Unit Tests for package handling utilities in GeoIPS."""
 
 import logging
 import pytest
-from geoips.utils import context_managers
+from geoips.utils import packages
 
-opt_importer = context_managers.import_optional_dependencies
-importer_path = context_managers.__file__
+opt_importer = packages.import_optional_dependencies
+importer_path = packages.__file__
 
 LOG = logging.getLogger(__name__)
 

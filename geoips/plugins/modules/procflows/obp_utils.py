@@ -6,8 +6,10 @@
 # Python Standard Libraries
 from importlib import import_module
 
+# External Libraries
+from lexeme_type.lexeme import Lexeme
+
 # GeoIPS imports
-from geoips.utils.types.partial_lexeme import Lexeme
 from geoips.constants import PLUGIN_PROVIDED
 
 interface = None

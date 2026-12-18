@@ -6,7 +6,7 @@ import glob
 import os
 
 from geoips.interfaces import readers
-from geoips.scripting import (
+from geoips.utils.scripting._shared import (
     RetentionPolicy,
     add_data_step,
     get_current_data,

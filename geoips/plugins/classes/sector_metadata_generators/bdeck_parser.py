@@ -139,7 +139,7 @@ class BdeckParserSectorMetadataGeneratorPlugin(DeckSectorMetaGeneratorPlugin):
         See Also
         --------
         :ref:`api`
-            Valid fields can be found in geoips.sector_utils.utils.SECTOR_INFO_ATTRS
+            Valid fields can be found in geoips.utils.sectors.general.SECTOR_INFO_ATTRS
         """
         if allowed_aid_types is None:
             allowed_aid_types = ["BEST"]
@@ -304,7 +304,7 @@ class BdeckParserSectorMetadataGeneratorPlugin(DeckSectorMetaGeneratorPlugin):
         See Also
         --------
         :ref:`api`
-            Valid fields can be found in geoips.sector_utils.utils.SECTOR_INFO_ATTRS
+            Valid fields can be found in geoips.utils.sectors.general.SECTOR_INFO_ATTRS
         """
         parts = [part.strip() for part in line.split(",")]
         # 28 fields
@@ -435,7 +435,7 @@ class BdeckParserSectorMetadataGeneratorPlugin(DeckSectorMetaGeneratorPlugin):
             )
 
         if source_filename:
-            from geoips.geoips_utils import replace_geoips_paths
+            from geoips.utils.paths import replace_geoips_paths
 
             if isinstance(source_filename, str):
                 fields["source_filename"] = replace_geoips_paths(source_filename)

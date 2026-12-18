@@ -3,117 +3,29 @@
 
 """Helpers for OBP-style plugin calls from scripts."""
 
-from datetime import datetime, timezone
-from enum import StrEnum
+# accessor-audit: TODO this needs to be reviewed. This (at least as denoted, more may
+# be added later) is more or less the pre-workshop geoips.scripting interface, just
+# with API locations adjusted during the accessor refactor. Before v2.0.0 this is
+# anticipated to be wholly replaced with the updated accessor-based and context-aware
+# scripting interface (which will be fully reconciled with CLI-called OBP workflows).
+
 from functools import cache
 
 import xarray as xr
 
+from geoips.utils.time import safe_format_timestamp, utcnow_naive
 from geoips.utils.types.datatree_ditto import DataTreeDitto
 from geoips.utils.types.datatree_helpers import has_data_vars, to_mutable_dataset
+from geoips.utils.types.retention_policies import (
+    RetentionPolicy,
+    normalize_retention_policy,
+)
 
-
-class RetentionPolicy(StrEnum):
-    """Retention policies for OBP-style scripted plugin calls.
-
-    Use these values when initializing a script DataTree or overriding
-    retention behavior for a single scripted plugin call. Each enum member is
-    string-like, so it can be compared with or serialized as its string value,
-    but it also carries a short interactive description.
-
-    Examples
-    --------
-    >>> from geoips.scripting import RetentionPolicy, initialize_script_tree
-    >>> tree = initialize_script_tree(
-    ...     "abi_infrared_test",
-    ...     retention_policy=RetentionPolicy.metadata_only,
-    ... )
-    >>> tree = reader_plugin(
-    ...     data=tree,
-    ...     filenames=fnames,
-    ...     step_id="read_data",
-    ... )
-
-    String values such as ``"metadata_only"`` are also accepted for
-    configuration-driven scripts.
-    """
-
-    def __new__(cls, value, description):
-        """Create a string-like retention policy with a description."""
-        obj = str.__new__(cls, value)
-        obj._value_ = value
-        obj.description = description
-        return obj
-
-    @property
-    def __doc__(self):
-        """Return the policy description for interactive help."""
-        return self.description
-
-    keep_all = (
-        "keep_all",
-        "Keep every plugin result intact. Useful for debugging, exploratory "
-        "scripts, notebooks, and tests where intermediate data should remain "
-        "available for inspection.",
-    )
-    metadata_only = (
-        "metadata_only",
-        "Keep the current plugin result intact, but reduce older results to "
-        "attrs only. Useful for preserving provenance while reducing memory "
-        "used by previous datasets.",
-    )
-    current_only = (
-        "current_only",
-        "Keep only the current plugin result and discard older step nodes. "
-        "Useful for memory-sensitive processing where only the latest data "
-        "product is needed.",
-    )
-
-
+# ---- START old geoips/scripting.py ---- #
 SCRIPT_EXECUTION_MODE = "script"
-RETENTION_POLICIES = tuple(RetentionPolicy)
 _RESERVED_ROOT_ATTRS = frozenset(
     ("execution_mode", "retention_policy", "start_time", "end_time")
 )
-
-
-def normalize_retention_policy(retention_policy):
-    """Return a canonical retention policy from a string or RetentionPolicy.
-
-    This internal helper lets user-facing functions accept either
-    ``RetentionPolicy.metadata_only`` style values or equivalent string values
-    such as ``"metadata_only"``.
-    """
-    try:
-        return RetentionPolicy(retention_policy)
-    except ValueError as resp:
-        valid_policies = ", ".join(policy.value for policy in RETENTION_POLICIES)
-        raise ValueError(
-            f"Invalid retention policy {retention_policy!r}. "
-            f"Expected one of: {valid_policies}."
-        ) from resp
-
-
-def validate_retention_policy(retention_policy):
-    """Validate a script DataTree retention policy."""
-    normalize_retention_policy(retention_policy)
-
-
-def _utc_now():
-    """Return the current UTC datetime."""
-    return datetime.now(timezone.utc)
-
-
-def _format_timestamp(timestamp, field_name):
-    """Return an ISO-formatted timestamp string from a datetime or None."""
-    if timestamp is None:
-        return None
-    if not isinstance(timestamp, datetime):
-        raise TypeError(
-            f"{field_name} must be a datetime.datetime instance or None. "
-            f"Got {type(timestamp).__module__}.{type(timestamp).__name__}."
-        )
-    return timestamp.isoformat()
 
 
 def is_script_tree(tree):
@@ -130,7 +42,7 @@ def plugin_kind(plugin):
     Uses the plugin's ``interface`` attribute (e.g. ``"filename_formatters"``)
     and returns its singular form (e.g. ``"filename_formatter"``).
     """
-    from geoips.utils.types.partial_lexeme import Lexeme
+    from lexeme_type.lexeme import Lexeme
 
     return str(Lexeme(plugin.interface).singular)
 
@@ -155,7 +67,7 @@ def _valid_script_plugin_kinds():
     plus the special ``manual`` kind for user-created script data.
     """
     from geoips import interfaces
-    from geoips.utils.types.partial_lexeme import Lexeme
+    from lexeme_type.lexeme import Lexeme
 
     interface_names = [
         name
@@ -236,6 +148,11 @@ def initialize_script_tree(name, retention_policy, **attrs):
     ...     filenames=fnames,
     ...     step_id="read_data",
     ... )
+
+    Notes
+    -----
+    TODO: This function is anticipated to be replaced by a context-enabling class in
+    the upcoming accessor/scripting/invocation refactor.
     """
     retention_policy = normalize_retention_policy(retention_policy)
 
@@ -252,7 +169,7 @@ def initialize_script_tree(name, retention_policy, **attrs):
         {
             "execution_mode": SCRIPT_EXECUTION_MODE,
             "retention_policy": retention_policy.value,
-            "start_time": _utc_now().isoformat(),
+            "start_time": utcnow_naive().isoformat(),
             "end_time": None,
             **attrs,
         }
@@ -342,6 +259,10 @@ def get_output_products(tree, step_id=None):
     >>> output_products = get_output_products(tree)
     >>> output_products
     ["/path/to/output.png"]
+
+    Notes
+    -----
+    TODO: This function is anticipated to be replaced in the accessor refactor.
     """
     _require_script_tree(tree)
 
@@ -639,10 +560,10 @@ def attach_plugin_result(
         step_start_time = start_time
         step_end_time = end_time
     else:
-        step_start_time = start_time or _utc_now()
-        step_end_time = end_time or _utc_now()
-    step_start_time = _format_timestamp(step_start_time, "start_time")
-    step_end_time = _format_timestamp(step_end_time, "end_time")
+        step_start_time = start_time or utcnow_naive()
+        step_end_time = end_time or utcnow_naive()
+    step_start_time = safe_format_timestamp(step_start_time, "start_time")
+    step_end_time = safe_format_timestamp(step_end_time, "end_time")
 
     node = _normalize_script_step_result(step_data, step_name)
     tree[step_name] = node
@@ -686,6 +607,9 @@ def attach_script_result(
         plugin_kind=plugin_kind(plugin),
         plugin_name=plugin.name,
         start_time=step_start_time,
-        end_time=_utc_now(),
+        end_time=utcnow_naive(),
         retention_policy=retention_policy,
     )
+
+
+# ---- END old geoips/scripting.py ---- #

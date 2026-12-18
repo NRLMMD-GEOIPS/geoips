@@ -6,13 +6,28 @@
 If an individual filename format has a method named
 ``"<filename_formatter>_remove_duplicates"``
 defined, use that method to remove duplicates for the given current filename.
+
+Contents moved in v2.0.0 to geoips.utils.paths as; this file remains, but deprecated,
+for backwards compatibility.
 """
 
-import logging
+from typing_extensions import deprecated
 
-LOG = logging.getLogger(__name__)
+from geoips import deprecation
+import geoips.utils.paths
 
 
+@deprecation.deprecate_callable()
+@deprecated(
+    """
+    Component: data_manipulations Utilities
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
+    Replacement: Import from geoips.utils.paths instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=None,
+)
 def remove_duplicates(fnames, remove_files=False):
     """Remove duplicate files from all filenames included in dict fnames.
 
@@ -33,37 +48,18 @@ def remove_duplicates(fnames, remove_files=False):
     saved_files : list
         List of files that were not removed.
     """
-    removed_files = []
-    saved_files = []
-    from geoips.interfaces import filename_formatters
-    from importlib import import_module
+    return geoips.utils.paths.remove_duplicates(
+        fnames=fnames, remove_files=remove_files
+    )
 
-    for fname in fnames:
-        if "filename_formatter" not in fnames[fname]:
-            LOG.info("SKIPPING %s, no filename_formatter defined", fname)
-            saved_files += [fname]
-            continue
-        filename_formatter = fnames[fname]["filename_formatter"]
-        fname_fmt_plugin = filename_formatters.get_plugin(
-            fnames[fname]["filename_formatter"]
-        )
-        if hasattr(
-            import_module(fname_fmt_plugin.__module__),
-            f"{filename_formatter}_remove_duplicates",
-        ):
-            fnamer_remove_dups = getattr(
-                import_module(fname_fmt_plugin.__module__),
-                f"{filename_formatter}_remove_duplicates",
-            )
-            curr_removed_files, curr_saved_files = fnamer_remove_dups(
-                fname, remove_files=remove_files
-            )
-            removed_files += curr_removed_files
-            saved_files += curr_saved_files
-        else:
-            LOG.warning(
-                "SKIPPING DUPLICATE REMOVAL no "
-                f"{filename_formatter}_remove_duplicates defined"
-            )
 
-    return removed_files, saved_files
+deprecation.deprecate_module(
+    """
+    Component: filenames Utilities
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
+    Replacement: Use geoips.utils.paths instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    __name__,
+)

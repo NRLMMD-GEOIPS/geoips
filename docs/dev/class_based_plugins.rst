@@ -152,7 +152,7 @@ Module-Based ``single_channel`` Algorithm Plugin
             (True) or not (False)
 
                * If True, returned data will have solar zenith correction applied
-               (see data_manipulations.corrections.apply_solar_zenith_correction)
+               (see utils.corrections.apply_solar_zenith_correction)
                * If False, returned data will not be modified based on solar zenith
                angle
       satellite_zenith_angle_cutoff : float, default=None
@@ -194,8 +194,8 @@ Module-Based ``single_channel`` Algorithm Plugin
       # day zenith angles are less than 90
       # night zenith angles are greater than 90
       if max_day_zen and len(arrays) >= 2:
-         from geoips.data_manipulations.info import percent_unmasked
-         from geoips.data_manipulations.corrections import mask_night
+         from geoips.utils.numeric import percent_unmasked
+         from geoips.utils.corrections import mask_night
 
          sun_zenith = arrays[1]
          LOG.info("Percent unmasked day/night %s", percent_unmasked(data))
@@ -206,8 +206,8 @@ Module-Based ``single_channel`` Algorithm Plugin
       # day zenith angles are less than 90
       # night zenith angles are greater than 90
       if mask_day and min_night_zen and len(arrays) >= 2:
-         from geoips.data_manipulations.info import percent_unmasked
-         from geoips.data_manipulations.corrections import mask_day
+         from geoips.utils.numeric import percent_unmasked
+         from geoips.utils.corrections import mask_day
 
          sun_zenith = arrays[1]
          LOG.info("Percent unmasked day/night %s", percent_unmasked(data))
@@ -215,8 +215,8 @@ Module-Based ``single_channel`` Algorithm Plugin
          LOG.info("Percent unmasked night only %s", percent_unmasked(data))
 
       if satellite_zenith_angle_cutoff is not None and len(arrays) >= 2:
-         from geoips.data_manipulations.info import percent_unmasked
-         from geoips.data_manipulations.corrections import apply_satellite_zenith_cutoff
+         from geoips.utils.numeric import percent_unmasked
+         from geoips.utils.corrections import apply_satellite_zenith_cutoff
 
          sat_zenith = arrays[-1]
          data = apply_satellite_zenith_cutoff(
@@ -228,26 +228,26 @@ Module-Based ``single_channel`` Algorithm Plugin
 
       if sun_zen_correction and len(arrays) >= 2:
          sun_zenith = arrays[1]
-         from geoips.data_manipulations.corrections import apply_solar_zenith_correction
+         from geoips.utils.corrections import apply_solar_zenith_correction
 
          data = apply_solar_zenith_correction(data, sun_zenith)
 
       if gamma_list is not None:
-         from geoips.data_manipulations.corrections import apply_gamma
+         from geoips.utils.corrections import apply_gamma
 
          for gamma in gamma_list:
                data = apply_gamma(data, gamma)
 
       if scale_factor is not None:
-         from geoips.data_manipulations.corrections import apply_scale_factor
+         from geoips.utils.corrections import apply_scale_factor
 
          data = apply_scale_factor(data, scale_factor)
 
-      from geoips.data_manipulations.conversions import unit_conversion
+      from geoips.utils.units import unit_conversion
 
       data = unit_conversion(data, input_units, output_units)
 
-      from geoips.data_manipulations.corrections import apply_data_range
+      from geoips.utils.corrections import apply_data_range
 
       data = apply_data_range(
          data,
@@ -369,7 +369,7 @@ Class-Based ``single_channel`` Algorithm Plugin
                (True) or not (False)
 
                   * If True, returned data will have solar zenith correction applied
-                     (see data_manipulations.corrections.apply_solar_zenith_correction)
+                     (see utils.corrections.apply_solar_zenith_correction)
                   * If False, returned data will not be modified based on solar zenith
                      angle
          satellite_zenith_angle_cutoff : float, default=None
@@ -411,8 +411,8 @@ Class-Based ``single_channel`` Algorithm Plugin
          # day zenith angles are less than 90
          # night zenith angles are greater than 90
          if max_day_zen and len(arrays) >= 2:
-               from geoips.data_manipulations.info import percent_unmasked
-               from geoips.data_manipulations.corrections import mask_night
+               from geoips.utils.numeric import percent_unmasked
+               from geoips.utils.corrections import mask_night
 
                sun_zenith = arrays[1]
                LOG.info("Percent unmasked day/night %s", percent_unmasked(data))
@@ -423,8 +423,8 @@ Class-Based ``single_channel`` Algorithm Plugin
          # day zenith angles are less than 90
          # night zenith angles are greater than 90
          if mask_day and min_night_zen and len(arrays) >= 2:
-               from geoips.data_manipulations.info import percent_unmasked
-               from geoips.data_manipulations.corrections import mask_day
+               from geoips.utils.numeric import percent_unmasked
+               from geoips.utils.corrections import mask_day
 
                sun_zenith = arrays[1]
                LOG.info("Percent unmasked day/night %s", percent_unmasked(data))
@@ -432,8 +432,8 @@ Class-Based ``single_channel`` Algorithm Plugin
                LOG.info("Percent unmasked night only %s", percent_unmasked(data))
 
          if satellite_zenith_angle_cutoff is not None and len(arrays) >= 2:
-               from geoips.data_manipulations.info import percent_unmasked
-               from geoips.data_manipulations.corrections import (
+               from geoips.utils.numeric import percent_unmasked
+               from geoips.utils.corrections import (
                   apply_satellite_zenith_cutoff,
                )
 
@@ -447,28 +447,28 @@ Class-Based ``single_channel`` Algorithm Plugin
 
          if sun_zen_correction and len(arrays) >= 2:
                sun_zenith = arrays[1]
-               from geoips.data_manipulations.corrections import (
+               from geoips.utils.corrections import (
                   apply_solar_zenith_correction,
                )
 
                data = apply_solar_zenith_correction(data, sun_zenith)
 
          if gamma_list is not None:
-               from geoips.data_manipulations.corrections import apply_gamma
+               from geoips.utils.corrections import apply_gamma
 
                for gamma in gamma_list:
                   data = apply_gamma(data, gamma)
 
          if scale_factor is not None:
-               from geoips.data_manipulations.corrections import apply_scale_factor
+               from geoips.utils.corrections import apply_scale_factor
 
                data = apply_scale_factor(data, scale_factor)
 
-         from geoips.data_manipulations.conversions import unit_conversion
+         from geoips.utils.units import unit_conversion
 
          data = unit_conversion(data, input_units, output_units)
 
-         from geoips.data_manipulations.corrections import apply_data_range
+         from geoips.utils.corrections import apply_data_range
 
          data = apply_data_range(
                data,

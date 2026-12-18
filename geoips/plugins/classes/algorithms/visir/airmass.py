@@ -50,14 +50,14 @@ class AirmassAlgorithmPlugin(BaseAlgorithmPlugin):
         bt09 = xobj["B09BT"].to_masked_array()  # 10.8 um TBs, B09 SEVIRI
 
         # Convert TB from Kevin to Celsius
-        from geoips.data_manipulations.conversions import unit_conversion
+        from geoips.utils.units import unit_conversion
 
         bt05 = unit_conversion(bt05, input_units="Kelvin", output_units="celsius")
         bt06 = unit_conversion(bt06, input_units="Kelvin", output_units="celsius")
         bt08 = unit_conversion(bt08, input_units="Kelvin", output_units="celsius")
         bt09 = unit_conversion(bt09, input_units="Kelvin", output_units="celsius")
 
-        from geoips.data_manipulations.corrections import apply_data_range, apply_gamma
+        from geoips.utils.corrections import apply_data_range, apply_gamma
 
         data_range = [-25, 0]
         red = apply_data_range(
@@ -99,7 +99,7 @@ class AirmassAlgorithmPlugin(BaseAlgorithmPlugin):
         blu = apply_gamma(blu, 1.0)
         blu = apply_gamma(blu, 1.0)
 
-        from geoips.image_utils.mpl_utils import (
+        from geoips.utils.images.matplotlib import (
             alpha_from_masked_arrays,
             rgba_from_arrays,
         )

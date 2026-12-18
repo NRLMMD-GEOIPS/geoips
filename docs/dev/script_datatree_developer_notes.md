@@ -1,5 +1,10 @@
 # Script DataTree Developer Notes
 
+:::{important}
+This document is at least partially out-of-date, given ongoing refactors
+during the full implementation of OBP and DataTree-native plugins.
+:::
+
 This document describes how to extend the script DataTree helpers used by
 OBP-style plugin calls in scripts.
 

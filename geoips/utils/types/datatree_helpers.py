@@ -5,7 +5,7 @@
 
 These helpers previously lived as duplicated methods on plugin base classes
 (``BaseClassPlugin._to_mutable_dataset``) and inside
-``geoips.utils.types.script_datatree``. They have one home now so the
+``geoips.utils.scripting``. They have one home now so the
 interface-level plugin classes (algorithms, coverage_checkers,
 filename_formatters) can share a single implementation without reaching back
 into the base plugin class or the scripting module.

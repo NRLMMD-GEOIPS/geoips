@@ -62,16 +62,16 @@ class ImageryAnnotatedOutputFormatterPlugin(BaseOutputFormatterPlugin):
             plot_data = xarray_obj[var_name].to_masked_array()
         else:
             plot_data = xarray_obj[product_name].to_masked_array()
-        from geoips.image_utils.mpl_utils import create_figure_and_main_ax_and_mapobj
-        from geoips.image_utils.colormap_utils import set_matplotlib_colors_standard
-        from geoips.image_utils.mpl_utils import (
+        from geoips.utils.images.matplotlib import create_figure_and_main_ax_and_mapobj
+        from geoips.utils.images.colormaps import set_matplotlib_colors_standard
+        from geoips.utils.images.matplotlib import (
             plot_image,
             save_image,
             plot_overlays,
             create_colorbar,
             hist_cmap,
         )
-        from geoips.image_utils.mpl_utils import (
+        from geoips.utils.images.matplotlib import (
             get_title_string_from_objects,
             set_title,
         )

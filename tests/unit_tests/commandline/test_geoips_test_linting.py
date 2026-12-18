@@ -8,7 +8,7 @@ See geoips/commandline/ancillary_info/cmd_instructions.yaml for more information
 
 import pytest
 
-from geoips.geoips_utils import is_editable
+from geoips.utils.packages import is_editable
 from tests.unit_tests.commandline.cli_top_level_tester import BaseCliTest
 
 

@@ -78,15 +78,15 @@ class NightViAlgorithmPlugin(BaseAlgorithmPlugin):
         else:
             val_max = 0.5 * val_max  # no moonlight/other light source
 
-        from geoips.data_manipulations.info import percent_unmasked
-        from geoips.data_manipulations.corrections import mask_day
+        from geoips.utils.numeric import percent_unmasked
+        from geoips.utils.corrections import mask_day
 
         # apply the day_mask to mask daytime obs.
         dnb_data = mask_day(dnb_data, sun_zenith, max_night_zen)
         LOG.info("Percent unmasked night only %s", percent_unmasked(dnb_data))
 
         # apply data range correction and normalization (output range: 0-1)
-        from geoips.data_manipulations.corrections import apply_data_range
+        from geoips.utils.corrections import apply_data_range
 
         dnb_data = apply_data_range(
             dnb_data,
@@ -98,12 +98,12 @@ class NightViAlgorithmPlugin(BaseAlgorithmPlugin):
             inverse=False,
         )
 
-        from geoips.data_manipulations.corrections import apply_gamma
+        from geoips.utils.corrections import apply_gamma
 
         for gamma in gamma_list:
             dnb_data = apply_gamma(dnb_data, gamma)
 
-        from geoips.data_manipulations.corrections import apply_scale_factor
+        from geoips.utils.corrections import apply_scale_factor
 
         dnb_data = apply_scale_factor(dnb_data, scale_factor)
 

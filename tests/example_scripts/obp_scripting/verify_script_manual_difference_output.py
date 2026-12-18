@@ -16,7 +16,7 @@ from geoips.interfaces import (
     readers,
     sectors,
 )
-from geoips.scripting import (
+from geoips.utils.scripting._shared import (
     RetentionPolicy,
     add_data_step,
     attach_plugin_result,

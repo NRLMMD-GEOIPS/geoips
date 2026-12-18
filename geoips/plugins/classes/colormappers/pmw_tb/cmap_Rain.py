@@ -71,7 +71,7 @@ class PmwRainColormapperPlugin(BaseColormapperPlugin):
         mpl_tick_labels = None
         mpl_boundaries = None
 
-        # from geoips.image_utils.mpl_utils import create_colorbar
+        # from geoips.utils.images.matplotlib import create_colorbar
         # only create colorbar for final imagery
         # cbar = create_colorbar(fig, mpl_cmap, mpl_norm, ticks, cbar_label=cbar_label)
         mpl_colors_info = {

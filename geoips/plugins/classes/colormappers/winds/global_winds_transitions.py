@@ -37,7 +37,7 @@ class GlobalWindsTransitionColormapperPlugin(BaseColormapperPlugin):
             Dictionary of matplotlib plotting parameters, to ensure consistent
             image output
         """
-        from geoips.image_utils.colormap_utils import create_linear_segmented_colormap
+        from geoips.utils.images.colormaps import create_linear_segmented_colormap
 
         min_wind_speed = data_range[0]
         max_wind_speed = data_range[1]

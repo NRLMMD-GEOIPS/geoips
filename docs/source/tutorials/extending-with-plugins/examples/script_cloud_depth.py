@@ -10,12 +10,16 @@ It uses the :mod:`geoips.scripting` DataTree API with *synthetic* input data (th
 It is executed
 by ``tests/unit_tests/docs/test_tutorial_examples.py``
 so the tutorial code stays runnable.
+
+**Note: This document is at least partially out-of-date, given ongoing refactors
+during the full implementation of OBP and DataTree-native plugins.
+:::
 """
 
 import numpy as np
 import xarray as xr
 
-from geoips.scripting import (
+from geoips.utils.scripting._shared import (
     RetentionPolicy,
     add_data_step,
     get_current_data,

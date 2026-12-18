@@ -11,7 +11,7 @@ from importlib import resources
 from os.path import basename
 import pytest
 
-from geoips.geoips_utils import is_editable
+from geoips.utils.packages import is_editable
 
 from tests.unit_tests.commandline.cli_top_level_tester import BaseCliTest
 

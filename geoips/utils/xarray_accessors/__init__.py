@@ -3,6 +3,8 @@
 
 """Geoips xarray accessors init file."""
 
-from .dataarray import GeoipsDataArrayAccessor  # noqa: F401
-from .dataset import GeoipsDatasetAccessor  # noqa: F401
-from .datatree import GeoipsDataTreeAccessor  # noqa: F401
+from .dataarray import GeoipsDataArrayAccessor
+from .dataset import GeoipsDatasetAccessor
+from .datatree import GeoipsDataTreeAccessor
+
+__all__ = ["GeoipsDataArrayAccessor", "GeoipsDatasetAccessor", "GeoipsDataTreeAccessor"]

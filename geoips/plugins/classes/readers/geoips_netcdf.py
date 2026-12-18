@@ -79,8 +79,8 @@ class GeoipsNetcdfReaderPlugin(BaseReaderPlugin):
 
         return xarray_objs
 
-    # This is a static method as geoips.xarray_utils.data:get_vis_ir_bg references this
-    # fu
+    # This is a static method as geoips.utils.sectors.backgrounds:get_vis_ir_bg
+    # references this fu
     @staticmethod
     def read_xarray_netcdf(ncdf_fname):
         """Read NetCDF file written out using the xarray python package."""

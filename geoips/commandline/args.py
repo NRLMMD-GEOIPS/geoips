@@ -739,7 +739,7 @@ def add_args(parser, arglist=None, legacy=False):
             default=None,
             help="""If --gridline_annotator is passed, the specific gridline
                     params will be located in
-                    geoips*.image_utils.plotting_params.gridlines.gridline_annotator,
+                    geoips*.utils.images.plotting_params.gridlines.gridline_annotator,
                     The gridline_annotator string should be the base gridline name
                     (no .yaml)""",
         )

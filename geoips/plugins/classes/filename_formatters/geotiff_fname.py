@@ -43,7 +43,7 @@ class GeotiffFnameFilenameFormatterPlugin(BaseFilenameFormatterPlugin):
         output type of "tif".
         """
         from geoips.interfaces import filename_formatters
-        from geoips.sector_utils.utils import is_sector_type
+        from geoips.utils.sectors.general import is_sector_type
 
         if is_sector_type(area_def, "tc"):
             fname_fmt_plugin = filename_formatters.get_plugin("tc_fname")

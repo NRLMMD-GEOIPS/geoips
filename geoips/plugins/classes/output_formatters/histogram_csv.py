@@ -42,7 +42,7 @@ class HistogramCsvOutputFormatterPlugin(BaseOutputFormatterPlugin):
 
         prod_xarray = xarray.Dataset()
 
-        from geoips.geoips_utils import copy_standard_metadata
+        from geoips.utils.metadata import copy_standard_metadata
         from geoips.filenames.base_paths import make_dirs
         from os.path import dirname
 

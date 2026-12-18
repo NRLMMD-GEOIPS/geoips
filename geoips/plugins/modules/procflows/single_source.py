@@ -7,19 +7,21 @@ from os import getenv, getpid
 from os.path import basename, exists
 import logging
 from datetime import timedelta
-import inspect
 import xarray
 
 # Internal utilities
 from geoips.errors import PluginError
 from geoips.errors import OutputFormatterDatelineError
 from geoips.errors import OutputFormatterInvalidProjectionError
-from geoips.filenames.duplicate_files import remove_duplicates
-from geoips.geoips_utils import copy_standard_metadata, output_process_times
+from geoips.utils.metadata import copy_standard_metadata
+from geoips.utils.time import output_process_times
+from geoips.utils.paths import remove_duplicates, replace_geoips_paths
 from geoips.utils.memusg.memusg_tracker import PidLog
+from geoips.utils.signatures import (
+    _legacy_remove_unsupported_kwargs as remove_unsupported_kwargs,
+)
 from geoips.xarray_utils.data import sector_xarrays
-from geoips.sector_utils.utils import filter_area_defs_actual_time, is_dynamic_sector
-from geoips.geoips_utils import replace_geoips_paths
+from geoips.utils.sectors.general import filter_area_defs_actual_time, is_dynamic_sector
 
 # Old interfaces (YAML, not updated to classes yet!)
 from geoips.dev.product import (
@@ -824,17 +826,6 @@ def select_variables_to_interp(
     return interp_args, interp_xarray
 
 
-def remove_unsupported_kwargs(module, requested_kwargs):
-    """Remove unsupported keyword arguments."""
-    module_args = set(inspect.signature(module).parameters.keys())
-    unsupported = list(set(requested_kwargs.keys()).difference(module_args))
-    if "kwargs" not in module_args:
-        for key in unsupported:
-            LOG.warning("REMOVING UNSUPPORTED %s key %s", module, key)
-            requested_kwargs.pop(key)
-    return requested_kwargs
-
-
 def add_filename_extra_field(xarray_obj, field_name, field_value):
     """Add filename extra field."""
     if "filename_extra_fields" not in xarray_obj.attrs:
@@ -1059,7 +1050,7 @@ def pad_area_definition(
     area_def, source_name=None, force_pad=False, x_scale_factor=1.5, y_scale_factor=1.5
 ):
     """Pad area definition."""
-    from geoips.sector_utils.utils import is_sector_type
+    from geoips.utils.sectors.general import is_sector_type
 
     # Always pad TC sectors, and if "force_pad=True" is passed into the function
     if is_sector_type(area_def, "tc") or force_pad:
@@ -1098,7 +1089,7 @@ def pad_area_definition(
             pixel_width=area_def.pixel_size_x,
             pixel_height=area_def.pixel_size_y,
         )
-        from geoips.sector_utils.utils import copy_sector_info
+        from geoips.utils.sectors.general import copy_sector_info
 
         pad_area_def = copy_sector_info(area_def, pad_area_def)
     else:
@@ -1409,12 +1400,12 @@ def get_area_defs_from_command_line_args(
     command_line_args, xobjs, variables=None, filter_time=True
 ):
     """Get area def from command line args."""
-    from geoips.sector_utils.utils import (
+    from geoips.utils.sectors.general import (
         get_static_area_defs_for_xarray,
         get_tc_area_defs_for_xarray,
     )
-    from geoips.sector_utils.utils import get_trackfile_area_defs
-    from geoips.sector_utils.utils import filter_area_defs_actual_time
+    from geoips.utils.sectors.general import get_trackfile_area_defs
+    from geoips.utils.sectors.general import filter_area_defs_actual_time
 
     sector_list = None
     tcdb_sector_list = None

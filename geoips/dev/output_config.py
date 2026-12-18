@@ -17,7 +17,7 @@ from geoips.interfaces import products
 from geoips.interfaces import colormappers
 from geoips.interfaces import feature_annotators
 from geoips.interfaces import gridline_annotators
-from geoips.image_utils.maps import compute_lon_extent
+from geoips.utils.images.maps import compute_lon_extent
 
 LOG = logging.getLogger(__name__)
 

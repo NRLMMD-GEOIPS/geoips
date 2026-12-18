@@ -1,18 +1,29 @@
 # # # This source code is subject to the license referenced at
 # # # https://github.com/NRLMMD-GEOIPS.
 
-"""Routines for converting between units."""
+"""Routines for converting between units.
 
-# Python Standard Libraries
-import logging
+Renamed in v2.0.0 to geoips.utils.units; this file remains, but deprecated, for
+backwards compatibility.
+"""
 
-# Installed Libraries
+from typing_extensions import deprecated
 
-KtoC_conversion = -273.15
+from geoips import deprecation
+import geoips.utils.units
 
-LOG = logging.getLogger(__name__)
 
-
+@deprecation.deprecate_callable()
+@deprecated(
+    """
+    Component: data_manipulations Utilities
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
+    Replacement: Import from geoips.utils.units instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=None,
+)
 def unit_conversion(data_array, input_units=None, output_units=None):
     """Convert array in units 'input_units' to units 'output_units'.
 
@@ -31,25 +42,18 @@ def unit_conversion(data_array, input_units=None, output_units=None):
         Return numpy.ma.MaskedArray, with units converted
         from 'input_units' to 'output_units'
     """
-    if input_units and output_units and input_units != output_units:
-        from geoips.data_manipulations.corrections import apply_offset
+    return geoips.utils.units.unit_conversion(
+        data_array=data_array, input_units=input_units, output_units=output_units
+    )
 
-        valid_units = ["Kelvin", "celsius", "kts", "m s-1"]
-        if input_units not in valid_units:
-            raise ValueError(f"Input units must be one of {valid_units}")
-        if output_units not in valid_units:
-            raise ValueError(f"Output units must be one of {valid_units}")
 
-        if input_units == "Kelvin" and output_units == "celsius":
-            data_array = apply_offset(data_array, KtoC_conversion)
-
-        if input_units == "celsius" and output_units == "Kelvin":
-            data_array = apply_offset(data_array, -KtoC_conversion)
-
-        if input_units == "m s-1" and output_units == "kts":
-            data_array *= 1.94384
-
-        if input_units == "kts" and output_units == "m s-1":
-            data_array *= 0.514444
-
-    return data_array
+deprecation.deprecate_module(
+    """
+    Component: data_manipulations Utilities
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
+    Replacement: Use geoips.utils.units instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    __name__,
+)

@@ -40,7 +40,7 @@ import xarray as xr
 from geoips import interfaces
 from geoips.utils.types.datatree_ditto import DataTreeDitto
 from geoips.utils.types.obp_conduits import OBP_CONDUITS
-from geoips.utils.types.script_datatree import (
+from geoips.utils.scripting._shared import (
     attach_script_result,
     is_script_tree,
     script_call_data,

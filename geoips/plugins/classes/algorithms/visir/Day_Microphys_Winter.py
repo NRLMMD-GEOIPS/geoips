@@ -49,12 +49,12 @@ class DayMicrophysWinterAlgorithmPlugin(BaseAlgorithmPlugin):
         bt02 = xobj["B02Ref"].to_masked_array()  # 0.86 um reflectance, B02 SEVIRI
 
         # Convert TB from Kevin to Celsius
-        from geoips.data_manipulations.conversions import unit_conversion
+        from geoips.utils.units import unit_conversion
 
         bt04 = unit_conversion(bt04, input_units="Kelvin", output_units="celsius")
         bt09 = unit_conversion(bt09, input_units="Kelvin", output_units="celsius")
 
-        from geoips.data_manipulations.corrections import apply_data_range, apply_gamma
+        from geoips.utils.corrections import apply_data_range, apply_gamma
 
         data_range = [0, 1]
         red = apply_data_range(
@@ -98,7 +98,7 @@ class DayMicrophysWinterAlgorithmPlugin(BaseAlgorithmPlugin):
         blu = apply_gamma(blu, 1.0)
         blu = apply_gamma(blu, 1.0)
 
-        from geoips.image_utils.mpl_utils import (
+        from geoips.utils.images.matplotlib import (
             alpha_from_masked_arrays,
             rgba_from_arrays,
         )

@@ -100,11 +100,11 @@ class WindbarbAlgorithmPlugin(BaseAlgorithmPlugin):
         else:
             rain_flag = np.zeros(arrays[1].shape)
 
-        from geoips.data_manipulations.conversions import unit_conversion
+        from geoips.utils.units import unit_conversion
 
         spd = unit_conversion(spd, input_units, output_units)
 
-        from geoips.data_manipulations.corrections import apply_data_range
+        from geoips.utils.corrections import apply_data_range
 
         spd = apply_data_range(
             spd,

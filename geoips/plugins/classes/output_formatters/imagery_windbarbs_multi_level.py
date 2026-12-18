@@ -9,13 +9,13 @@ from geoips.interfaces.class_based.output_formatters import (
 
 import logging
 
-from geoips.image_utils.mpl_utils import (
+from geoips.utils.images.matplotlib import (
     create_figure_and_main_ax_and_mapobj,
     save_image,
 )
-from geoips.image_utils.colormap_utils import set_matplotlib_colors_standard
-from geoips.image_utils.mpl_utils import plot_image, plot_overlays, create_colorbar
-from geoips.image_utils.mpl_utils import get_title_string_from_objects, set_title
+from geoips.utils.images.colormaps import set_matplotlib_colors_standard
+from geoips.utils.images.matplotlib import plot_image, plot_overlays, create_colorbar
+from geoips.utils.images.matplotlib import get_title_string_from_objects, set_title
 
 LOG = logging.getLogger(__name__)
 

@@ -55,7 +55,7 @@ class TcSectorFileParserSectorMetadataGeneratorPlugin(
         See Also
         --------
         :ref:`api`
-            Valid fields can be found in geoips.sector_utils.utils.SECTOR_INFO_ATTRS
+            Valid fields can be found in geoips.utils.sectors.general.SECTOR_INFO_ATTRS
         """
         # These flat text sectorfiles contain all storms -
         # no overall final_storm_name or tc_year
@@ -95,7 +95,7 @@ class TcSectorFileParserSectorMetadataGeneratorPlugin(
         See Also
         --------
         :ref:`api`
-            Valid fields can be found in geoips.sector_utils.utils.SECTOR_INFO_ATTRS
+            Valid fields can be found in geoips.utils.sectors.general.SECTOR_INFO_ATTRS
         """
         from datetime import datetime
 

@@ -18,7 +18,7 @@ import xarray as xr
 from geoips import deprecation
 from geoips.filenames.base_paths import make_dirs
 from geoips.errors import BoundaryIOError
-from geoips.geoips_utils import replace_geoips_paths
+from geoips.utils.paths import replace_geoips_paths
 from geoips.interfaces.class_based_plugin import BaseClassPlugin
 from geoips.interfaces.base import BaseClassInterface
 from geoips.utils.types.family_conversions import OUTPUT_FORMATTER_FAMILY_CONVERSIONS
@@ -314,7 +314,7 @@ class WindbarbOutputFormatterPlugin(BaseOutputFormatterPlugin, abstract=True):
         list of str
             Full paths to all resulting output files.
         """
-        from geoips.image_utils.mpl_utils import (
+        from geoips.utils.images.matplotlib import (
             create_figure_and_main_ax_and_mapobj,
             save_image,
         )

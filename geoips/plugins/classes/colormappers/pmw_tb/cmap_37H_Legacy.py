@@ -41,7 +41,7 @@ class Pmw37HLegacyColormapperPlugin(BaseColormapperPlugin):
             raise ("Legacy 37GHz TB range must include 180 and 280")
 
         # use the TC 37 GHz legacy color table for 37 GHz products
-        from geoips.image_utils.colormap_utils import create_linear_segmented_colormap
+        from geoips.utils.images.colormaps import create_linear_segmented_colormap
 
         transition_vals = [
             (min_tb, 195),
@@ -85,7 +85,7 @@ class Pmw37HLegacyColormapperPlugin(BaseColormapperPlugin):
         mpl_tick_labels = None
         mpl_boundaries = None
 
-        # from geoips.image_utils.mpl_utils import create_colorbar
+        # from geoips.utils.images.matplotlib import create_colorbar
         # only create colorbar for final imagery
         # cbar = create_colorbar(fig, mpl_cmap, mpl_norm, ticks, cbar_label=cbar_label)
         mpl_colors_info = {

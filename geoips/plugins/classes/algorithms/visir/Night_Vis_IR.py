@@ -70,7 +70,7 @@ class NightVisIrAlgorithmPlugin(BaseAlgorithmPlugin):
         data_range1 = [0, val_max]
         data_range2 = [200, 300]
 
-        from geoips.data_manipulations.corrections import apply_data_range, apply_gamma
+        from geoips.utils.corrections import apply_data_range, apply_gamma
 
         red = ch1
         red = apply_data_range(
@@ -109,7 +109,7 @@ class NightVisIrAlgorithmPlugin(BaseAlgorithmPlugin):
         # norm=True, inverse=False)    #create image of deep clouds in yellowish color
         blu = apply_gamma(blu, 1.0)
 
-        from geoips.image_utils.mpl_utils import (
+        from geoips.utils.images.matplotlib import (
             alpha_from_masked_arrays,
             rgba_from_arrays,
         )

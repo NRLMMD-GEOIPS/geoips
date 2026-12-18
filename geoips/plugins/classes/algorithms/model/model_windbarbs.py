@@ -94,7 +94,7 @@ class ModelWindbarbAlgorithmPlugin(BaseAlgorithmPlugin):
             rain_flag = np.zeros(direction.shape)
 
         if output_data_range:
-            from geoips.data_manipulations.corrections import apply_data_range
+            from geoips.utils.corrections import apply_data_range
 
             spd = apply_data_range(
                 spd,

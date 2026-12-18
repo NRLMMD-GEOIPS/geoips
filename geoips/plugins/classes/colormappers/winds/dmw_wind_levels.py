@@ -41,7 +41,7 @@ class DmwWindLevelColormapperPlugin(BaseColormapperPlugin):
         min_lev = int(data_range[0])
         max_lev = int(data_range[1])
 
-        from geoips.image_utils.colormap_utils import create_linear_segmented_colormap
+        from geoips.utils.images.colormaps import create_linear_segmented_colormap
 
         transition_vals = [(-0.5, 0.5), (0.5, 1.5), (1.5, 2.5), (2.5, 3.5)]
         transition_colors = [

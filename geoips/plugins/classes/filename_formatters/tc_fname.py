@@ -20,7 +20,7 @@ from glob import glob
 from os import unlink as osunlink
 
 from geoips.filenames.base_paths import PATHS as gpaths
-from geoips.data_manipulations.merge import minrange
+from geoips.utils.time import minrange
 
 LOG = logging.getLogger(__name__)
 
@@ -52,7 +52,7 @@ class TcFnameFilenameFormatterPlugin(BaseFilenameFormatterPlugin):
             This uses the shared utility "assemble_tc_fname", such that a common
             filename can be used by related filename formatters.
         """
-        from geoips.sector_utils.utils import is_sector_type
+        from geoips.utils.sectors.general import is_sector_type
 
         if area_def and not is_sector_type(area_def, "tc"):
             LOG.warning("NOT a TC sector, skipping TC output")

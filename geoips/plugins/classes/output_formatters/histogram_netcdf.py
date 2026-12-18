@@ -42,7 +42,7 @@ class HistogramJsonOutputFormatterPlugin(NetcdfOutputFormatterPlugin):
 
         prod_xarray = xarray.Dataset()
 
-        from geoips.geoips_utils import copy_standard_metadata
+        from geoips.utils.metadata import copy_standard_metadata
 
         copy_standard_metadata(xarray_obj, prod_xarray)
         for product_name in product_names:

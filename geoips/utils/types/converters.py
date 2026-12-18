@@ -1,20 +1,26 @@
 # # # This source code is subject to the license referenced at
 # # # https://github.com/NRLMMD-GEOIPS.
 
-"""Pure type-conversion functions and ``FamilyConversionSpec``.
+"""Pure type-conversion functions.
 
 Every converter here is a standalone function with no side effects,
 independently testable, and reusable by ``DataTreeDitto``, the
-``TypeConverterRegistry``, and the plugin-lifecycle hooks.
+``TypeConverterRegistry``, and accessor-enabled aliasing and wrapping
+of plugin invocations.
+
+Includes the (pending removal with invocations refactor) ``FamilyConversionSpec``.
 
 Metadata policy
 ---------------
 * ``_ditto_*`` keys in ``attrs`` — storage-layer metadata used by
   ``DataTreeDitto`` for round-trip recovery (original type, shape,
   dtype, …).
-* ``_conv_*`` keys in ``attrs`` — semantic-conversion metadata used
-  by the plugin-lifecycle hooks to record context (e.g. variable
-  ordering, mask presence).
+* (To be removed) ``_conv_*`` keys in ``attrs`` — semantic-conversion metadata
+  used by the plugin-lifecycle hooks to record context (e.g. variable ordering,
+  mask presence).
+
+TODO: Consider updating meta to Python attribute matching ``__geoips_*__``
+namespaced keys
 """
 
 from __future__ import annotations

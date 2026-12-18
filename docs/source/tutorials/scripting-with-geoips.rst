@@ -8,6 +8,9 @@
 Scripting with GeoIPS
 *********************
 
+**Note: This document is at least partially out-of-date, given ongoing refactors
+during the full implementation of OBP and DataTree-native plugins.**
+
 This tutorial walks through driving GeoIPS from a Python script using the
 :mod:`geoips.scripting` DataTree API — the same data model :ref:`Order-Based Processing
 <order-based-processing>` uses. For the full API reference, see the

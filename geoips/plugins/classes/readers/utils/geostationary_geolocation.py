@@ -268,7 +268,7 @@ def get_geolocation_cache_filename(
         )
     else:
         cache = os.path.join(STATIC_GEOLOCDIR, metadata["platform_name"])
-        from geoips.sector_utils.utils import is_dynamic_sector
+        from geoips.utils.sectors.general import is_dynamic_sector
 
         if is_dynamic_sector(area_def):
             cache = os.path.join(DYNAMIC_GEOLOCDIR, metadata["platform_name"])

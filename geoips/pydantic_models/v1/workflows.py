@@ -34,6 +34,7 @@ from pydantic import (
     model_validator,
     ValidationInfo,
 )
+from lexeme_type.lexeme import Lexeme
 
 # GeoIPS imports
 from geoips.constants import PLUGIN_PROVIDED
@@ -59,7 +60,6 @@ from geoips.pydantic_models.v1.interpolators import InterpolatorArgumentsModel
 from geoips.pydantic_models.v1.output_checkers import OutputCheckerArgumentsModel
 from geoips.pydantic_models.v1.readers import ReaderArgumentsModel
 from geoips.pydantic_models.v1.title_formatters import TitleFormatterArgumentsModel
-from geoips.utils.types.partial_lexeme import Lexeme
 
 LOG = logging.getLogger(__name__)
 
@@ -114,7 +114,7 @@ def get_plugin_names(plugin_kind: str) -> List[str]:
         If the plugin kind is invalid
 
     """
-    interface_name = Lexeme(plugin_kind).plural
+    interface_name = str(Lexeme(plugin_kind).plural)
     try:
         interface = getattr(interfaces, interface_name)
     except AttributeError as e:
@@ -146,7 +146,7 @@ def get_plugin_kinds() -> set[str]:
         singular names of distinct plugin kinds
     """
     return {
-        Lexeme(plugin_kinds).singular
+        str(Lexeme(plugin_kinds).singular)
         for ifs in interfaces.list_available_interfaces().values()
         for plugin_kinds in ifs
     }
@@ -889,7 +889,7 @@ class WorkflowSpecModel(FrozenModel):
 
         kind = step.get("kind")
         override_args = step.get("arguments", {})
-        interface = getattr(interfaces, Lexeme(kind).plural)
+        interface = getattr(interfaces, str(Lexeme(kind).plural))
 
         if kind == "product":
             plugin = interface.get_plugin(*step.get("name"))

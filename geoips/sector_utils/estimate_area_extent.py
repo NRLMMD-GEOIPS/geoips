@@ -4,15 +4,38 @@
 """Utility for estimating the area extent, used in pyresample area definitions."""
 
 import argparse
-import numpy as np
-from string import Template
 import logging
+from string import Template
+from typing_extensions import deprecated
+
+from geoips import deprecation
+import geoips.utils.sectors.estimate_area_extent
 
 LOG = logging.getLogger(__name__)
 
-EARTH_RADIUS_METERS = 6371228.0
+EARTH_RADIUS_METERS = deprecation.deprecate_instance(
+    geoips.utils.sectors.estimate_area_extent.EARTH_RADIUS_METERS,
+    """
+    Component: sector_utils Utilities
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
+    Replacement: Import from geoips.utils.sectors.estimate_area_extent instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+)
 
 
+@deprecation.deprecate_callable()
+@deprecated(
+    """
+    Component: sector_utils Utilities
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
+    Replacement: Import from geoips.utils.sectors.estimate_area_extent instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=None,
+)
 def generateMinMaxLatLong(lat_0, lon_0, height, width, resolution):
     """Generate minimum and maximum latitude longitude pairs.
 
@@ -31,20 +54,22 @@ def generateMinMaxLatLong(lat_0, lon_0, height, width, resolution):
     list of floats
         min_lat, max_lat, min_lon, max_lon
     """
-    phi_1 = np.deg2rad(lat_0)
-    phi_2 = np.deg2rad(lon_0)
-    lat_distance = height * resolution
-    lon_distance = width * resolution
-    lat_rad_dist = lat_distance / EARTH_RADIUS_METERS
-    lon_rad_dist = lon_distance / EARTH_RADIUS_METERS
-    min_lat = np.rad2deg(phi_1 - lat_rad_dist)
-    max_lat = np.rad2deg(phi_1 + lat_rad_dist)
-    delta_lon = np.arcsin(np.sin(lon_rad_dist) / np.cos(phi_1))
-    min_lon = np.rad2deg(phi_2 - delta_lon)
-    max_lon = np.rad2deg(phi_2 + delta_lon)
-    return [min_lat, max_lat, min_lon, max_lon]
+    return geoips.utils.sectors.estimate_area_extent.generateMinMaxLatLong(
+        lat_0, lon_0, height, width, resolution
+    )
 
 
+@deprecation.deprecate_callable()
+@deprecated(
+    """
+    Component: sector_utils Utilities
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
+    Replacement: Import from geoips.utils.sectors.estimate_area_extent instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=None,
+)
 def haversine_distance(lat1, lon1, lat2, lon2):
     """Calculate the distance between two latitude and longitude points.
 
@@ -60,27 +85,22 @@ def haversine_distance(lat1, lon1, lat2, lon2):
     float
         Distance in meters between two coordinates
     """
-    # Haversine formula:
-    # a = sin^2( delta_phiΔφ/2) + cos(phi_1) * cos(phi_2) * sin^2(Δdelta_lambdaλ/2)
-    # c = 2 * atan2( sqrt(a), sqrt(1-a) )
-    # d = R * c
-
-    # Convert lats and lons to radians
-    phi_1 = np.deg2rad(lat1)
-    phi_2 = np.deg2rad(lat2)
-    d_phi = np.deg2rad(lat2 - lat1)
-    d_lambda = np.deg2rad(lon2 - lon1)
-
-    # Calculate haversine distance
-    a = (
-        np.sin(d_phi / 2.0) ** 2
-        + np.cos(phi_1) * np.cos(phi_2) * np.sin(d_lambda / 2.0) ** 2
+    return geoips.utils.sectors.estimate_area_extent.haversine_distance(
+        lat1, lon1, lat2, lon2
     )
-    c = 2 * np.arctan2(np.sqrt(a), np.sqrt(1 - a))
-    d = EARTH_RADIUS_METERS * c
-    return d
 
 
+@deprecation.deprecate_callable()
+@deprecated(
+    """
+    Component: sector_utils Utilities
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
+    Replacement: Import from geoips.utils.sectors.estimate_area_extent instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=None,
+)
 def convert_west2east(longitude):
     """Convert Longitude from degrees West to degrees East, if applicable.
 
@@ -94,13 +114,20 @@ def convert_west2east(longitude):
     float
         Longitude in degrees East
     """
-    if longitude < 0:
-        lon_east = longitude + 360
-    else:
-        lon_east = longitude
-    return lon_east
+    return geoips.utils.sectors.estimate_area_extent.convert_west2east(longitude)
 
 
+@deprecation.deprecate_callable()
+@deprecated(
+    """
+    Component: sector_utils Utilities
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
+    Replacement: Import from geoips.utils.sectors.estimate_area_extent instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=None,
+)
 def center_longitude(min_longitude, max_longitude):
     """Determine the center longitude based off longitude in either degW or degE.
 
@@ -114,18 +141,22 @@ def center_longitude(min_longitude, max_longitude):
     float
         Center longitude in degrees West or East
     """
-    min_lonE = convert_west2east(min_longitude)
-    max_lonE = convert_west2east(max_longitude)
-    if min_lonE > max_lonE:
-        # Prime meridian edge case (e.g. -5W - 5E)
-        center_lon = (min_longitude + max_longitude) / 2.0
-    else:
-        center_lon = (min_lonE + max_lonE) / 2.0
-    if center_lon > 180:
-        center_lon -= 360
-    return center_lon
+    return geoips.utils.sectors.estimate_area_extent.center_longitude(
+        min_longitude, max_longitude
+    )
 
 
+@deprecation.deprecate_callable()
+@deprecated(
+    """
+    Component: sector_utils Utilities
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
+    Replacement: Import from geoips.utils.sectors.estimate_area_extent instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=None,
+)
 def estimate_area_extent(min_lat, min_lon, max_lat, max_lon, resolution):
     """Estimate the area extent for use in the YAML area definition.
 
@@ -150,41 +181,22 @@ def estimate_area_extent(min_lat, min_lon, max_lat, max_lon, resolution):
         * lat_0 - Center latitude in degrees
         * lon_0 - Center longitude in degrees
     """
-    if min_lat == max_lat:
-        raise ValueError("MIN_LAT and MAX_LAT must be different")
-    if min_lon == max_lon:
-        raise ValueError("MIN_LON and MAX_LON must be different")
-    # Convert all longitude points to degrees east
-    min_lonE = convert_west2east(min_lon)
-    max_lonE = convert_west2east(max_lon)
-    center_lat = (min_lat + max_lat) / 2.0
-    center_lon = center_longitude(min_lon, max_lon)
-    lat_distance = haversine_distance(min_lat, center_lon, max_lat, center_lon)
-    # The haversine formula will find the shortest distance between two points
-    # If we want the sector larger than 180 degrees in longitude, we need
-    # some special handling for the distance calculation
-    if (max_lonE - min_lonE) > 180:
-        dist1 = haversine_distance(center_lat, min_lonE, center_lat, min_lonE + 180)
-        dist2 = haversine_distance(center_lat, min_lonE + 180, center_lat, max_lonE)
-        lon_distance = dist1 + dist2
-    else:
-        lon_distance = haversine_distance(center_lat, min_lon, center_lat, max_lon)
-    extent_lat = int(lat_distance / 2.0)
-    extent_lon = int(lon_distance / 2.0)
-    height = int(lat_distance / resolution)
-    width = int(lon_distance / resolution)
-    lower_left_xy = [-1 * extent_lon, -1 * extent_lat]
-    upper_right_xy = [extent_lon, extent_lat]
-    return {
-        "lower_left_xy": lower_left_xy,
-        "upper_right_xy": upper_right_xy,
-        "height": height,
-        "width": width,
-        "lat_0": center_lat,
-        "lon_0": center_lon,
-    }
+    return geoips.utils.sectors.estimate_area_extent.estimate_area_extent(
+        min_lat, min_lon, max_lat, max_lon, resolution
+    )
 
 
+@deprecation.deprecate_callable()
+@deprecated(
+    """
+    Component: sector_utils Utilities
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
+    Replacement: Import from geoips.utils.sectors.estimate_area_extent instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=None,
+)
 def esitmate_area_from_center(lat_0, lon_0, height, width, resolution):
     """Estimate the area extent for use in the YAML area definition.
 
@@ -211,66 +223,32 @@ def esitmate_area_from_center(lat_0, lon_0, height, width, resolution):
         * lat_0 - Center latitude in degrees
         * lon_0 - Center longitude in degrees
     """
-    # Convert all longitude points to degrees east
-    center_lon = convert_west2east(lon_0)
-    center_lat = lat_0
-    lats_lons = generateMinMaxLatLong(lat_0, lon_0, height, width, resolution)
-    max_lonE = convert_west2east(lats_lons[3])
-    min_lonE = convert_west2east(lats_lons[2])
-    lat_distance = haversine_distance(
-        lats_lons[0], center_lon, lats_lons[1], center_lon
+    geoips.utils.sectors.estimate_area_extent.estimate_area_from_center(
+        lat_0, lon_0, height, width, resolution
     )
-    # distance =
-    #           inverse_haversine_distance(lat_0, center_lon, height, width, resolution)
-    if (max_lonE - min_lonE) > 180:
-        dist1 = haversine_distance(center_lat, min_lonE, center_lat, min_lonE + 180)
-        dist2 = haversine_distance(center_lat, min_lonE + 180, center_lat, max_lonE)
-        lon_distance = dist1 + dist2
-    else:
-        lon_distance = haversine_distance(
-            center_lat, lats_lons[2], center_lat, lats_lons[3]
-        )
-    # The haversine formula will find the shortest distance between two points
-    # If we want the sector larger than 180 degrees in longitude, we need
-    # some special handling for the distance calculation
-    extent_lat = int(lat_distance / 2.0)
-    extent_lon = int(lon_distance / 2.0)
-    lower_left_xy = [-1 * extent_lon, -1 * extent_lat]
-    upper_right_xy = [extent_lon, extent_lat]
-    return {
-        "lower_left_xy": lower_left_xy,
-        "upper_right_xy": upper_right_xy,
-        "height": height,
-        "width": width,
-        "lat_0": lat_0,
-        "lon_0": lon_0,
-    }
 
 
-AREA_DEF_TEMPLATE = """
-# Copy and paste the following into a yaml sector file.
-# Replace @SECTOR_NAME@ and @SECTOR_DESCRIPTION@ with appropriate information.
-# Update sector_info as needed as well
+AREA_DEF_TEMPLATE = deprecation.deprecate_instance(
+    geoips.utils.sectors.estimate_area_extent.AREA_DEF_TEMPLATE,
+    """
+    Component: sector_utils Utilities
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
+    Replacement: Import from geoips.utils.sectors.estimate_area_extent instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+)
 
-@SECTOR_NAME@:
-  description: @SECTOR_DESCRIPTION@
-  projection:
-      a: $EARTH_RADIUS_METERS
-      lat_0: $lat_0
-      lon_0: $lon_0
-      proj: eqc
-      units: m
-  resolution:
-  - $resolution
-  - $resolution
-  shape:
-      height: $height
-      width: $width
-  area_extent:
-      lower_left_xy: $lower_left_xy
-      upper_right_xy: $upper_right_xy
-"""
-
+deprecation.deprecate_module(
+    """
+    Component: sector_utils Utilities
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
+    Replacement: Use geoips.utils.sectors.estimate_area_extent instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    __name__,
+)
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

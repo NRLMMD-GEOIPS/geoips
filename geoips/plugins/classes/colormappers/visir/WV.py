@@ -40,7 +40,7 @@ class WvColormapperPlugin(BaseColormapperPlugin):
         if min_tb > -70 or max_tb < 0:
             raise ("Infrared TB range must include -70 and 0")
 
-        from geoips.image_utils.colormap_utils import create_linear_segmented_colormap
+        from geoips.utils.images.colormaps import create_linear_segmented_colormap
 
         transition_vals = [
             (min_tb, -69.9),
@@ -94,7 +94,7 @@ class WvColormapperPlugin(BaseColormapperPlugin):
         mpl_tick_labels = None
         mpl_boundaries = None
 
-        # from geoips.image_utils.mpl_utils import create_colorbar
+        # from geoips.utils.images.matplotlib import create_colorbar
         # only create colorbar for final imagery
         # cbar = create_colorbar(fig, mpl_cmap, mpl_norm, ticks, cbar_label=cbar_label)
         mpl_colors_info = {

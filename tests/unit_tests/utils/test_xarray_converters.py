@@ -1,11 +1,18 @@
 # # # This source code is subject to the license referenced at
 # # # https://github.com/NRLMMD-GEOIPS.
 
-"""Takes in a dictionary of xarrays and converts to xarray datatree."""
+"""Takes in a dictionary of xarrays and converts to xarray datatree.
+
+Note: This is anticipated to require substantial modification in the upcoming
+accessors/invocations refactor; for now, this will continue to test the old, deprecated
+versions of such utilities.
+"""
 
 import pytest
 import xarray
 import numpy as np
+
+from geoips import deprecation
 from geoips.commandline.log_setup import setup_logging
 from geoips.xarray_utils import xr_to_dtree
 
@@ -30,7 +37,7 @@ def load_testfiles():
 
 
 def test_xarray_to_datatree(load_testfiles):
-    """Test conversion a xarray dictionary to a datatree.
+    """Test (deprecated) conversion a xarray dictionary to a datatree.
 
     Parameters
     ----------
@@ -42,6 +49,7 @@ def test_xarray_to_datatree(load_testfiles):
     None
     """
     metadata_copy = load_testfiles["METADATA"].copy()
-    xarray_datatree = xr_to_dtree.xarray_to_datatree(load_testfiles)
+    with pytest.warns(deprecation.GeoipsDeprecationWarning):
+        xarray_datatree = xr_to_dtree.xarray_to_datatree(load_testfiles)
     assert xarray_datatree.attrs == metadata_copy.attrs
     assert xarray_datatree.keys() == load_testfiles.keys()

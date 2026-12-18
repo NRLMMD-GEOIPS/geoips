@@ -21,7 +21,7 @@ from geoips.commandline.geoips_command import (
 )
 from geoips.errors import PluginError
 from geoips.filenames.base_paths import PATHS
-from geoips.geoips_utils import is_editable
+from geoips.utils.packages import is_editable
 from geoips.interfaces import procflows, sectors, workflows
 
 LOG = logging.getLogger(__name__)

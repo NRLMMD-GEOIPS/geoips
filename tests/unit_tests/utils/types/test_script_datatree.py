@@ -1,16 +1,24 @@
 # # # This source code is subject to the license referenced at
 # # # https://github.com/NRLMMD-GEOIPS.
 
-"""Unit tests for OBP-style script DataTree helpers."""
+"""Unit tests for OBP-style script DataTree helpers.
+
+TODO: The retention policy tests are anticipated to be moved into their own test
+collection, and the others deprecated and/or removed in favor of the new accessor-based
+approach that will come alongside the Invocations refactor.
+"""
 
 from datetime import datetime, timezone
 
 import pytest
 import xarray as xr
 
-from geoips.utils.types.script_datatree import (
+from geoips.utils.types.retention_policies import (
     RETENTION_POLICIES,
     RetentionPolicy,
+    validate_retention_policy,
+)
+from geoips.utils.scripting._shared import (
     SCRIPT_EXECUTION_MODE,
     _valid_script_plugin_kinds,
     add_data_step,
@@ -19,7 +27,6 @@ from geoips.utils.types.script_datatree import (
     get_current_data,
     get_output_products,
     initialize_script_tree,
-    validate_retention_policy,
 )
 
 

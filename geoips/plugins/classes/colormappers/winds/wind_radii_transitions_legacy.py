@@ -37,7 +37,7 @@ class WindRadiiTransitionsLegacyColormapperPlugin(BaseColormapperPlugin):
             Dictionary of matplotlib plotting parameters, to ensure consistent
             image output
         """
-        from geoips.image_utils.colormap_utils import create_linear_segmented_colormap
+        from geoips.utils.images.colormaps import create_linear_segmented_colormap
 
         min_wind_speed = data_range[0]
         max_wind_speed = data_range[1]
@@ -97,7 +97,7 @@ class WindRadiiTransitionsLegacyColormapperPlugin(BaseColormapperPlugin):
         mpl_tick_labels = None
         mpl_boundaries = None
 
-        # from geoips.image_utils.mpl_utils import create_colorbar
+        # from geoips.utils.images.matplotlib import create_colorbar
         # only create colorbar for final imagery
         # cbar = create_colorbar(fig, mpl_cmap, mpl_norm, ticks, cbar_label=cbar_label)
         mpl_colors_info = {

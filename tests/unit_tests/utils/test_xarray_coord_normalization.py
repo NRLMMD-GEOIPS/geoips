@@ -1,10 +1,17 @@
 # # # This source code is subject to the license referenced at
 # # # https://github.com/NRLMMD-GEOIPS.
 
-"""Tests for GeoIPS xarray coordinate normalization helpers."""
+"""Tests for GeoIPS xarray coordinate normalization helpers.
 
+Note: This is anticipated to require substantial modification in the upcoming
+accessors/invocations refactor; for now, this will continue to test the old, deprecated
+versions of such utilities.
+"""
+
+import pytest
 import xarray as xr
 
+from geoips import deprecation
 from geoips.utils.types.converters import (
     dataset_dict_to_dataset,
     dataset_to_dataset_dict,
@@ -27,7 +34,8 @@ def _dataset_with_lat_lon_data_vars():
 
 def test_normalize_geoips_dataset_coords_moves_lat_lon_to_coords():
     """Latitude and longitude are coords, not data variables, after normalize."""
-    normalized = normalize_geoips_dataset_coords(_dataset_with_lat_lon_data_vars())
+    with pytest.warns(deprecation.GeoipsDeprecationWarning):
+        normalized = normalize_geoips_dataset_coords(_dataset_with_lat_lon_data_vars())
 
     assert "temperature" in normalized.data_vars
     assert "latitude" not in normalized.data_vars
@@ -73,7 +81,8 @@ def test_to_mutable_dataset_normalizes_coords():
     root = xr.DataTree(name="multi_input")
     root["reader"] = xr.DataTree(_dataset_with_lat_lon_data_vars(), name="reader")
 
-    converted = to_mutable_dataset(root)
+    with pytest.warns(deprecation.GeoipsDeprecationWarning):
+        converted = to_mutable_dataset(root)
 
     assert "temperature" in converted.data_vars
     assert "latitude" in converted.coords

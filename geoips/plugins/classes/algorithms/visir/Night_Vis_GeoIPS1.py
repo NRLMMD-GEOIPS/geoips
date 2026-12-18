@@ -9,8 +9,8 @@ This algorithm expects one VIIRS channel (DNBRad) for a single channel image.
 from geoips.interfaces.class_based.algorithms import BaseAlgorithmPlugin
 
 import logging
-from geoips.data_manipulations.corrections import mask_day
-from geoips.data_manipulations.corrections import apply_data_range, apply_gamma
+from geoips.utils.corrections import mask_day
+from geoips.utils.corrections import apply_data_range, apply_gamma
 
 LOG = logging.getLogger(__name__)
 

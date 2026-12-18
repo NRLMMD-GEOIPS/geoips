@@ -1,18 +1,29 @@
 # # # This source code is subject to the license referenced at
 # # # https://github.com/NRLMMD-GEOIPS.
 
-"""Apply min/max values, normalize, and invert data arrays."""
+"""Apply min/max values, normalize, and invert data arrays.
 
-# Python Standard Libraries
-import logging
+Renamed in v2.0.0 to geoips.utils.corrections; this file remains, but deprecated, for
+backwards compatibility.
+"""
 
-# Installed Libraries
-import numpy
-from xarray import DataArray
+from typing_extensions import deprecated
 
-LOG = logging.getLogger(__name__)
+from geoips import deprecation
+import geoips.utils.corrections
 
 
+@deprecation.deprecate_callable()
+@deprecated(
+    """
+    Component: data_manipulations Utilities
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
+    Replacement: Import from geoips.utils.corrections instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=None,
+)
 def mask_day(data_array, sunzen_array, max_zenith=90):
     """Mask where solar zenith angle less than the maxinum specified value.
 
@@ -36,16 +47,22 @@ def mask_day(data_array, sunzen_array, max_zenith=90):
         Data array with all locations corresponding to a
         solar zenith angle less than max_zenith masked.
     """
-    LOG.info(
-        "CORRECTION Masking day less than sun zenith angle of %s, "
-        "min sun zen in array %s, max sun zen %s",
-        max_zenith,
-        sunzen_array.min(),
-        sunzen_array.max(),
+    return geoips.utils.corrections.mask_day(
+        data_array=data_array, sunzen_array=sunzen_array, max_zenith=max_zenith
     )
-    return numpy.ma.masked_where(sunzen_array < max_zenith, data_array)
 
 
+@deprecation.deprecate_callable()
+@deprecated(
+    """
+    Component: data_manipulations Utilities
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
+    Replacement: Import from geoips.utils.corrections instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=None,
+)
 def mask_night(data_array, sunzen_array, min_zenith=90):
     """Mask where solar zenith angle greater than the minimum specified value.
 
@@ -68,16 +85,22 @@ def mask_night(data_array, sunzen_array, min_zenith=90):
         Data array with all locations corresponding to a
         solar zenith angle greater than min_zenith masked.
     """
-    LOG.info(
-        "CORRECTION Masking night greater than sun zenith angle of %s, "
-        "min sun zen in array %s, max sun zen %s",
-        min_zenith,
-        sunzen_array.min(),
-        sunzen_array.max(),
+    return geoips.utils.corrections.mask_night(
+        data_array=data_array, sunzen_array=sunzen_array, min_zenith=min_zenith
     )
-    return numpy.ma.masked_where(sunzen_array > min_zenith, data_array)
 
 
+@deprecation.deprecate_callable()
+@deprecated(
+    """
+    Component: data_manipulations Utilities
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
+    Replacement: Import from geoips.utils.corrections instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=None,
+)
 def apply_gamma(data_array, gamma):
     """Apply gamma correction to all values in the data array.
 
@@ -97,10 +120,20 @@ def apply_gamma(data_array, gamma):
         if data_array was MaskedArray with gamma correction applied
         data_array ** (1.0 / float(gamma))
     """
-    LOG.info("CORRECTION Applying gamma correction of %s", gamma)
-    return data_array ** (1.0 / float(gamma))
+    return geoips.utils.corrections.apply_gamma(data_array=data_array, gamma=gamma)
 
 
+@deprecation.deprecate_callable()
+@deprecated(
+    """
+    Component: data_manipulations Utilities
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
+    Replacement: Import from geoips.utils.corrections instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=None,
+)
 def apply_solar_zenith_correction(data_array, sunzen_array):
     """Apply solar zenith angle correction to all values in data_array.
 
@@ -120,18 +153,22 @@ def apply_solar_zenith_correction(data_array, sunzen_array):
         data_array was MaskedArray with each value in the
         data_array divided by cos(sunzen).
     """
-    origmask = data_array.mask
-    LOG.info(
-        "CORRECTION Applying solar zenith correction to array with min "
-        "solar zenith angle %s and max %s",
-        sunzen_array.min(),
-        sunzen_array.max(),
-    )
-    return numpy.ma.masked_array(
-        (data_array / numpy.cos(numpy.deg2rad(sunzen_array))).data, origmask
+    return geoips.utils.corrections.apply_solar_zenith_correction(
+        data_array=data_array, sunzen_array=sunzen_array
     )
 
 
+@deprecation.deprecate_callable()
+@deprecated(
+    """
+    Component: data_manipulations Utilities
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
+    Replacement: Import from geoips.utils.corrections instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=None,
+)
 def apply_scale_factor(data_array, scale_factor):
     """Apply scale factor to all values in data_array.
 
@@ -151,15 +188,22 @@ def apply_scale_factor(data_array, scale_factor):
         Input data array with scale factor applied
         data_array * scale_factor
     """
-    LOG.info(
-        "CORRECTION Applying scale factor of %s to array with min %s and max %s",
-        scale_factor,
-        data_array.min(),
-        data_array.max(),
+    return geoips.utils.corrections.apply_scale_factor(
+        data_array=data_array, scale_factor=scale_factor
     )
-    return data_array * scale_factor
 
 
+@deprecation.deprecate_callable()
+@deprecated(
+    """
+    Component: data_manipulations Utilities
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
+    Replacement: Import from geoips.utils.corrections instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=None,
+)
 def apply_offset(data_array, offset):
     """Apply offset to all values in data_array.
 
@@ -179,15 +223,20 @@ def apply_offset(data_array, offset):
         Input data array with offset applied
         data_array + offset
     """
-    LOG.info(
-        "CORRECTION Applying offset of %s to array with min %s and max %s",
-        offset,
-        data_array.min(),
-        data_array.max(),
-    )
-    return data_array + offset
+    return geoips.utils.corrections.apply_offset(data_array=data_array, offset=offset)
 
 
+@deprecation.deprecate_callable()
+@deprecated(
+    """
+    Component: data_manipulations Utilities
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
+    Replacement: Import from geoips.utils.corrections instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=None,
+)
 def apply_minimum_value(data, min_val, outbounds):
     """Apply minimum values to an array of data.
 
@@ -210,41 +259,22 @@ def apply_minimum_value(data, min_val, outbounds):
         Input data array with values below 'min_val'
         retained, cropped, or masked appropriately.
     """
-    LOG.info("Applying minimum value of %r to data with min %f", min_val, data.min())
-
-    # #Determine if mask is currently hardened
-    # hardmask = data.hardmask
-    # #Harden the mask to avoid unmasking bad values
-    # if hardmask is False:
-    #    data.harden_mask()
-
-    # Allow for numpy arrays that are not masked arrays
-    hardmask = None
-    if hasattr(data, "hardmask"):
-        # Determine if mask is currently hardened
-        hardmask = data.hardmask
-        # Harden the mask to avoid unmasking bad values
-        if hardmask is False:
-            data.harden_mask()
-
-    # If outbounds is set to "mask" then mask the out of range data
-    if outbounds == "mask":
-        data = numpy.ma.masked_less(data, min_val)
-    # If outbounds set to crop, then set out of range data to the minimum value
-    elif outbounds == "crop":
-        data[data < min_val] = min_val
-    else:
-        raise ValueError(
-            'outbounds must be either "mask" or "crop".  Got %s.' % outbounds
-        )
-
-    # If the mask was originally not hardened, then unharden it now
-    if hardmask is False:
-        data.soften_mask()
-
-    return data
+    return geoips.utils.corrections.apply_minimum_value(
+        data=data, min_val=min_val, outbounds=outbounds
+    )
 
 
+@deprecation.deprecate_callable()
+@deprecated(
+    """
+    Component: data_manipulations Utilities
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
+    Replacement: Import from geoips.utils.corrections instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=None,
+)
 def apply_maximum_value(data, max_val, outbounds):
     """Apply maximum value to an array of data.
 
@@ -267,41 +297,22 @@ def apply_maximum_value(data, max_val, outbounds):
         Input data array with values above 'max_val'
         retained, cropped, or masked appropriately.
     """
-    LOG.info("Applying maximum value of %r to data with max %f", max_val, data.max())
-
-    # #Determine if mask is currently hardened
-    # hardmask = data.hardmask
-    # #Harden the mask to avoid unmasking bad values
-    # if hardmask is False:
-    #    data.harden_mask()
-
-    # Allow for numpy arrays that are not masked arrays
-    hardmask = None
-    if hasattr(data, "hardmask"):
-        # Determine if mask is currently hardened
-        hardmask = data.hardmask
-        # Harden the mask to avoid unmasking bad values
-        if hardmask is False:
-            data.harden_mask()
-
-    # If outboudns is set to "mask" then mask the out of range data
-    if outbounds == "mask":
-        data = numpy.ma.masked_greater(data, max_val)
-    # If outbounds is set to crop, then set out of range data to the maximum value
-    elif outbounds == "crop":
-        data[data > max_val] = max_val
-    else:
-        raise ValueError(
-            'outbounds must be either "mask" or "crop".  Got %s.' % outbounds
-        )
-
-    # If the mask was originally not hardened, then unharden it now
-    if hardmask is False:
-        data.soften_mask()
-
-    return data
+    return geoips.utils.corrections.apply_maximum_value(
+        data=data, max_val=max_val, outbounds=outbounds
+    )
 
 
+@deprecation.deprecate_callable()
+@deprecated(
+    """
+    Component: data_manipulations Utilities
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
+    Replacement: Import from geoips.utils.corrections instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=None,
+)
 def apply_data_range(
     data,
     min_val=None,
@@ -356,45 +367,28 @@ def apply_data_range(
         Input data array with values above 'max_val' or below 'min_val'
         retained, cropped, or masked.
     """
-    # This is a temporary fix to treat xarrays like numpy arrays
-    try:
-        data = data.to_masked_array()
-        is_xarr = True
-    except AttributeError:
-        pass
-        is_xarr = False
-
-    # Invert data if minimum value is greater than maximum value
-    if inverse or (min_val is not None and max_val is not None and min_val > max_val):
-        data, min_val, max_val = invert_data_range(data, min_val, max_val)
-
-    # If a minimum value is specified, then apply minimum value
-    if min_val is not None:
-        data = apply_minimum_value(data, min_val, min_outbounds)
-    else:
-        min_val = data.min()
-
-    # If a maximum value is specified, then apply maximum value
-    if max_val is not None:
-        data = apply_maximum_value(data, max_val, max_outbounds)
-    else:
-        max_val = data.max()
-
-    # CHANGE DEFAULTS FOR OUTBOUNDS TO NONE??  If you want it to crop, specify.
-    # Need to change in productfile/xml.py and utils/normalize.py
-    # Actually, when plotting if you don't crop, it probably crops anyway.
-    #   so maybe keep 'crop' as default anyway ?
-
-    # Normalize data if requested
-    if norm is True:
-        data = normalize(data, min_val, max_val, min_outbounds, max_outbounds)
-
-    if is_xarr:
-        data = DataArray(data)
-
-    return data
+    return geoips.utils.corrections.apply_data_range(
+        data=data,
+        min_val=min_val,
+        max_val=max_val,
+        min_outbounds=min_outbounds,
+        max_outbounds=max_outbounds,
+        norm=norm,
+        inverse=inverse,
+    )
 
 
+@deprecation.deprecate_callable()
+@deprecated(
+    """
+    Component: data_manipulations Utilities
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
+    Replacement: Import from geoips.utils.corrections instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=None,
+)
 def invert_data_range(data, min_val=None, max_val=None):
     """
     Invert data range to an array of data.
@@ -416,25 +410,22 @@ def invert_data_range(data, min_val=None, max_val=None):
         Return numpy.ndarray or numpy.ma.MaskedArray
         Input data array with values inverted.
     """
-    if min_val is None:
-        min_val = data.min()
-    if max_val is None:
-        max_val = data.max()
-    LOG.info("Inverting data between %r and %r", min_val, max_val)
-
-    if min_val > max_val:
-        min_val, max_val = max_val, min_val
-
-    if hasattr(data, "mask"):
-        # Preserve mask
-        origmask = data.mask
-        data = numpy.ma.masked_array((max_val - (data - min_val)).data, origmask)
-    else:
-        data = max_val - (data - min_val)
-
-    return data, min_val, max_val
+    return geoips.utils.corrections.invert_data_range(
+        data=data, min_val=min_val, max_val=max_val
+    )
 
 
+@deprecation.deprecate_callable()
+@deprecated(
+    """
+    Component: data_manipulations Utilities
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
+    Replacement: Import from geoips.utils.corrections instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=None,
+)
 def normalize(data, min_val=None, max_val=None, min_bounds="crop", max_bounds="crop"):
     """
     Normalize data array with min_val and max_val to range 0 to 1.
@@ -472,48 +463,26 @@ def normalize(data, min_val=None, max_val=None, min_bounds="crop", max_bounds="c
         'max_val' or below 'min_val' retained, cropped, or masked.
     """
     # Determine if mask is currently hardened
-    hardmask = None
-    if hasattr(data, "hardmask"):
-        hardmask = data.hardmask
-
-    # Harden the mask to avoid unmasking bad values
-    if hardmask is False:
-        data.harden_mask()
-
-    if min_val is None:
-        min_val = data.min()
-    if max_val is None:
-        max_val = data.max()
-    if min_bounds is None:
-        min_bounds = "retain"
-    if max_bounds is None:
-        max_bounds = "retain"
-
-    data = data.copy()
-    data -= min_val
-    data *= abs(1.0 / (max_val - min_val))
-
-    if min_bounds == "retain":
-        pass
-    elif min_bounds == "crop":
-        data[numpy.ma.where(data < 0.0)] = 0.0
-    elif min_bounds == "mask":
-        data = numpy.ma.masked_less(data, 0.0)
-
-    if max_bounds == "retain":
-        pass
-    elif max_bounds == "crop":
-        data[numpy.ma.where(data > 1.0)] = 1.0
-    elif max_bounds == "mask":
-        data = numpy.ma.masked_greater(data, 1.0)
-
-    # If the mask was originally not hardened, then unharden it now
-    if hardmask is False:
-        data.soften_mask()
-
-    return data
+    return geoips.utils.corrections.normalize(
+        data=data,
+        min_val=min_val,
+        max_val=max_val,
+        min_bounds=min_bounds,
+        max_bounds=max_bounds,
+    )
 
 
+@deprecation.deprecate_callable()
+@deprecated(
+    """
+    Component: data_manipulations Utilities
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
+    Replacement: Import from geoips.utils.corrections instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=None,
+)
 def apply_satellite_zenith_cutoff(data_array, satzen_array, satzen_angle_cutoff):
     """Apply satellite zenith angle cutoff to data_array.
 
@@ -535,6 +504,20 @@ def apply_satellite_zenith_cutoff(data_array, satzen_array, satzen_angle_cutoff)
         data_array was MaskedArray with each value in the
         data_array divided by cos(sunzen).
     """
-    LOG.info("Applying satellite zenith angle cutoff of %sdeg", satzen_angle_cutoff)
-    # zen_mask = satzen_array > satzen_angle_cutoff
-    return numpy.ma.masked_where(satzen_array > satzen_angle_cutoff, data_array)
+    return geoips.utils.corrections.apply_satellite_zenith_cutoff(
+        data_array=data_array,
+        satzen_array=satzen_array,
+        satzen_angle_cutoff=satzen_angle_cutoff,
+    )
+
+
+deprecation.deprecate_module(
+    """
+    Component: data_manipulations Utilities
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
+    Replacement: Use geoips.utils.corrections instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    __name__,
+)

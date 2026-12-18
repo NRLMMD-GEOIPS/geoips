@@ -9,7 +9,7 @@ from geoips.interfaces.class_based.coverage_checkers import BaseCoverageCheckerP
 import logging
 
 # GeoIPS imports
-from geoips.image_utils.mpl_utils import percent_unmasked_rgba
+from geoips.utils.images.matplotlib import percent_unmasked_rgba
 
 LOG = logging.getLogger(__name__)
 

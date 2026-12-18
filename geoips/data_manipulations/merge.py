@@ -6,47 +6,81 @@
 These utilities can apply to potentially different data sources -
 spanning a variety of sensors and platforms into a single final
 dataset.
+
+Contents moved in v2.0.0 to geoips.utils.time and geoips.utils.paths as appropriate;
+this file remains, but deprecated, for backwards compatibility.
 """
 
-# Python Standard Libraries
-import logging
-from datetime import timedelta
+from typing_extensions import deprecated
 
-# Third Party Installed Libraries
-
-LOG = logging.getLogger(__name__)
+from geoips import deprecation
+import geoips.utils.time
+import geoips.utils.paths
 
 
+@deprecation.deprecate_callable()
+@deprecated(
+    """
+    Component: data_manipulations Utilities
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
+    Replacement: Import from geoips.utils.time instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=None,
+)
 def minrange(start_date, end_date):
     """Check one minute at a time."""
-    # log.info('in minrange')
-    tr = end_date - start_date
-    mins = int((tr.seconds + tr.days * 86400) / 60)
-    LOG.info("%s", mins)
-    for n in range(mins):
-        yield start_date + timedelta(seconds=(n * 60))
+    return geoips.utils.time.minrange(start_date=start_date, end_date=end_date)
 
 
+@deprecation.deprecate_callable()
+@deprecated(
+    """
+    Component: data_manipulations Utilities
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
+    Replacement: Import from geoips.utils.time instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=None,
+)
 def daterange(start_date, end_date):
     """Check one day at a time.
 
     If end_date - start_date is between 1 and 2, days will be 1,
     and range(1) is 0. So add 2 to days to set range.
     """
-    # log.info('in minrange')
-    tr = end_date - start_date
-    for n in range(tr.days + 2):
-        yield start_date + timedelta(n)
+    return geoips.utils.time.daterange(start_date=start_date, end_date=end_date)
 
 
+@deprecation.deprecate_callable()
+@deprecated(
+    """
+    Component: data_manipulations Utilities
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
+    Replacement: Import from geoips.utils.time instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=None,
+)
 def hourrange(start_date, end_date):
     """Check one hour at a time."""
-    LOG.info("in hourrange")
-    tr = end_date - start_date
-    for n in range(tr.days * 24 + tr.seconds / 3600):
-        yield start_date + timedelta(seconds=(n * 3600))
+    return geoips.utils.time.hourrange(start_date=start_date, end_date=end_date)
 
 
+@deprecation.deprecate_callable()
+@deprecated(
+    """
+    Component: data_manipulations Utilities
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
+    Replacement: Import from geoips.utils.paths instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=None,
+)
 def find_datafiles_in_range(
     sector_name,
     platform_name,
@@ -99,54 +133,33 @@ def find_datafiles_in_range(
         (list of length 1 if single_match is True, all matching files
         if single_match is false)
     """
-    LOG.info(
-        "Finding %s %s %s files between %s and %s",
-        sector_name,
-        platform_name,
-        source_name,
-        min_time,
-        max_time,
+    return geoips.utils.paths.find_datafiles_in_range(
+        sector_name=sector_name,
+        platform_name=platform_name,
+        source_name=source_name,
+        min_time=min_time,
+        max_time=max_time,
+        basedir=basedir,
+        product_name=product_name,
+        every_min=every_min,
+        verbose=verbose,
+        time_format=time_format,
+        actual_datetime=actual_datetime,
+        single_match=single_match,
     )
-    from glob import glob
-    from geoips.filenames.product_filenames import netcdf_write_filename
-
-    fnames = []
-    first = True
-    min_timediff = 10000000
-    if (min_time - max_time) < timedelta(minutes=30) or every_min is True:
-        for sdt in minrange(min_time, max_time):
-            ncdf_fname = netcdf_write_filename(
-                basedir,
-                product_name=product_name,
-                source_name=source_name,
-                platform_name=platform_name,
-                sector_name=sector_name,
-                product_datetime=sdt,
-                time_format=time_format,
-            )
-            ncdf_fnames = glob(ncdf_fname)
-            if first:
-                LOG.info("First path: %s", ncdf_fname)
-                first = False
-            if verbose:
-                LOG.info("Checking %s", ncdf_fname)
-            if ncdf_fnames:
-                if (
-                    single_match is True
-                    and abs((sdt - actual_datetime).seconds) < min_timediff
-                ):
-                    min_timediff = (sdt - actual_datetime).seconds
-                    LOG.info(
-                        "    Adding %s, min_timediff now %s", ncdf_fnames, min_timediff
-                    )
-                    fnames = ncdf_fnames
-                if single_match is not True:
-                    LOG.info("    Adding %s", ncdf_fnames)
-                    fnames += ncdf_fnames
-
-    return fnames
 
 
+@deprecation.deprecate_callable()
+@deprecated(
+    """
+    Component: data_manipulations Utilities
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
+    Replacement: Import from geoips.utils.paths instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    category=None,
+)
 def get_matching_files(
     primary_sector_name,
     subsector_names,
@@ -210,42 +223,29 @@ def get_matching_files(
         (list of length 1 if single_match is True, all matching files
         if single_match is false)
     """
-    from datetime import timedelta
+    return geoips.utils.paths.get_matching_files(
+        primary_sector_name=primary_sector_name,
+        subsector_names=subsector_names,
+        platforms=platforms,
+        sources=sources,
+        max_time_diffs=max_time_diffs,
+        basedir=basedir,
+        merge_datetime=merge_datetime,
+        product_name=product_name,
+        time_format=time_format,
+        buffer_mins=buffer_mins,
+        verbose=verbose,
+        single_match=single_match,
+    )
 
-    # MLS1 prev_files should be a dictionary with primary sector names as keys
-    # - otherwise it will not work.
-    prev_files = []
-    actual_datetime = None
-    if single_match is True:
-        actual_datetime = merge_datetime
 
-    # Go through the list of platforms / sources / allowed time diffs to find
-    # the appropriate files for each data type
-    for platform, source, time_diff in zip(platforms, sources, max_time_diffs):
-        # Go through the list of all subsectors needed to merge into the primary
-        # sector listed above
-        for currsectname in subsector_names:
-            # Get the sector name from the current subsector.
-            LOG.info("Checking %s %s %s %s", currsectname, platform, source, time_diff)
-            curr_verbose = verbose
-            # if platform == 'npp':
-            #     curr_verbose=False
-
-            # Use the time/source/platform/sector name to find the desired
-            # matching files.
-            # MLS1 This should be prev_files[primary_sector_name]
-            prev_files += find_datafiles_in_range(
-                currsectname,
-                platform,
-                source,
-                merge_datetime - timedelta(minutes=time_diff),
-                merge_datetime + timedelta(minutes=buffer_mins),
-                basedir=basedir,
-                product_name=product_name,
-                every_min=True,
-                verbose=curr_verbose,
-                time_format=time_format,
-                actual_datetime=actual_datetime,
-                single_match=single_match,
-            )
-    return prev_files
+deprecation.deprecate_module(
+    """
+    Component: data_manipulations Utilities
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
+    Replacement: Use geoips.utils instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """,
+    __name__,
+)

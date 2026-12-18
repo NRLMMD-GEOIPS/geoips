@@ -94,7 +94,7 @@ class CogeotiffOutputFormatterPlugin(BaseOutputFormatterPlugin):
         missing_value=0,
     ):
         """Scale geotiff data between scale_data_min and scale_data_max."""
-        from geoips.data_manipulations.corrections import apply_data_range
+        from geoips.utils.corrections import apply_data_range
 
         bands = 1
         if len(plot_data.shape) == 3:

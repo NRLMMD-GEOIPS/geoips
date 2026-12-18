@@ -3,10 +3,30 @@
 
 """GeoIPS datetime helpers."""
 
-from datetime import datetime, timezone
+import calendar
+import logging
+from datetime import datetime, timezone, timedelta
 
 import numpy as np
 from cftime import num2pydate
+
+LOG = logging.getLogger(__name__)
+
+
+def get_posix_from_datetime(dt):
+    """Return the POSIX timestamp in seconds.
+
+    Parameters
+    ----------
+    dt : datetime.datetime
+        datetime object to convert to posix timestamp
+
+    Returns
+    -------
+    long
+        representing seconds since 1 January 1970 at 00Z (epoch seconds)
+    """
+    return calendar.timegm(dt.timetuple())
 
 
 def get_datetime_from_datetime64(dt64):
@@ -57,3 +77,112 @@ def utcnow_naive() -> datetime:
     datetimes are still assumed and/or required.
     """
     return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+def safe_format_timestamp(timestamp, field_name):
+    """Return an ISO-formatted timestamp string from a datetime or None."""
+    if timestamp is None:
+        return None
+    if not isinstance(timestamp, datetime):
+        raise TypeError(
+            f"{field_name} must be a datetime.datetime instance or None. "
+            f"Got {type(timestamp).__module__}.{type(timestamp).__name__}."
+        )
+    return timestamp.isoformat()
+
+
+def output_process_times(log, process_datetimes, num_jobs=None, job_str="GeoIPS 2"):
+    """Calculate and print the process times from the process_datetimes dictionary.
+
+    Parameters
+    ----------
+    log : logging.Logger
+        Logging instance to use
+    process_datetimes : dict
+        dictionary formatted as follows:
+
+        * ``process_datetimes['overall_start']`` - overall start datetime of
+          the entire script
+        * ``process_datetimes['overall_end']`` - overall end datetime of the
+          entire script
+        * ``process_datetimes[process_name]['start']`` - start time of an
+          individual process
+        * ``process_datetimes[process_name]['end']`` - end time of an
+          individual process
+    """
+    if "overall_end" in process_datetimes and "overall_start" in process_datetimes:
+        log.info(
+            "Total Time %s: %s Num jobs: %s",
+            process_datetimes["overall_end"] - process_datetimes["overall_start"],
+            num_jobs,
+            job_str,
+        )
+    for process_name in process_datetimes.keys():
+        if process_name in ["overall_start", "overall_end"]:
+            continue
+        if "end" in process_datetimes[process_name]:
+            log.info(
+                "    SUCCESS Process Time %s: %-20s: %s",
+                job_str,
+                process_name,
+                process_datetimes[process_name]["end"]
+                - process_datetimes[process_name]["start"],
+            )
+        elif "fail" in process_datetimes[process_name]:
+            log.info(
+                "    FAILED  Process Time %s: %-20s: %s",
+                job_str,
+                process_name,
+                process_datetimes[process_name]["fail"]
+                - process_datetimes[process_name]["start"],
+            )
+        else:
+            log.info("    MISSING Process Time %s: %s", job_str, process_name)
+
+
+def minrange(start_date, end_date):
+    """Check one minute at a time."""
+    # log.info('in minrange')
+    tr = end_date - start_date
+    mins = int((tr.seconds + tr.days * 86400) / 60)
+    LOG.info("%s", mins)
+    for n in range(mins):
+        yield start_date + timedelta(seconds=(n * 60))
+
+
+def daterange(start_date, end_date):
+    """Check one day at a time.
+
+    If end_date - start_date is between 1 and 2, days will be 1,
+    and range(1) is 0. So add 2 to days to set range.
+    """
+    # log.info('in minrange')
+    tr = end_date - start_date
+    for n in range(tr.days + 2):
+        yield start_date + timedelta(n)
+
+
+def hourrange(start_date, end_date):
+    """Check one hour at a time."""
+    LOG.info("in hourrange")
+    tr = end_date - start_date
+    for n in range(tr.days * 24 + tr.seconds / 3600):
+        yield start_date + timedelta(seconds=(n * 3600))
+
+
+def floor_minute(datetime_obj):
+    """Remove seconds and microseconds from datetime object.
+
+    Parameters
+    ----------
+    datetime_obj : datetime.datetime
+        datetime
+
+    Returns
+    -------
+    datetime.datetime
+        datetime with no seconds/microseconds
+    """
+    second = datetime_obj.second
+    micro = datetime_obj.microsecond
+    return datetime_obj - timedelta(seconds=second, microseconds=micro)

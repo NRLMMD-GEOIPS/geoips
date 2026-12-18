@@ -20,6 +20,8 @@ Like ``family_conversions``, these bindings are a backwards-compatibility
 layer: DataTree-native plugins (``data_tree = True``) consume the DataTree
 directly and need no conduit entry, so this registry is expected to shrink as
 plugins are migrated. (Originally adapted from @srikanth-kumar's work.)
+
+TODO: This functionality will be replaced in the forthcoming invocations refactor.
 """
 
 from __future__ import annotations

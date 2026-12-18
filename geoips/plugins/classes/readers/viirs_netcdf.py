@@ -624,7 +624,7 @@ class ViirsNetcdfReaderPlugin(BaseReaderPlugin):
                     )
 
                     # Gamma, Scale factor from old Vis product
-                    from geoips.data_manipulations.corrections import (
+                    from geoips.utils.corrections import (
                         apply_gamma,
                         apply_scale_factor,
                     )

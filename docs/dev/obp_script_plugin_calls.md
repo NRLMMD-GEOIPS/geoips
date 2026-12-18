@@ -1,5 +1,10 @@
 # OBP-Style Plugin Calls In Scripts
 
+:::{important}
+This document is at least partially out-of-date, given ongoing refactors
+during the full implementation of OBP and DataTree-native plugins.
+:::
+
 GeoIPS plugins can be called directly from Python scripts using the same
 DataTree-based data model used by order-based workflows. In this mode, the
 script owns a top-level `xarray.DataTree` and passes it from plugin to plugin

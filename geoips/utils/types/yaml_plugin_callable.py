@@ -18,10 +18,10 @@ import logging
 from typing import Any
 
 import xarray as xr
+from lexeme_type.lexeme import Lexeme
 
 from geoips.utils.types.datatree_ditto import DataTreeDitto
 from geoips.utils.types.obp_conduits import kwarg_name_for_kind
-from geoips.utils.types.partial_lexeme import Lexeme
 from geoips.dev.output_config import set_lonlat_spacing
 
 LOG = logging.getLogger(__name__)

@@ -11,7 +11,7 @@ from os.path import exists, join, splitext
 
 from geoips.interfaces.class_based.output_checkers import BaseOutputCheckerPlugin
 from geoips.filenames.base_paths import PATHS as gpaths
-from geoips.geoips_utils import get_numpy_seeded_random_generator
+from geoips.utils.numeric import get_numpy_seeded_random_generator
 
 LOG = logging.getLogger(__name__)
 
