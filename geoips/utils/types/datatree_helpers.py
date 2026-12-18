@@ -13,15 +13,25 @@ into the base plugin class or the scripting module.
 The canonical flattener is **recursive** and runs
 ``normalize_geoips_dataset_coords`` on the result, matching the behavior the
 legacy plugin ``_pre_call`` overrides relied on before this refactor.
+
+Note: This module has been deprecated in favor of DataTree accessor methods, and will
+be removed when the functions within have been removed.
 """
 
 from __future__ import annotations
+from typing_extensions import deprecated
 
-import xarray as xr
-
-from geoips.xarray_utils.coords import normalize_geoips_dataset_coords
+from geoips import deprecation
 
 
+@deprecation.deprecate_callable()
+@deprecated("""
+    Component: xarray utilities
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
+    Replacement: Use node.geoips.has_data_vars instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """)
 def has_data_vars(node):
     """Return whether *node* or any descendant contains data variables.
 
@@ -36,11 +46,17 @@ def has_data_vars(node):
         ``True`` if *node* itself carries data variables, or any of its
         descendant nodes do.
     """
-    if node.ds is not None and bool(node.ds.data_vars):
-        return True
-    return any(has_data_vars(child) for child in node.children.values())
+    return node.geoips.has_data_vars
 
 
+@deprecation.deprecate_callable()
+@deprecated("""
+    Component: xarray utilities
+    Reference Issue: https://github.com/NRLMMD-GEOIPS/geoips/issues/1561
+    Replacement: Use node.geoips.as_mutable_dataset instead
+    Deprecated In: 2.0.0
+    Removal In: 2.2.0
+    """)
 def to_mutable_dataset(node):
     """Return a mutable ``xr.Dataset`` flattening *node* and its descendants.
 
@@ -66,18 +82,4 @@ def to_mutable_dataset(node):
         descendants of *node*. ``attrs`` are merged with node attrs taking
         precedence.
     """
-    datasets = []
-    if node.ds is not None and bool(node.ds.data_vars):
-        datasets.append(node.to_dataset())
-    for child in node.children.values():
-        if has_data_vars(child):
-            datasets.append(to_mutable_dataset(child))
-
-    if not datasets:
-        dataset = xr.Dataset(attrs=dict(node.attrs))
-    elif len(datasets) == 1:
-        dataset = datasets[0].copy(deep=True)
-    else:
-        dataset = xr.merge(datasets).copy(deep=True)
-    dataset.attrs = {**dict(node.attrs), **dict(dataset.attrs)}
-    return normalize_geoips_dataset_coords(dataset)
+    return node.geoips.as_mutable_dataset
