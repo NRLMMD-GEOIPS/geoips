@@ -12,6 +12,9 @@
 This reader can take in multiple forcast times at multiple analysis times.
 """
 
+# cspell:ignore bname, cpres, dset, dtime, fcst, fpres, gfswave, lvls, tdim, tvar, ucomp
+# cspell:ignore upres, vcomp
+
 from geoips.interfaces.class_based.readers import BaseReaderPlugin
 
 # Python Standard Libraries
@@ -218,7 +221,7 @@ class GfsGribReaderPlugin(BaseReaderPlugin):
             tmp_surf = pg_frame.select(name=self.surface_vars, typeOfLevel="surface")
             surface_xr = self.surf_grb_to_xr(tmp_surf, coord_flag=coord_flag)
 
-            # Single Layer, is ok to considerd as surface (slab)
+            # Single Layer, is ok to considered as surface (slab)
             tmp_sl = pg_frame.select(typeOfLevel="atmosphereSingleLayer")
             single_atm_xr = self.surf_grb_to_xr(tmp_sl, coord_flag=coord_flag)
 

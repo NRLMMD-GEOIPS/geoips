@@ -1,0 +1,59 @@
+bug fixes:
+- title: 'Update log output for estimate area extent'
+  description: 'More useful help, print area def output template not LOG'
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/sector_utils/estimate_area_extent.py'
+  date:
+    start: 2026-08-04
+    finish: 2026-08-05
+- title: 'Note mistune and m2r2 will go away with next release'
+  description: |
+    Once we've converted to markdown documentation, we will no longer need m2r2 or
+    mistune.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'pyproject.toml'
+  date:
+    start: 2026-08-04
+    finish: 2026-08-05
+- title: 'Use PLUGINIFY_REBUILD_REGISTRIES not GEOIPS_REBUILD_REGISTRIES'
+  description: 'Separate pluginify now requires PLUGINIFY env var'
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'setup/config_geoips'
+  date:
+    start: 2026-08-04
+    finish: 2026-08-05
+- title: 'Create SATPY_TMP_DIR on environment activation'
+  description: 'satpy will fail if SATPY_TMP_DIR does not exist, so create it.'
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'setup/config_geoips'
+  date:
+    start: 2026-08-04
+    finish: 2026-08-05

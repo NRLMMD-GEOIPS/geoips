@@ -1,0 +1,68 @@
+interface: products
+family: list
+name: reprojected_channel_data
+docstring: |
+  Pass satellite channel data unmodified to output formatter.
+spec:
+  products:
+    - name: reprojected_channel_data_two_variables
+      source_names: [abi]
+      docstring: |
+        Pass ABI channel data unmodifed to output formatter
+      product_defaults: interpolator_coverage_checker
+      spec:
+        variables: ["B09BT", "B13BT"]
+        interpolator:
+          plugin:
+            arguments:
+              varlist: ["B09BT", "B13BT"]
+        coverage_checker:
+          plugin:
+            arguments:
+              variable_name: "B13BT"
+    - name: reprojected_channel_data_two_variables
+      source_names: [ahi]
+      docstring: |
+        Pass AHI channel data unmodifed to output formatter
+      product_defaults: interpolator_coverage_checker
+      spec:
+        variables: ["B09BT", "B13BT"]
+        interpolator:
+          plugin:
+            arguments:
+              varlist: ["B09BT", "B13BT"]
+        coverage_checker:
+          plugin:
+            arguments:
+              variable_name: "B13BT"
+    - name: reprojected_channel_data_all_variables
+      source_names: [abi]
+      docstring: |
+        Pass ABI channel data unmodifed to output formatter
+      product_defaults: interpolator_coverage_checker
+      spec:
+        # Include solar angles to ensure we can use these datasets with all products
+        variables: ["satellite_zenith_angle", "satellite_azimuth_angle", "solar_zenith_angle", "solar_azimuth_angle", "B01Rad", "B01Ref", "B02Rad", "B02Ref", "B03Rad", "B03Ref", "B04Rad", "B04Ref", "B05Rad", "B05Ref", "B06Rad", "B06Ref", "B07Rad", "B07BT", "B08Rad", "B08BT", "B09Rad", "B09BT", "B10Rad", "B10BT", "B11Rad", "B11BT", "B12Rad", "B12BT", "B13Rad", "B13BT", "B14Rad", "B14BT", "B15Rad", "B15BT", "B16Rad", "B16BT"]
+        interpolator:
+          plugin:
+            arguments:
+              varlist: ["satellite_zenith_angle", "satellite_azimuth_angle", "solar_zenith_angle", "solar_azimuth_angle", "B01Rad", "B01Ref", "B02Rad", "B02Ref", "B03Rad", "B03Ref", "B04Rad", "B04Ref", "B05Rad", "B05Ref", "B06Rad", "B06Ref", "B07Rad", "B07BT", "B08Rad", "B08BT", "B09Rad", "B09BT", "B10Rad", "B10BT", "B11Rad", "B11BT", "B12Rad", "B12BT", "B13Rad", "B13BT", "B14Rad", "B14BT", "B15Rad", "B15BT", "B16Rad", "B16BT"]
+        coverage_checker:
+          plugin:
+            arguments:
+              variable_name: "B13BT"
+    - name: reprojected_channel_data_all_variables
+      source_names: [ahi]
+      docstring: |
+        Pass AHI channel data unmodifed to output formatter
+      product_defaults: interpolator_coverage_checker
+      spec:
+        variables: ["B01Rad", "B01Ref", "B02Rad", "B02Ref", "B03Rad", "B03Ref", "B04Rad", "B04Ref", "B05Rad", "B05Ref", "B06Rad", "B06Ref", "B07Rad", "B07BT", "B08Rad", "B08BT", "B09Rad", "B09BT", "B10Rad", "B10BT", "B11Rad", "B11BT", "B12Rad", "B12BT", "B13Rad", "B13BT", "B14Rad", "B14BT", "B15Rad", "B15BT", "B16Rad", "B16BT"]
+        interpolator:
+          plugin:
+            arguments:
+              varlist: ["B01Rad", "B01Ref", "B02Rad", "B02Ref", "B03Rad", "B03Ref", "B04Rad", "B04Ref", "B05Rad", "B05Ref", "B06Rad", "B06Ref", "B07Rad", "B07BT", "B08Rad", "B08BT", "B09Rad", "B09BT", "B10Rad", "B10BT", "B11Rad", "B11BT", "B12Rad", "B12BT", "B13Rad", "B13BT", "B14Rad", "B14BT", "B15Rad", "B15BT", "B16Rad", "B16BT"]
+        coverage_checker:
+          plugin:
+            arguments:
+              variable_name: "B13BT"

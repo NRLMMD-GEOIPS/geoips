@@ -1,0 +1,35 @@
+bug fix:
+- title: 'Fixed multi-file, multi-channel reader bug for VIIRS SDR HDF5 reader.'
+  description: 'Fixed a file merging error when reading in multiple channel and multifile VIIRS SDR HDF5 files.'
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/plugins/modules/readers/viirs_sdr_hdf5.py'
+  date:
+    start: 2026-08-27
+    finish: 2026-08-27
+enhancement:
+- title: 'GeoIPS Workshop 2026, Dynamic Sector Example: Iceberg Dynamic Tracking'
+  description: 'Created an example for iceberg dynamic sector tracking for the GeoIPS 2026 workshop.'
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - 'geoips/plugins/modules/sector_metadata_generators/iceberg_parser.py'
+    - 'geoips/plugins/yaml/sectors/dynamic/iceberg_dyn.yaml'
+    - 'tests/scripts/viirs.iceberg.dynamic_sector.visible.sh'
+    - 'tests/sectors/iceberg/AntarcticIcebergs_202512_202601.csv'
+    - 'tests/outputs/viirs.iceberg_dynamic.Visible.imagery_clean/20251226.172257.NOAA-20.viirs.Visible.A23A_ICEBERG.89p64.NOAA.0p5.png'
+    modified:
+    - 'geoips/interfaces/class_based/sector_metadata_generators.py'
+    - 'geoips/sector_utils/tc_tracks.py'
+  date:
+    start: 2026-08-27
+    finish: 2026-08-27

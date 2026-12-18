@@ -1,0 +1,16 @@
+bug fix:
+- title: Fix timezone awareness in imerg reader
+  description: |
+    We are using strptime to parse the time units in the imerg reader, and initially
+    were not explicitly specifying the timezone, so if processing is run on a system
+    that is not set to UTC, times would all be relative to the local time zone.
+
+    Ensure we use UTC when reading the time, then set it back to tzinfo None before
+    returning (since the rest of GeoIPS is timezone naive)
+  files:
+    modified:
+    - geoips/plugins/classes/readers/imerg_hdf5.py
+  date:
+    start: 2026-11-19
+    finish: 2026-11-19
+

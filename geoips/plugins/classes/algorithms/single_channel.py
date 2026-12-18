@@ -52,9 +52,9 @@ class SingleChannelAlgorithmPlugin(BaseAlgorithmPlugin):
         arrays : list of numpy.ndarray
             * list of numpy.ndarray or numpy.MaskedArray of channel data
             * MUST be length one for single_channel algorithm.
-            * If applying solar zenith corrections and diurnal masking, the second index
-              in the arrays list must be the solar zenith angle array. This is
-              controlled in product YAML.
+            * If applying solar zenith corrections and diurnal masking, the second index in
+              the arrays list must be the solar zenith angle array. This is controlled in
+              product YAML.
             * If applying a satellite zenith angle cutoff, the final index in the arrays
               list must be the satellite zenith angle array. This is controlled in the
               product YAML.

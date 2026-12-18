@@ -1,0 +1,19 @@
+continuous integration:
+- title: 'AMSR3 reader and products.'
+  description: 'Created amsr3 sensor L1B and L1R data reader, test, and products.'
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - 'geoips/plugins/modules/readers/amsr3_l1r_netcdf.py'
+    - 'geoips/plugins/modules/readers/amsr3_netcdf.py'
+    - 'geoips/plugins/yaml/products/amsr3.yaml'
+    - 'tests/scripts/amsr3.global.37pct.imagery_clean.sh'
+    - 'tests/outputs/amsr2.global.37pct.imagery_clean/20251028.105909.gosat-gw.amsr3.37pct.global.6p58.jaxa.20p0.png'
+    modified:
+    - 'tests/integration_tests/test_integration.py'
+  date:
+    start: 2026-07-14
+    finish: 2026-07-14

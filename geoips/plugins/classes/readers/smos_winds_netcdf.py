@@ -3,6 +3,8 @@
 
 """Read derived surface winds from SAR, SMAP, SMOS, and AMSR netcdf data."""
 
+# cspell:ignore nctimearray, timeinds, timestmp, windspd
+
 from geoips.interfaces.class_based.readers import BaseReaderPlugin
 
 # Python Standard Libraries
