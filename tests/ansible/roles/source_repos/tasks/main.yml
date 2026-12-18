@@ -18,6 +18,10 @@
     repo: "{{ (repo_url_map | default({}))[repo_name] | default(geoips_repo_url ~ '/' ~ repo_name ~ '.git') }}"
     dest: "{{ geoips_packages_dir }}/{{ repo_name }}"
     version: "{{ (repo_branch_map | default({}))[repo_name] | default(omit) }}"
+  register: _clone
+  retries: 3
+  delay: 10
+  until: _clone is succeeded
   loop: "{{ plugin_repos }}"
   loop_control:
     loop_var: repo_name
@@ -51,6 +55,10 @@
     repo: "{{ (repo_url_map | default({}))[repo_name] | default(geoips_repo_url ~ '/' ~ repo_name ~ '.git') }}"
     dest: "{{ geoips_packages_dir }}/{{ repo_name }}"
     version: "{{ (repo_branch_map | default({}))[repo_name] | default(omit) }}"
+  register: _clone
+  retries: 3
+  delay: 10
+  until: _clone is succeeded
   loop: "{{ fortran_repos_ordered }}"
   loop_control:
     loop_var: repo_name
@@ -85,6 +93,10 @@
     repo: "{{ (repo_url_map | default({}))[repo_name] | default(geoips_repo_url ~ '/' ~ repo_name ~ '.git') }}"
     dest: "{{ geoips_packages_dir }}/{{ repo_name }}"
     version: "{{ (repo_branch_map | default({}))[repo_name] | default(omit) }}"
+  register: _clone
+  retries: 3
+  delay: 10
+  until: _clone is succeeded
   loop: "{{ private_plugin_repos }}"
   loop_control:
     loop_var: repo_name
@@ -109,6 +121,10 @@
     repo: "{{ (repo_url_map | default({}))[repo_name] | default(geoips_repo_url ~ '/' ~ repo_name ~ '.git') }}"
     dest: "{{ geoips_packages_dir }}/{{ repo_name }}"
     version: "{{ (repo_branch_map | default({}))[repo_name] | default(omit) }}"
+  register: _clone
+  retries: 3
+  delay: 10
+  until: _clone is succeeded
   loop: "{{ private_fortran_repos }}"
   loop_control:
     loop_var: repo_name
@@ -163,6 +179,10 @@
     repo: "{{ (repo_url_map | default({}))[repo_name] | default(geoips_repo_url ~ '/' ~ repo_name ~ '.git') }}"
     dest: "{{ geoips_packages_dir }}/{{ repo_name }}"
     version: "{{ (repo_branch_map | default({}))[repo_name] | default(omit) }}"
+  register: _clone
+  retries: 3
+  delay: 10
+  until: _clone is succeeded
   loop: "{{ extra_plugins_list | default([]) }}"
   loop_control:
     loop_var: repo_name
