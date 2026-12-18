@@ -4,6 +4,7 @@
 """Interpolators interface class."""
 
 import xarray as xr
+import numpy as np
 
 from geoips.interfaces.class_based_plugin import BaseClassPlugin
 from geoips.interfaces.base import BaseClassInterface
@@ -74,7 +75,24 @@ class BaseInterpolatorPlugin(BaseClassPlugin, abstract=True):
         kwargs["input_xarray"] = input_xarray
         kwargs.setdefault("output_xarray", xr.Dataset())
         if kwargs.get("varlist") is None:
-            kwargs["varlist"] = list(input_xarray.variables.keys())
+            kwargs["varlist"] = [
+                # include only numeric dtype variables to avoid numpy dtype
+                # incompatibilities during concatenation, refer issue 1506 for traceback
+                variable
+                for variable in input_xarray.variables.keys()
+                if np.issubdtype(input_xarray[variable].dtype, np.number)
+            ]
+        else:
+            non_numeric = [
+                variable
+                for variable in kwargs["varlist"]
+                if not np.issubdtype(input_xarray[variable].dtype, np.number)
+            ]
+            if non_numeric:
+                raise TypeError(
+                    f"varlist contains non-numeric variables that cannot be "
+                    f"interpolated: {non_numeric}"
+                )
 
         return kwargs
 
