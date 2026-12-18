@@ -11,7 +11,7 @@ from typing import Any
 from pydantic import Field, field_validator, model_validator
 
 # GeoIPS imports
-from geoips.pydantic_models.v1.bases import FrozenModel, python_identifier
+from geoips.pydantic_models.v1.bases import PermissiveFrozenModel, python_identifier
 
 
 def branch_id_from_name(name: str) -> str:
@@ -39,17 +39,16 @@ def branch_id_from_name(name: str) -> str:
     return python_identifier(re.sub(r"[^a-zA-Z0-9_]", "_", name))
 
 
-class SplitOperatorArgumentsModel(FrozenModel):
+class SplitOperatorArgumentsModel(PermissiveFrozenModel):
     """Split-Operator step argument definition.
 
     Pydantic model defining and validating Split Operator step arguments.
     """
 
-    split_on: list[str] | None = Field(
-        None,
+    split_on: list[str] = Field(
+        ...,
         min_length=1,
-        description="List of intended branches. Must include at least one item,"
-        " if given.",
+        description="List of intended branches. Must include at least one item.",
     )
     per_branch_overrides: dict[str, dict[str, Any]] | None = Field(
         default_factory=dict,
@@ -61,17 +60,17 @@ class SplitOperatorArgumentsModel(FrozenModel):
 
     @field_validator("split_on")
     @classmethod
-    def _validate_branch_ids(cls, value: list[str] | None) -> list[str] | None:
+    def _validate_branch_ids(cls, value: list[str]) -> list[str]:
         """Validate that every branch name results in a valid and unique step id.
 
         Parameters
         ----------
-        value : list[str] or None
+        value : list[str]
             The names of the branches.
 
         Returns
         -------
-        list[str] or None
+        list[str]
             The unchanged names of the branches.
 
         Raises
@@ -81,7 +80,7 @@ class SplitOperatorArgumentsModel(FrozenModel):
             step id.
         """
         names_by_id = {}
-        for name in value or []:
+        for name in value:
             branch_id = branch_id_from_name(name)
             if branch_id in names_by_id:
                 raise ValueError(
@@ -143,9 +142,6 @@ class SplitOperatorArgumentsModel(FrozenModel):
     def _validate_overrides_match_branches(self):
         """Validate that overrides are only given for branches in `split_on`.
 
-        This is skipped when `split_on` is not given, since the names of the branches
-        are not known until the workflow runs.
-
         Returns
         -------
         Self
@@ -156,9 +152,6 @@ class SplitOperatorArgumentsModel(FrozenModel):
         ValueError
             If `per_branch_overrides` includes a name that is not in `split_on`.
         """
-        if self.split_on is None:
-            return self
-
         unknown_branches = [
             branch
             for branch in self.per_branch_overrides or {}

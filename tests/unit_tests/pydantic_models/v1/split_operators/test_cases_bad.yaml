@@ -1,3 +1,21 @@
+split_on_is_required:
+  description: "split_on cannot be empty, since it decides which branches exist"
+  key: split_on
+  val: null
+  cls: SplitOperatorArgumentsModel
+  err_str: "Input should be a valid list"
+split_on_is_an_empty_list:
+  description: "split_on must include at least one branch"
+  key: split_on
+  val: []
+  cls: SplitOperatorArgumentsModel
+  err_str: "List should have at least 1 item"
+override_path_is_invalid:
+  description: "Every part of an override path must be a valid Python identifier"
+  key: per_branch_overrides/B08BT
+  val: {"algorithm..output_units": celsius}
+  cls: SplitOperatorArgumentsModel
+  err_str: "Invalid override path"
 override_for_unknown_branch:
   description: "Overrides are rejected for a branch that is not in split_on"
   key: per_branch_overrides/B09BT

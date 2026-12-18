@@ -527,6 +527,8 @@ class WorkflowStepDefinitionModel(FrozenModel):
                 raise ValueError("Split Operator steps must define a plugin name.")
             if values.get("spec") is None:
                 raise ValueError("Split Operator steps must define an inline spec.")
+            if values.get("arguments") is None:
+                raise ValueError("Split Operator steps must define arguments.")
         elif values.get("kind") == "join":
             if values.get("name") is not None:
                 raise ValueError("Join steps cannot define a plugin name.")

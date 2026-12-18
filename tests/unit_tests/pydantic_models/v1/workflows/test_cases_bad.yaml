@@ -110,4 +110,16 @@ step_definition_split_operator_missing_spec:
   cls: WorkflowStepDefinitionModel
   loc: [steps, read_data]
   err_str: "Split Operator steps must define an inline spec."
+step_definition_split_operator_missing_arguments:
+  description: "Split operator step with blank arguments is rejected."
+  key: steps/read_data
+  val:
+    kind: split_operator
+    name: split_by_channel
+    spec:
+      steps: {}
+    arguments: null
+  cls: WorkflowStepDefinitionModel
+  loc: [steps, read_data]
+  err_str: "Split Operator steps must define arguments."
 
