@@ -251,7 +251,7 @@ instructions:
       available for listing are: ["algorithms", "colormappers", "coverage_checkers",
       "databases", "filename_formatters", "interpolators", "output_checkers",
       "output_formatters", "procflows", "readers", "sector_adjusters",
-      "sector_metadata_generators", "sector_spec_generators", "split-operators",
+      "sector_metadata_generators", "sector_spec_generators", "split_operators",
       "title_formatters", "feature_annotators", "gridline_annotators",
       "product_defaults", "products", "sectors", "interfaces", "packages", "plugins",
       "scripts", "test-datasets", "unit-tests"].

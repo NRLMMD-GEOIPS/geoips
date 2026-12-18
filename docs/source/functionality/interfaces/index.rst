@@ -34,6 +34,7 @@ each interface. To learn how to author a class-based plugin, see
     class_based/sector_adjusters
     class_based/sector_metadata_generators
     class_based/sector_spec_generators
+    class_based/split_operators
     class_based/databases
     class_based/procflows
     class_based/validators
