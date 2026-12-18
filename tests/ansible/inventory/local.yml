@@ -135,10 +135,8 @@ all:
       - rayleigh
       - synth_green
 
+    # test_data_ngfs, test_data_nucaps and test_data_pyrocb are in full_test_datasets.
     private_test_datasets:
-      - test_data_ngfs
-      - test_data_nucaps
-      - test_data_pyrocb
       # - test_data_mint
       # - test_data_tomorrowio
       # - test_data_wsfm
