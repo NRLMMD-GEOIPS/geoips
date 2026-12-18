@@ -58,6 +58,7 @@ from geoips.pydantic_models.v1.filename_formatters import (
 from geoips.pydantic_models.v1.interpolators import InterpolatorArgumentsModel
 from geoips.pydantic_models.v1.output_checkers import OutputCheckerArgumentsModel
 from geoips.pydantic_models.v1.readers import ReaderArgumentsModel
+from geoips.pydantic_models.v1.split_operators import SplitOperatorArgumentsModel
 from geoips.pydantic_models.v1.title_formatters import TitleFormatterArgumentsModel
 from geoips.utils.types.partial_lexeme import Lexeme
 
@@ -262,6 +263,7 @@ _PLUGIN_ARGUMENTS_MODELS: dict[str, type] = {
     "ProductArgumentsModel": ProductArgumentsModel,
     "ReaderArgumentsModel": ReaderArgumentsModel,
     "SectorArgumentsModel": SectorArgumentsModel,
+    "SplitOperatorArgumentsModel": SplitOperatorArgumentsModel,
     "TitleFormatterArgumentsModel": TitleFormatterArgumentsModel,
     "WorkflowArgumentsModel": WorkflowArgumentsModel,
 }
