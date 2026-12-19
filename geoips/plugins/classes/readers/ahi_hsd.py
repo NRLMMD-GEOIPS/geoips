@@ -6,7 +6,8 @@
 from geoips.interfaces.class_based.readers import BaseReaderPlugin
 
 # cspell:ignore BADVALS, FLDK, GEOLL, GSICS, adname, calib, cfac, currchan, dsname
-# cspell:ignore sclunit, nprocs, gvars, nseg, segs
+# cspell:ignore sclunit, nprocs, gvars, nseg, segs, sublon, sublat, obarea, obstart,
+# cspell:ignore obend, obtimeline, LFAC, LOFF, MEMUSG, boltz, coeff, gvar, uncert
 
 # Python Standard Libraries
 from datetime import datetime, timedelta, timezone
@@ -75,7 +76,7 @@ class AhiHsdReaderPlugin(BaseReaderPlugin):
         "Error": -999.8,
         "Out_Of_Valid_Range": -999.7,
         "Root_Test": -999.6,
-        "Unitialized": -9999.9,
+        "Uninitialized": -9999.9,
     }
 
     DATASET_INFO = {
@@ -440,7 +441,7 @@ class AhiHsdReaderPlugin(BaseReaderPlugin):
                 # Create a memmap to the lat/lon file
                 # Nothing will be read until explicitly requested
                 # We are mapping this here so that the lats and lons are available when
-                # calculating satlelite angles
+                # calculating satellite angles
                 LOG.info(
                     "GETGEO memmap to {} : lat/lon file for {}".format(
                         fname, metadata["ob_area"]
@@ -605,7 +606,7 @@ class AhiHsdReaderPlugin(BaseReaderPlugin):
         block_data["block_num"] = np.frombuffer(data[0:1], dtype="uint8")[0]
         block_data["block_length"] = np.frombuffer(data[1:3], dtype="uint16")[0]
         block_data["sub_lon"] = np.frombuffer(data[3:11], dtype="float64")[0]
-        # Column sclaing factor
+        # Column scaling factor
         block_data["CFAC"] = np.frombuffer(data[11:15], dtype="uint32")[0]
         # Line scaling factor
         block_data["LFAC"] = np.frombuffer(data[15:19], dtype="uint32")[0]
@@ -688,6 +689,7 @@ class AhiHsdReaderPlugin(BaseReaderPlugin):
         block_data["block_num"] = np.frombuffer(data[0:1], dtype="uint8")[0]
         block_data["block_length"] = np.frombuffer(data[1:3], dtype="uint16")[0]
         block_data["band_number"] = np.frombuffer(data[3:5], dtype="uint16")[0]
+        # 1.20.0 reviewers - assuming this typo fix will not break anything?
         block_data["cent_wavelength"] = np.frombuffer(data[5:13], dtype="float64")[0]
         block_data["valid_bits_per_pixel"] = np.frombuffer(data[13:15], dtype="uint16")[
             0
@@ -957,7 +959,7 @@ class AhiHsdReaderPlugin(BaseReaderPlugin):
         metadata["satellite"] = metadata["block_01"]["satellite_name"]
         # Can this be gotten from the data?
         metadata["sensor"] = "AHI"
-        # Make accessable to parent classes that don't know the structure of our
+        # Make accessible to parent classes that don't know the structure of our
         # metadata
         metadata["num_lines"] = metadata["block_02"]["num_lines"]
         metadata["num_samples"] = metadata["block_02"]["num_samples"]
@@ -1378,6 +1380,7 @@ class AhiHsdReaderPlugin(BaseReaderPlugin):
                 cache_solar_angles=cache_solar_angles,
                 chunk_size=cache_chunk_size,
                 resource_tracker=resource_tracker,
+                include_solar_angles=any("solar" in x for x in chans),
             )
             if not gvars[adname]:
                 LOG.error(
@@ -1419,6 +1422,7 @@ class AhiHsdReaderPlugin(BaseReaderPlugin):
                         cache_solar_angles=cache_solar_angles,
                         chunk_size=cache_chunk_size,
                         resource_tracker=resource_tracker,
+                        include_solar_angles=any("solar" in x for x in chans),
                     )
                 except IndexError as resp:
                     LOG.exception(
@@ -1447,7 +1451,7 @@ class AhiHsdReaderPlugin(BaseReaderPlugin):
                 continue
             LOG.info("Reading %s", chan)
             if resource_tracker:
-                key = f"READ CHAN: ahi_hsd_chan_{chan}_{adname}"
+                key = f"READ CHAN: ahi_hsd_chan;{chan};{adname}"
                 resource_tracker.track_resource_usage(
                     logstr="MEMUSG",
                     verbose=False,
@@ -1806,7 +1810,7 @@ class AhiHsdReaderPlugin(BaseReaderPlugin):
             if not req_lines.intersection(lines):
                 continue
 
-            LOG.debug("Determining indicies in data array.")
+            LOG.debug("Determining indices in data array.")
             header_len = smd["block_01"]["total_header_length"]
             if not full_disk:
                 data_inds = np.where(

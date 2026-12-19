@@ -2,6 +2,13 @@
 # # # https://github.com/NRLMMD-GEOIPS.
 
 #!/bin/bash
+# NOTE this is still used by several repositories, do not delete until integration test
+# scripts have been updated for all repos.
+# * geocolor
+# * geoips_tomorrowio
+# * geoips_tropics
+# * lunarref
+# * true_color
 
 echo "$0 $@"
 

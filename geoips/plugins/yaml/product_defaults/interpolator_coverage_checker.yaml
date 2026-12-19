@@ -1,0 +1,16 @@
+# This YAML product config is useful only as a "product_template" to
+# define products directly within product_inputs/<source>.yaml
+interface: product_defaults
+family: interpolator
+name: interpolator_coverage_checker
+docstring: |
+  Interpolator and coverage checker only.
+spec:
+  interpolator:
+    plugin:
+      name: interp_nearest
+      arguments: {}
+  coverage_checker:
+    plugin:
+      name: masked_arrays
+      arguments: {}

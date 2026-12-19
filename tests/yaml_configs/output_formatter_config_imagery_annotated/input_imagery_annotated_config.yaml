@@ -1,0 +1,87 @@
+corner_labels:
+    top_left_inside:
+      label: "NRL"
+      padding: 0.3
+      text_kwargs:
+        color: blue
+        fontweight: bold
+        fontsize: medium
+    bottom_left_inside:
+      label: "CIRA"
+      padding: 0.1
+    top_right_inside:
+      label: "CIMSS"
+      text_kwargs:
+        color: orange
+        fontweight: demi 
+        fontsize: small
+    bottom_right_inside:
+      label: "SSEC"
+    top_left_outside:
+      label: "NRL"
+      padding: 0.1
+      text_kwargs:
+        color: blue
+        fontweight: bold
+        fontsize: medium
+    bottom_left_outside:
+      label: "CIRA"
+    top_right_outside:
+      label: "CIMSS"
+      text_kwargs:
+        color: orange
+        fontweight: demi 
+        fontsize: small
+      padding: 0.1
+    bottom_right_outside:
+      label: "SSEC"
+      padding: 0.1
+point_locations:
+  - location_reader:
+      filename: !ENV ${GEOIPS_PACKAGES_DIR}/geoips/tests/yaml_configs/output_formatter_config_imagery_annotated/location_tle_goes-16.txt
+      geoips_reader_plugin_name: location_tle
+      geoips_reader_args:
+        # We specifically want to plot GOES-16 from the TLE reader here.
+        platform_names: ["GOES 16"]
+        # We want the satellite location as soon as it is in view of this sector.
+        sector_name: test_goeseast_eqc_3km_nadir
+    marker_image:
+      image_path: !ENV ${GEOIPS_PACKAGES_DIR}/geoips/icons/google_satellite.png
+      image_zoom: 1.0
+      image_zorder: 3
+  - location_reader:
+      filename: !ENV ${GEOIPS_PACKAGES_DIR}/geoips/tests/yaml_configs/output_formatter_config_imagery_annotated/location_o.json
+      geoips_reader_plugin_name: location_json
+      geoips_reader_args: {}
+    marker_scatter:
+      scatter_kwargs:
+        marker: 'o'
+        color: 'fuchsia'
+        s: 100
+        zorder: 2
+  # This one out of bounds, won't be plotted.
+  - location_reader:
+      filename: !ENV ${GEOIPS_PACKAGES_DIR}/geoips/tests/yaml_configs/output_formatter_config_imagery_annotated/location_s.json
+      geoips_reader_plugin_name: location_json
+      geoips_reader_args: {}
+    marker_scatter:
+      scatter_kwargs:
+        marker: 's'
+        color: 'fuchsia'
+        s: 100
+        zorder: 2
+  # Plot both x scatter marker and geoips_logo image marker
+  - location_reader:
+      filename: !ENV ${GEOIPS_PACKAGES_DIR}/geoips/tests/yaml_configs/output_formatter_config_imagery_annotated/location_x.json
+      geoips_reader_plugin_name: location_json
+      geoips_reader_args: {}
+    marker_image:
+      image_path: !ENV ${GEOIPS_PACKAGES_DIR}/geoips/icons/geoips_logo.png
+      image_zoom: 0.03
+      image_zorder: 1
+    marker_scatter:
+      scatter_kwargs:
+        marker: 'x'
+        color: 'blue'
+        s: 100
+        zorder: 2

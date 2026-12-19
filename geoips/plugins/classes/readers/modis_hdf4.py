@@ -21,12 +21,16 @@ The MOD03 and MOD14 files have the geolocation (lat/lon) and sensor geometry
 infomation, while other files have values at each channels.
 """
 
+# cspell:ignore NUMVAL, chanlocs, chanlocspath, chanlocspaths, currvar, ishdf, nparr
+# cspell:ignore sfgvar
+
 from geoips.interfaces.class_based.readers import BaseReaderPlugin
 
 # Python Standard Libraries
 from datetime import datetime
 import logging
 from os.path import basename
+from os import getenv
 
 # Third-Party Libraries
 import numpy as np
@@ -37,11 +41,14 @@ from geoips.utils.context_managers import import_optional_dependencies
 
 LOG = logging.getLogger(__name__)
 
-with import_optional_dependencies(loglevel="info"):
-    """Attempt to import a package and print to LOG.info if the import fails."""
-    from pyhdf.HDF import ishdf
-    from pyhdf.SD import SD, SDC
-    from pyhdf.error import HDF4Error
+if getenv("DISABLE_PYHDF_IMPORTS") == "True":
+    print("Skipping pyhdf imports, DISABLE_PYHDF_IMPORTS True.")
+else:
+    with import_optional_dependencies(loglevel="info"):
+        """Attempt to import a package and print to LOG.info if the import fails."""
+        from pyhdf.HDF import ishdf
+        from pyhdf.SD import SD, SDC
+        from pyhdf.error import HDF4Error
 
 LOG.info("info on imported functions")
 

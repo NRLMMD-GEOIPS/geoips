@@ -1,0 +1,22 @@
+enhancement:
+- title: 'Add ability to request top/bottom/left/right/inside/outside corner labels'
+  description: |
+    For imagery_annotated. Support padding, text_kwargs, and label contents in the
+    config. Test example contains all 8 example locations, with various combinations of
+    arguments specified.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/plugins/modules/output_formatters/imagery_annotated.py'
+    - 'tests/outputs/config_based/output_formatter_config_imagery_annotated/20200918.195020.goes-16.abi.Infrared-Gray.test_goeseast_eqc_3km_nadir.100p00.noaa.3p0.png'
+    - 'tests/yaml_configs/output_formatter_config_imagery_annotated/input_imagery_annotated_config.yaml'
+  related-issue:
+    internal: geoips#1104 - add corner labeling to imagery_annotated
+  date:
+    start: 2026-08-25
+    finish: 2026-08-25

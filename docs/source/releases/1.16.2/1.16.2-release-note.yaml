@@ -14,10 +14,9 @@ documentation:
     start: 2025-07-12
     finish: 2025-07-12
   related-issue:
-    internal: GEOIPS#861 - 1.16.2 updates
+    internal: geoips#861 - 1.16.2 updates
 - title: Update upcoming and tagged versions
   description: |
-
     * Tagged version: 1.16.2
     * Upcoming version: 1.16.3
   files:
@@ -28,4 +27,4 @@ documentation:
     start: 2025-07-12
     finish: 2025-07-12
   related-issue:
-    internal: GEOIPS#861 - 1.16.2 updates
+    internal: geoips#861 - 1.16.2 updates
