@@ -96,7 +96,7 @@ class GfsGribReaderPlugin(BaseReaderPlugin):
         varlist = {}
         unq_pres = False
         for i in tmp_vars:
-            key = "_".join(i.lower().split(" "))
+            key = "_".join(i.lower().split(" ")).replace("/", "_")
             tmp_data = next(j for j in grb_obj if j["name"] == i)
 
             data_attrs = {k: tmp_data[k] for k in self.tmp_attrs}
@@ -164,7 +164,7 @@ class GfsGribReaderPlugin(BaseReaderPlugin):
         lats, lons = grb_obj[0].latlons()
 
         for i in grb_obj:
-            tmp_key = "_".join(i.name.lower().split(" "))
+            tmp_key = "_".join(i.name.lower().split(" ")).replace("/", "_")
 
             data_attrs = {k: i[k] for k in self.surf_attrs}
             if coord_flag:

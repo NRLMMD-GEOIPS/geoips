@@ -1,0 +1,88 @@
+{
+  "arch": {
+    "cpu": "AMD EPYC 9275F 24-Core Processor",
+    "machine": "x86_64",
+    "set": "x86_64",
+    "vendor": "AuthenticAMD"
+  },
+  "containers": {},
+  "env": {
+    "blas": {
+      "name": "scipy-openblas",
+      "threads": null,
+      "version": "0.3.31.188.0"
+    },
+    "byteorder": "little",
+    "dask": "2026.3.0",
+    "geoips": "1.20.0",
+    "numpy": "2.4.6",
+    "platform": "linux",
+    "python": "3.11.18",
+    "xarray": "2026.4.0"
+  },
+  "precision": 6,
+  "schema_version": 1,
+  "steps": {
+    "algorithm": {
+      "kind": "algorithm",
+      "parents": [
+        "reader"
+      ],
+      "plugin": "windbarbs_dmw",
+      "token": "dask:610ecfb130fb8c29816a5c72580bdc4e"
+    },
+    "colormapper": {
+      "kind": "colormapper",
+      "parents": [
+        "coverage_checker"
+      ],
+      "plugin": "matplotlib_linear_norm",
+      "token": "dask:4e89187dc56b71014ea9dc6b07f11cb4"
+    },
+    "coverage_checker": {
+      "kind": "coverage_checker",
+      "parents": [
+        "algorithm",
+        "sector"
+      ],
+      "plugin": "windbarbs",
+      "token": "dask:f7b6a56f1f31ac8e81f17ea0675eb32a"
+    },
+    "filename_formatter": {
+      "kind": "filename_formatter",
+      "parents": [
+        "algorithm",
+        "coverage_checker",
+        "sector"
+      ],
+      "plugin": "geoips_fname",
+      "token": "dask:1ae201e77ed811f292bea870e53c1893"
+    },
+    "output_formatter": {
+      "kind": "output_formatter",
+      "parents": [
+        "algorithm",
+        "colormapper",
+        "filename_formatter",
+        "sector"
+      ],
+      "plugin": "imagery_windbarbs",
+      "token": "dask:6c7d62453bc32f01f40143ee02b4d7e0"
+    },
+    "reader": {
+      "kind": "reader",
+      "parents": [
+        "sector"
+      ],
+      "plugin": "abi_l2_netcdf",
+      "token": "dask:a58db5f52483b7b6b740f8056a04dc7a"
+    },
+    "sector": {
+      "kind": "sector",
+      "parents": [],
+      "plugin": "goes_east",
+      "token": "dask:84f60bc0aa59eecbaf63ec90b5793212"
+    }
+  },
+  "workflow": "abi.static.dmw.imagery.windbarbs"
+}

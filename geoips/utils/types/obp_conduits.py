@@ -39,13 +39,28 @@ def _extract_attr(child, attr_name):
     return child.ds.attrs.get(attr_name) if child.ds is not None else None
 
 
-def _flatten_datatree_for_legacy_plugin(ds, child):
+def _data_child_datasets(child):
+    """Return the non-empty child datasets of *child*, in tree order."""
+    datasets = []
+    for name, sub in dict(child.children).items():
+        if name == "METADATA":
+            continue
+        dataset = sub.to_dataset()
+        if dataset.variables:
+            datasets.append(dataset)
+    return datasets
+
+
+def _flatten_datatree_for_legacy_plugin(ds, child, variables=None):
     """Flatten a multi-child DataTree into a single Dataset for legacy plugins.
 
     Reader plugins produce DataTrees with child nodes per dataset key
-    (``/METADATA``, ``/wind_speed``, …).  The root Dataset has no data
-    variables — only attrs.  Legacy plugins expect a single flat Dataset,
-    so children are merged here into one.
+    (``/wind_speed``, …).  The root Dataset has no data variables — only
+    attrs.  Legacy plugins expect a single flat Dataset, so children are
+    merged here into one.  When multiple children cannot be merged (for
+    example repeated variable names with different values), pick the child
+    containing the requested *variables*, or the first child as metadata
+    fallback.
 
     Parameters
     ----------
@@ -53,6 +68,8 @@ def _flatten_datatree_for_legacy_plugin(ds, child):
         Root Dataset of the child node (may be empty).
     child : xr.DataTree
         The upstream child node with sub-datasets as its own children.
+    variables : list[str] or None
+        Variables requested by the downstream step, if known.
 
     Returns
     -------
@@ -60,18 +77,37 @@ def _flatten_datatree_for_legacy_plugin(ds, child):
         Flattened Dataset, or *ds* unchanged if no children need merging.
     """
     if ds is not None and not ds.data_vars and child.children:
-        children = list(child.children.values())
-        if len(children) == 1:
-            merged = children[0].to_dataset()
+        datasets = _data_child_datasets(child)
+        if not datasets:
+            merged = xr.Dataset()
+        elif len(datasets) == 1:
+            merged = datasets[0]
         else:
-            merged = xr.merge([c.to_dataset() for c in children])
-        for k, v in ds.attrs.items():
-            merged.attrs.setdefault(k, v)
+            selected = []
+            if isinstance(variables, dict):
+                variables = [v for vals in variables.values() for v in vals]
+            if isinstance(variables, list):
+                selected_vars = [
+                    v for v in variables if v not in ("latitude", "longitude")
+                ]
+                if selected_vars:
+                    selected = [
+                        d
+                        for d in datasets
+                        if any(v in d.variables for v in selected_vars)
+                    ]
+            pool = selected or datasets
+            try:
+                merged = xr.merge(pool)
+            except ValueError:
+                merged = pool[0]
+        if ds is not None:
+            merged.attrs = {**dict(merged.attrs), **dict(ds.attrs)}
         return normalize_geoips_dataset_coords(merged)
     return normalize_geoips_dataset_coords(ds)
 
 
-def _extract_ds(child):
+def _extract_ds(child, variables=None):
     """Extract the Dataset payload from a DataTree child.
 
     DataTreeDitto and plain DataTree nodes are unwrapped to their
@@ -84,6 +120,9 @@ def _extract_ds(child):
     ----------
     child : DataTreeDitto or xr.DataTree or Any
         Upstream child node or raw value.
+    variables : list[str] or None
+        Variables requested by the downstream step, used to pick among
+        multiple reader child datasets when they cannot be merged.
 
     Returns
     -------
@@ -97,7 +136,56 @@ def _extract_ds(child):
     else:
         return child
 
-    return _flatten_datatree_for_legacy_plugin(ds, child)
+    return _flatten_datatree_for_legacy_plugin(ds, child, variables)
+
+
+def _extract_datatree_dict(child):
+    """Return a reader node's children as a legacy ``{key: Dataset}`` dict."""
+    if isinstance(child, DataTreeDitto):
+        root_ds = child.ds
+    elif isinstance(child, xr.DataTree):
+        root_ds = child.ds
+    else:
+        return None
+    if not child.children:
+        return None
+    result = {}
+    for name, sub in dict(child.children).items():
+        dataset = sub.to_dataset()
+        if dataset.variables or name != "METADATA":
+            result[name] = normalize_geoips_dataset_coords(dataset)
+    attrs = dict(root_ds.attrs) if root_ds is not None else {}
+    result["METADATA"] = xr.Dataset(attrs=attrs)
+    return result
+
+
+def iter_reader_datasets(child):
+    """Yield ``(name, Dataset)`` for each non-empty child of a reader node.
+
+    Child attrs inherit the reader root attrs (metadata takes precedence).
+    """
+    if isinstance(child, DataTreeDitto):
+        root_ds = child.ds
+    elif isinstance(child, xr.DataTree):
+        root_ds = child.ds
+    else:
+        return []
+    root_attrs = dict(root_ds.attrs) if root_ds is not None else {}
+    result = []
+    for name, sub in dict(child.children).items():
+        if name == "METADATA":
+            continue
+        dataset = sub.to_dataset()
+        if not dataset.variables:
+            continue
+        attrs = {**dict(dataset.attrs), **root_attrs}
+        result.append(
+            (
+                name,
+                normalize_geoips_dataset_coords(dataset.assign_attrs(attrs)),
+            )
+        )
+    return result
 
 
 def _extract_product_name(child):

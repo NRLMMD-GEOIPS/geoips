@@ -91,6 +91,59 @@ class BaseReaderPlugin(BaseClassPlugin, abstract=True):
 
         return kwargs
 
+    @staticmethod
+    def _self_register_area_def(dataset, dataset_name, source_name):
+        """Build the self-registration area definition for *dataset*.
+
+        Mirrors the legacy single-source procflow: use the dataset's
+        ``area_definition`` attr if set, otherwise construct a swath area
+        definition from its latitude/longitude.
+        """
+        attrs = dataset.attrs
+        area_def = attrs.get("area_definition")
+        if area_def is None:
+            if "latitude" not in dataset.variables or (
+                "longitude" not in dataset.variables
+            ):
+                return None
+            import pyresample
+
+            orig_lons = dataset["longitude"]
+            lons = pyresample.utils.wrap_longitudes(orig_lons)
+            lats = dataset["latitude"]
+            area_def = pyresample.geometry.SwathDefinition(lons=lons, lats=lats)
+            min_lat = lats.min()
+            max_lat = lats.max()
+            min_lon = orig_lons.min()
+            max_lon = orig_lons.max()
+            if max_lon > 180 and min_lon < 180:
+                min_lon = lons.where(lons > 0).min()
+                max_lon = lons.where(lons < 0).max()
+            else:
+                min_lon = lons.min()
+                max_lon = lons.max()
+            area_def.area_extent_ll = [min_lon, min_lat, max_lon, max_lat]
+            if "interpolation_radius_of_influence" in attrs:
+                area_def.pixel_size_x = attrs["interpolation_radius_of_influence"]
+                area_def.pixel_size_y = attrs["interpolation_radius_of_influence"]
+            elif "sample_distance_km" in attrs:
+                area_def.pixel_size_x = attrs["sample_distance_km"]
+                area_def.pixel_size_y = attrs["sample_distance_km"]
+
+        if not hasattr(area_def, "sector_info"):
+            area_def.sector_info = {}
+        area_def.sector_info["self_register_dataset"] = dataset_name
+        area_def.sector_info["self_register_source"] = source_name
+        if not hasattr(area_def, "sector_type"):
+            area_def.sector_type = "self_register"
+        if not hasattr(area_def, "name"):
+            area_def.name = area_def.sector_type
+        if not hasattr(area_def, "area_id"):
+            area_def.area_id = area_def.sector_type
+        if not hasattr(area_def, "description"):
+            area_def.description = area_def.sector_type
+        return area_def
+
     def _post_call(self, data=None, *args, _obp_initiated=False, **kwargs):
         """Merge reader dict output into a ``DataTree`` for OBP.
 
@@ -103,6 +156,16 @@ class BaseReaderPlugin(BaseClassPlugin, abstract=True):
             metadata = data.pop("METADATA")
             root_ds = xr.Dataset()
             root_ds.attrs.update(metadata.attrs)
+            sr_dataset = kwargs.get("self_register_dataset")
+            sr_source = kwargs.get("self_register_source")
+            if sr_dataset and sr_source and sr_dataset in data:
+                area_def = self._self_register_area_def(
+                    data[sr_dataset], sr_dataset, sr_source
+                )
+                if area_def is not None:
+                    root_ds.attrs["area_definition"] = area_def
+                    for val in data.values():
+                        val.attrs["area_definition"] = area_def
             dt = xr.DataTree(root_ds, name=getattr(self, "name", "reader"))
             for key, val in data.items():
                 dt[key] = xr.DataTree(normalize_geoips_dataset_coords(val), name=key)

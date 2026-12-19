@@ -45,8 +45,15 @@ spec:
     filename_formatter:
       kind: filename_formatter
       name: geoips_fname
-      # depends_on: [sgli_IR_RGB.algorithm, sector, check_coverage]
-      depends_on: [sgli_IR_RGB.algorithm, sector]
+      depends_on:
+        - sgli_IR_RGB.algorithm
+        - sgli_IR_RGB.coverage_checker
+        - sector
     output_formatter:
       kind: output_formatter
       name: imagery_clean
+      depends_on:
+        - sgli_IR_RGB.algorithm
+        - sgli_IR_RGB.colormapper
+        - filename_formatter
+        - sector

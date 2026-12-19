@@ -1,0 +1,102 @@
+{
+  "arch": {
+    "cpu": "AMD EPYC 9275F 24-Core Processor",
+    "machine": "x86_64",
+    "set": "x86_64",
+    "vendor": "AuthenticAMD"
+  },
+  "containers": {
+    "abi_Infrared": {
+      "kind": "workflow",
+      "parents": [
+        "sector",
+        "reader"
+      ],
+      "plugin": "abi_Infrared",
+      "scopes": [],
+      "token": "dask:27e0c755ba02e429b560496b941c1bff"
+    }
+  },
+  "env": {
+    "blas": {
+      "name": "scipy-openblas",
+      "threads": null,
+      "version": "0.3.31.188.0"
+    },
+    "byteorder": "little",
+    "dask": "2026.3.0",
+    "geoips": "1.20.0",
+    "numpy": "2.4.6",
+    "platform": "linux",
+    "python": "3.11.18",
+    "xarray": "2026.4.0"
+  },
+  "precision": 6,
+  "schema_version": 1,
+  "steps": {
+    "abi_Infrared/algorithm": {
+      "kind": "algorithm",
+      "parents": [
+        "interpolator"
+      ],
+      "plugin": "single_channel",
+      "token": "dask:a8d2c7e7bf7ef15e965c5d8a21fa3185"
+    },
+    "abi_Infrared/colormapper": {
+      "kind": "colormapper",
+      "parents": [],
+      "plugin": "Infrared",
+      "token": "dask:9f6d5e39ecaa34f3cc0c2ecfab8cc3f4"
+    },
+    "abi_Infrared/coverage_checker": {
+      "kind": "coverage_checker",
+      "parents": [
+        "algorithm"
+      ],
+      "plugin": "masked_arrays",
+      "token": "dask:066abf3dd23d4c6bae9f2992ba112b11"
+    },
+    "abi_Infrared/interpolator": {
+      "kind": "interpolator",
+      "parents": [],
+      "plugin": "interp_nearest",
+      "token": "dask:3f0bb8070b200c453dd48eaf623e4f0b"
+    },
+    "filename_formatter": {
+      "kind": "filename_formatter",
+      "parents": [
+        "abi_Infrared.algorithm",
+        "sector",
+        "abi_Infrared.coverage_checker"
+      ],
+      "plugin": "geoips_netcdf_fname",
+      "token": "dask:8c25d62198bfd489c6594bf33f426ced"
+    },
+    "output_formatter": {
+      "kind": "output_formatter",
+      "parents": [
+        "abi_Infrared.algorithm",
+        "abi_Infrared.colormapper",
+        "filename_formatter",
+        "sector"
+      ],
+      "plugin": "netcdf_geoips",
+      "token": "dask:8df5d1b9d15bdc9e1202870ed0c4e401"
+    },
+    "reader": {
+      "kind": "reader",
+      "parents": [
+        "sector"
+      ],
+      "plugin": "abi_netcdf",
+      "token": "dask:6b56c9e49652c3e9b605b3cb16ee96a8"
+    },
+    "sector": {
+      "kind": "sector",
+      "parents": [],
+      "plugin": "test_goes16_eqc_10km_edge_night_20200918T1950Z",
+      "token": "dask:57ead3d46dc2dc6e544ec0a19197c960"
+    }
+  },
+  "workflow": "abi_static_infrared_netcdf_geoips"
+}

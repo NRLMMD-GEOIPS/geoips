@@ -1,0 +1,102 @@
+{
+  "arch": {
+    "cpu": "AMD EPYC 9275F 24-Core Processor",
+    "machine": "x86_64",
+    "set": "x86_64",
+    "vendor": "AuthenticAMD"
+  },
+  "containers": {
+    "seviri_Day_Solar": {
+      "kind": "workflow",
+      "parents": [
+        "sector",
+        "reader"
+      ],
+      "plugin": "seviri_Day_Solar",
+      "scopes": [],
+      "token": "dask:e94a170ca5437607032cec5389c465ed"
+    }
+  },
+  "env": {
+    "blas": {
+      "name": "scipy-openblas",
+      "threads": null,
+      "version": "0.3.31.188.0"
+    },
+    "byteorder": "little",
+    "dask": "2026.3.0",
+    "geoips": "1.20.0",
+    "numpy": "2.4.6",
+    "platform": "linux",
+    "python": "3.11.18",
+    "xarray": "2026.4.0"
+  },
+  "precision": 6,
+  "schema_version": 1,
+  "steps": {
+    "filename_formatter": {
+      "kind": "filename_formatter",
+      "parents": [
+        "seviri_Day_Solar.algorithm",
+        "sector",
+        "seviri_Day_Solar.coverage_checker"
+      ],
+      "plugin": "geoips_fname",
+      "token": "dask:c73895859e3a592c1e3fafee48c661d3"
+    },
+    "output_formatter": {
+      "kind": "output_formatter",
+      "parents": [
+        "seviri_Day_Solar.algorithm",
+        "seviri_Day_Solar.colormapper",
+        "filename_formatter",
+        "sector"
+      ],
+      "plugin": "imagery_clean",
+      "token": "dask:1b4fda662b542d7a74eb70af16f6b4fa"
+    },
+    "reader": {
+      "kind": "reader",
+      "parents": [
+        "sector"
+      ],
+      "plugin": "seviri_hrit",
+      "token": "dask:f56a359c4f3d595540413ef14b048322"
+    },
+    "sector": {
+      "kind": "sector",
+      "parents": [],
+      "plugin": "test_meteoeu_eqc_3km_landocean",
+      "token": "dask:f3361e72c85e43061ac06d6478854ba1"
+    },
+    "seviri_Day_Solar/algorithm": {
+      "kind": "algorithm",
+      "parents": [
+        "interpolator"
+      ],
+      "plugin": "Day_Solar",
+      "token": "dask:c0c255f6e409b8e706846577506d1e92"
+    },
+    "seviri_Day_Solar/colormapper": {
+      "kind": "colormapper",
+      "parents": [],
+      "plugin": "cmap_rgb",
+      "token": "dask:7764bfbca3171b7af557e9e748a353f9"
+    },
+    "seviri_Day_Solar/coverage_checker": {
+      "kind": "coverage_checker",
+      "parents": [
+        "algorithm"
+      ],
+      "plugin": "rgba",
+      "token": "dask:8f0d3b651484690118bbb960aac25d7a"
+    },
+    "seviri_Day_Solar/interpolator": {
+      "kind": "interpolator",
+      "parents": [],
+      "plugin": "interp_nearest",
+      "token": "dask:81c8fd6562638a1b934dc327da79bbe8"
+    }
+  },
+  "workflow": "seviri_day_solar_imagery_clean"
+}

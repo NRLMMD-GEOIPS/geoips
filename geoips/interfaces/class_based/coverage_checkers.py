@@ -54,11 +54,19 @@ class BaseCoverageCheckerPlugin(BaseClassPlugin, abstract=True):
             When ``minimum_coverage`` is set and any variable's
             coverage percentage falls below it.
         """
-        if _obp_initiated and "variable_name" not in kwargs:
-            kwargs["variable_name"] = self._infer_variable_name(data)
+        explicit_variable_name = "variable_name" in kwargs
+        if _obp_initiated and not explicit_variable_name:
+            kwargs["variable_name"] = self._infer_variable_name(
+                data, kwargs.get("product_name")
+            )
 
         variables = kwargs.get("variables")
-        if not _obp_initiated or not isinstance(variables, list):
+        if (
+            not _obp_initiated
+            or not isinstance(variables, list)
+            or explicit_variable_name
+            or "product_name" in kwargs
+        ):
             return super()._invoke(data, *args, _obp_initiated=_obp_initiated, **kwargs)
 
         minimum_coverage = kwargs.pop("minimum_coverage", 10.0)
@@ -81,16 +89,21 @@ class BaseCoverageCheckerPlugin(BaseClassPlugin, abstract=True):
                 result = res
         return result
 
-    def _infer_variable_name(self, data):
+    def _infer_variable_name(self, data, product_name=None):
         """Infer the coverage-checker variable from upstream data when unambiguous.
 
         Coverage checker steps may be inserted automatically while expanding legacy
         product definitions. In those cases, the product configuration often does not
-        name the algorithm output variable. Use the actual upstream dataset at call
-        time to infer the variable only when exactly one data variable is available.
+        name the algorithm output variable. Prefer the workflow's product name when
+        it is present in the upstream dataset; otherwise use the actual upstream
+        dataset at call time to infer the variable only when exactly one data
+        variable is available.
         """
         dataset = to_mutable_dataset(data)
-        data_vars = list(getattr(dataset, "data_vars", []))
+        data_vars = list(getattr(dataset, "data_vars", ()))
+
+        if product_name and product_name in getattr(dataset, "variables", ()):
+            return product_name
 
         if len(data_vars) == 1:
             return data_vars[0]
@@ -117,7 +130,7 @@ class BaseCoverageCheckerPlugin(BaseClassPlugin, abstract=True):
         Legacy (non-OBP) inputs pass through unchanged.
         """
         if _obp_initiated and isinstance(data, xr.DataTree):
-            data = to_mutable_dataset(data)
+            data = to_mutable_dataset(data, kwargs.get("variables"))
         return super()._pre_call(data, *args, _obp_initiated=_obp_initiated, **kwargs)
 
     def _post_call(self, data=None, *args, _obp_initiated=False, **kwargs):

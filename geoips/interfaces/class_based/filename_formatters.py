@@ -31,6 +31,13 @@ class BaseFilenameFormatterPlugin(BaseClassPlugin, abstract=True):
         repeat ``arguments: {area_def: null}``.
         """
         kwargs.setdefault("area_def", None)
+        if kwargs["area_def"] is None:
+            xobj = kwargs.get("xarray_obj")
+            if xobj is not None and hasattr(xobj, "attrs"):
+                attrs = xobj.attrs
+                kwargs["area_def"] = attrs.get("area_definition") or attrs.get(
+                    "area_def"
+                )
         return kwargs
 
     def _pre_call(self, data=None, *args, _obp_initiated=False, **kwargs):
@@ -46,8 +53,13 @@ class BaseFilenameFormatterPlugin(BaseClassPlugin, abstract=True):
         """
         kwargs_modified = False
         if _obp_initiated:
-            if isinstance(data, xr.DataTree):
-                data = to_mutable_dataset(data)
+            xobj = kwargs.get("xarray_obj")
+            if xobj is not None:
+                data = xobj
+                if isinstance(data, xr.DataTree):
+                    data = to_mutable_dataset(data, kwargs.get("variables"))
+            elif isinstance(data, xr.DataTree):
+                data = to_mutable_dataset(data, kwargs.get("variables"))
             if "product_names" not in kwargs and "product_name" in kwargs:
                 kwargs["product_names"] = [kwargs["product_name"]]
                 kwargs_modified = True

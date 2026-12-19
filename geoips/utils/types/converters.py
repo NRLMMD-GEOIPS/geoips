@@ -243,28 +243,45 @@ def dataset_to_masked_array(dataset: xr.Dataset, **kwargs: Any) -> np.ma.MaskedA
 # ---------------------------------------------------------------------------
 
 
-def dataset_vars_to_numpy_list(dataset: xr.Dataset, **kwargs: Any) -> list[np.ndarray]:
+def dataset_vars_to_numpy_list(
+    dataset: xr.Dataset, variables=None, **kwargs: Any
+) -> list[np.ndarray]:
     """Extract every data variable as a list of arrays.
 
-    Arrays are returned in insertion order (the order they appear when
-    iterating ``dataset.data_vars``).  This is stable for a given
-    dataset but callers that need a specific ordering should sort or
-    filter the list themselves.
+    When *variables* is given, arrays are returned in that order (matching the
+    legacy procflow, including coordinate variables such as solar zenith
+    angle). Otherwise they are returned in ``dataset.data_vars`` insertion
+    order. Arrays are masked arrays so algorithms keep masks and fill values.
 
     Parameters
     ----------
     dataset : xr.Dataset
-    kwargs : Ignored — future slot for ``variables`` subset / ordering context.
+
+    variables : list[str] or dict or None
+        Requested variable names, in product order.
+
+    kwargs : Ignored — future slot for subset / ordering context.
 
     Returns
     -------
     list[np.ndarray]
-        One array per data variable, in insertion order.
+        One array per requested (or data) variable, in order.
     """
+    if isinstance(variables, dict):
+        variables = [v for vals in variables.values() for v in vals]
+    if isinstance(variables, list):
+        list_arrays = [
+            dataset[var].to_masked_array()
+            for var in variables
+            if var in dataset.variables
+        ]
+        if list_arrays:
+            return list_arrays
+
     list_arrays = []
     for var in dataset.data_vars:
         if var not in ["latitude", "longitude"]:
-            list_arrays.append(dataset[var].values)
+            list_arrays.append(dataset[var].to_masked_array())
 
     return list_arrays
 

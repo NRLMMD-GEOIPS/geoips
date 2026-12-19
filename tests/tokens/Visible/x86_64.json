@@ -1,0 +1,87 @@
+{
+  "arch": {
+    "cpu": "AMD EPYC 9275F 24-Core Processor",
+    "machine": "x86_64",
+    "set": "x86_64",
+    "vendor": "AuthenticAMD"
+  },
+  "containers": {},
+  "env": {
+    "blas": {
+      "name": "scipy-openblas",
+      "threads": null,
+      "version": "0.3.31.188.0"
+    },
+    "byteorder": "little",
+    "dask": "2026.3.0",
+    "geoips": "1.20.0",
+    "numpy": "2.4.6",
+    "platform": "linux",
+    "python": "3.11.18",
+    "xarray": "2026.4.0"
+  },
+  "precision": 6,
+  "schema_version": 1,
+  "steps": {
+    "algorithm": {
+      "kind": "algorithm",
+      "parents": [
+        "interpolator"
+      ],
+      "plugin": "single_channel",
+      "token": "dask:04086b9377694796dfbc9c64ba75c6c6"
+    },
+    "colormapper": {
+      "kind": "colormapper",
+      "parents": [],
+      "plugin": "matplotlib_linear_norm",
+      "token": "dask:cb999fbcd8b0d7c8eadf8beeff9d0af9"
+    },
+    "features": {
+      "kind": "feature_annotator",
+      "parents": [],
+      "plugin": "default",
+      "token": "dask:b27c0376f5793d87784a77eed95e7970"
+    },
+    "gridlines": {
+      "kind": "gridline_annotator",
+      "parents": [],
+      "plugin": "default",
+      "token": "dask:0f1371b588554d6c43f73f045f42c252"
+    },
+    "interpolator": {
+      "kind": "interpolator",
+      "parents": [
+        "reader",
+        "sector"
+      ],
+      "plugin": "interp_nearest",
+      "token": "dask:d202693275f4b2ccde9ba7f65cc8576e"
+    },
+    "output_formatter": {
+      "kind": "output_formatter",
+      "parents": [
+        "algorithm",
+        "colormapper",
+        "gridlines",
+        "features",
+        "sector"
+      ],
+      "plugin": "imagery_annotated",
+      "token": "dask:27c49cfb5dc43f0494530d6bba7c8682"
+    },
+    "reader": {
+      "kind": "reader",
+      "parents": [],
+      "plugin": "abi_netcdf",
+      "token": "dask:6539e35bff6b4df2df3f0e7ec2022fbb"
+    },
+    "sector": {
+      "kind": "sector",
+      "parents": [],
+      "plugin": "goes_east",
+      "token": "dask:00505723305ef14a48705d3a9f509f5d"
+    }
+  },
+  "workflow": "Visible"
+}
