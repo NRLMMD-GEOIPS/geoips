@@ -11,6 +11,7 @@
 import pytest
 
 # GeoIPS Libraries
+from geoips.interfaces import workflows as workflow_plugins
 from geoips.pydantic_models.v1 import workflows
 
 # The following tests would be added in the later stage of OBP
@@ -91,3 +92,17 @@ def test_bad_get_plugin_names_invalid_kind(caplog):
         assert any(
             "is not a recognized plugin kind." in message for message in caplog.messages
         )
+
+
+@pytest.mark.parametrize("name", ["ABI-Infrared", "AHI-Infrared", "VIIRS-Infrared"])
+def test_sub_workflow_entry_step_reads_input(name):
+    """Expanding a workflow step feeds the parent's deps in through ``_input``.
+
+    Parent step ids are not steps of the sub-workflow, so writing them into its
+    entry step failed validation. An explicit ``_input`` is left as declared.
+    """
+    steps = workflow_plugins.get_plugin(name, _expand=True)["spec"]["steps"]
+    annotated = steps["apply_imagery_annotated"]["spec"]["steps"]
+    assert annotated["apply_imagery_annotated"]["depends_on"] == ["_input"]
+    base = steps["infrared_workflow"]["spec"]["steps"]
+    assert base["interpolator"]["depends_on"] == ["_input", "_input"]

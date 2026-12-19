@@ -36,6 +36,8 @@ spec:
     reader:
       kind: reader
       name: mimic_netcdf
+      arguments:
+        variables: ["tpw"]  # OBP drops product variables (#1567)
       depends_on: [sector]
     mimic_TPW_CIMSS:
       kind: product

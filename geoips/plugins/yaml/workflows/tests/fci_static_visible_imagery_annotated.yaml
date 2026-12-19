@@ -36,6 +36,8 @@ spec:
     reader:
       kind: reader
       name: fci_netcdf
+      arguments:
+        variables: ["B03Ref", "solar_zenith_angle", "satellite_zenith_angle"]  # OBP drops product variables (#1567)
       depends_on: []
     fci_Visible:
       kind: product

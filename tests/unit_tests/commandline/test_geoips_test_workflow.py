@@ -7,7 +7,9 @@ See geoips/commandline/ancillary_info/cmd_instructions.yaml for more information
 """
 
 import pytest
+import xarray as xr
 
+from geoips.commandline.geoips_test import failed_output_checks
 from geoips.interfaces import workflows
 from tests.unit_tests.commandline.cli_top_level_tester import BaseCliTest
 
@@ -128,3 +130,17 @@ def test_command_combinations(monkeypatch, caplog, args):
     if args == ["geoips", "test", "workflow"]:
         pytest.skip("Deferred until PR #1380 addresses OBP interpolator handling.")
     test_sub_cmd.test_command_combinations(monkeypatch, args=args, caplog=caplog)
+
+
+def test_failed_output_checks():
+    """Only output checker steps with a nonzero result are reported."""
+    tree = xr.DataTree.from_dict(
+        {
+            "/good": xr.Dataset(attrs={"plugin_kind": "output_checker", "value": 0}),
+            "/sub/bad": xr.Dataset(
+                attrs={"plugin_kind": "output_checker", "value": 17}
+            ),
+            "/algo": xr.Dataset(attrs={"plugin_kind": "algorithm", "value": 3}),
+        }
+    )
+    assert failed_output_checks(tree) == ["/sub/bad"]

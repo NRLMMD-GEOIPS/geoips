@@ -3,14 +3,17 @@
 
 """Geoips style NetCDF output format."""
 
-from geoips.interfaces.class_based.output_formatters import NetcdfOutputFormatterPlugin
+# 1.19 wrote through netcdf_xarray; the base class copy lacks its kwargs (#1521)
+from geoips.plugins.classes.output_formatters.netcdf_xarray import (
+    NetcdfXarrayOutputFormatterPlugin,
+)
 
 import logging
 
 LOG = logging.getLogger(__name__)
 
 
-class NetcdfGeoipOutputFormatterPlugin(NetcdfOutputFormatterPlugin):
+class NetcdfGeoipOutputFormatterPlugin(NetcdfXarrayOutputFormatterPlugin):
     """Netcdf Geoip Output formatter plugin class."""
 
     interface = "output_formatters"
@@ -39,6 +42,8 @@ class NetcdfGeoipOutputFormatterPlugin(NetcdfOutputFormatterPlugin):
         copy_standard_metadata(xarray_obj, prod_xarray)
         for product_name in product_names:
             prod_xarray[product_name] = xarray_obj[product_name]
+        # OBP carries lat/lon as coords; write them as data variables like SSP does.
+        prod_xarray = prod_xarray.reset_coords()
 
         final_outputs = []
         for ncdf_fname in output_fnames:

@@ -251,6 +251,7 @@ class GeoipsTestWorkflow(GeoipsWorkflowCommand):
             len(fnames),
         )
         LOG.debug("Workflow test input files: %s", fnames)
+        name = workflow["name"]
         workflow = workflows._override_expanded_workflow(workflow)
 
         obp = procflows.get_plugin("order_based")
@@ -258,7 +259,23 @@ class GeoipsTestWorkflow(GeoipsWorkflowCommand):
         # TODO: Add additional logic here for other parameters included in a workflow
         # test section, such as 'compare_path'. 'overrides' section not passed to obp
         # as the override has already been applied to the workflow plugin.
-        obp(workflow_spec=workflow, filenames=fnames)
+        tree = obp(workflow_spec=workflow, filenames=fnames)
+        failed = failed_output_checks(tree)
+        if failed:
+            raise SystemExit(f"Workflow {name!r} failed output checks: {failed}")
+
+
+def failed_output_checks(tree):
+    """Return paths of output checker steps in *tree* that reported a mismatch.
+
+    Output checkers return a nonzero bitmask on any bad, missing or extra
+    product; the workflow stores it in the step node's ``value`` attr.
+    """
+    return [
+        node.path
+        for node in tree.subtree
+        if node.attrs.get("plugin_kind") == "output_checker" and node.attrs.get("value")
+    ]
 
 
 class GeoipsTest(GeoipsCommand):

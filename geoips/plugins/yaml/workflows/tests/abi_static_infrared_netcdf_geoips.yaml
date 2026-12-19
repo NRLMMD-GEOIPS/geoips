@@ -37,6 +37,7 @@ spec:
       kind: reader
       name: abi_netcdf
       arguments: 
+        variables: ["B14BT"]  # OBP drops product variables (#1567)
         resampled_read: True
       depends_on: [sector]
     abi_Infrared:

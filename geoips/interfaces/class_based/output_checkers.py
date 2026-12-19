@@ -568,6 +568,20 @@ class BaseOutputCheckerPlugin(BaseClassPlugin, abstract=True):
 
     data_tree = False
 
+    def _normalize_obp_kwargs(self, kwargs):
+        """Fill ``<product>`` in ``compare_path`` from the ``product_name`` global.
+
+        The single_source and config_based procflows make this substitution
+        before calling the checker; under OBP the checker step receives both
+        values as kwargs, so it is done here.
+        """
+        compare_path = kwargs.get("compare_path")
+        if isinstance(compare_path, str) and kwargs.get("product_name"):
+            kwargs["compare_path"] = compare_path.replace(
+                "<product>", kwargs["product_name"]
+            )
+        return kwargs
+
     def is_gz(self, fname):
         """Check if fname is a gzip file.
 

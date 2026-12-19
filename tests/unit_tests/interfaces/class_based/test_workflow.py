@@ -133,7 +133,7 @@ class TestRetention:
         assert policy.can_gc("r", executed={"r"}) is False
 
     def test_keep_referenced_gcs_unreferenced_steps(self):
-        """The keep_referenced policy GCs steps after all consumers are done."""
+        """keep_referenced GCs a step once its consumers ran; terminal steps stay."""
         spec = _make_spec(
             {
                 "r": {
@@ -151,8 +151,9 @@ class TestRetention:
             }
         )
         policy = KeepReferencedPolicy(spec)
+        assert policy.can_gc("r", executed={"r"}) is False
         assert policy.can_gc("r", executed={"r", "a"}) is True
-        assert policy.can_gc("a", executed={"r", "a"}) is True
+        assert policy.can_gc("a", executed={"r", "a"}) is False
 
 
 class TestStepProvenance:

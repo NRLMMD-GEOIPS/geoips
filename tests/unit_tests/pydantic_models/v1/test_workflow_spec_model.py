@@ -329,6 +329,14 @@ class TestSubWorkflowDependsOn:
         )
         assert spec.steps["consumer"].depends_on == ["subwf.inner"]
 
+    def test_named_workflow_nested_reference_accepted_unexpanded(self):
+        """A dotted reference into a by-name sub-workflow defers to expansion."""
+        spec_data = self._workflow_container_spec("subwf.inner")
+        del spec_data["steps"]["subwf"]["spec"]
+        spec_data["steps"]["subwf"]["name"] = "Infrared-Base"
+        spec = WorkflowSpecModel.model_validate(spec_data, context=CTX)
+        assert spec.steps["consumer"].depends_on == ["subwf.inner"]
+
     def test_missing_nested_segment_rejected(self):
         """A dotted reference to a nonexistent nested step is rejected."""
         with pytest.raises(PluginResolutionError):

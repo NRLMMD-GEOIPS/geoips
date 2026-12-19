@@ -35,6 +35,8 @@ spec:
     reader:
       kind: reader
       name: aws_netcdf
+      arguments:
+        variables: ["chan9", "latitude", "longitude"]  # OBP drops product variables (#1567)
       depends_on: [sector]
     mwr_TB89:
       kind: product

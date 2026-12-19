@@ -32,6 +32,8 @@ spec:
     reader:
       kind: reader
       name: seviri_hrit
+      arguments:
+        variables: ["B05BT"]  # OBP drops product variables (#1567)
     seviri_WV_Upper_No_SR:
       kind: product
       name: [seviri, WV-Upper-No-SR]
@@ -45,6 +47,9 @@ spec:
     output_formatter:
       kind: output_formatter
       name: unprojected_image
+      arguments:
+        x_size: 300
+        y_size: 300
       depends_on:
         - seviri_WV_Upper_No_SR.algorithm
         - seviri_WV_Upper_No_SR.colormapper
