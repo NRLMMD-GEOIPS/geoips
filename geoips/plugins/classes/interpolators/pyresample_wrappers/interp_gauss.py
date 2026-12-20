@@ -3,6 +3,8 @@
 
 """Geoips plugin for driving pyresample Gaussian interpolation."""
 
+# cspell:ignore goodinds
+
 from geoips.interfaces.class_based.interpolators import BaseInterpolatorPlugin
 
 import logging
@@ -116,18 +118,18 @@ class InterpGaussInterpolatorPlugin(BaseInterpolatorPlugin):
         )
         if output_xarray is None:
             output_xarray = xarray.Dataset()
-
+        # 1.20.0 reviewers was this intentionally moved up,
+        # or down?  This is the internal location.
+        if "latitude" not in output_xarray.variables.keys():
+            interp_lons, interp_lats = area_def.get_lonlats()
+            output_xarray["latitude"] = xarray.DataArray(interp_lats)
+            output_xarray["longitude"] = xarray.DataArray(interp_lons)
         copy_standard_metadata(input_xarray, output_xarray, force=False)
         output_xarray.attrs["registered_dataset"] = True
         output_xarray.attrs["area_definition"] = area_def
 
         for ind in range(len(varlist)):
             output_xarray[varlist[ind]] = xarray.DataArray(interp_data[ind])
-
-        if "latitude" not in output_xarray.variables.keys():
-            interp_lons, interp_lats = area_def.get_lonlats()
-            output_xarray["latitude"] = xarray.DataArray(interp_lats)
-            output_xarray["longitude"] = xarray.DataArray(interp_lons)
 
         return output_xarray
 

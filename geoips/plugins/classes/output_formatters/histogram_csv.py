@@ -3,6 +3,8 @@
 
 """Produce histogram from the given dataset with specified bin size."""
 
+# cspell:ignore fobj
+
 from geoips.interfaces.class_based.output_formatters import BaseOutputFormatterPlugin
 
 import logging

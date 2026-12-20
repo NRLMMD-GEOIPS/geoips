@@ -50,7 +50,7 @@ fnames="$3"
 echo geoips run config_based \
   $fnames \
   --reader_name $reader \
-  --resampled_read
+  --resampled_read \
   --output_config $GEOIPS_PACKAGES_DIR/geoips/tests/example_scripts/satzen.yaml
 geoips run config_based \
   $fnames \

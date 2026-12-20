@@ -3,6 +3,9 @@
 
 """Standard TC filename formatter."""
 
+# cspell:ignore geoimgbase, tcweb, tcwebs, tc_fname, tc_clean_fname, BBNNYYYY, currdt,
+# cspell:ignore dtstr, hhmnss, osunlink, stormnum, stormname, tcweb, tcwebs, yyyymmdd
+
 from geoips.interfaces.class_based.filename_formatters import (
     BaseFilenameFormatterPlugin,
 )

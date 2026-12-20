@@ -5,7 +5,7 @@
 
 """Read AMSU-A and MHS MIRS NetCDF data files.
 
-This reader is desgined for importing the Advanced Microwave Sounding Unit
+This reader is designed for importing the Advanced Microwave Sounding Unit
 (AMSU)-A and Microwave Humidity Sounder (HMS) files made available from NOAA MIRS.
 These data files have a different file name convention
 and and data structure from previous MSPPS.  Example of MIRIS files:
@@ -144,7 +144,7 @@ Dataset information::
 Additional info::
 
     Variables (nscan, npix):  npix=90 pixels per scan; nscan: vary with orbit
-    chan-1 AT:  89 GHz              as ch16    anttenna temperature at V-pol
+    chan-1 AT:  89 GHz              as ch16    antenna temperature at V-pol
                                                FOV 16km at nadir
     chan-2 AT:  150 (157) GHz       as ch17 the number in bracket is for MHS
                                            from metops at V-pol, 16km at nadir
@@ -154,15 +154,17 @@ Additional info::
     lat:     -90, 90     deg
     lon:     -180, 180   deg
     RR:  surface rainrate (mm/hr)
-    Snow: surafce snow cover
+    Snow: surface snow cover
     IWP:  ice water path
-    SWE:  snow water equvelent
+    SWE:  snow water equivalent
     Sfc_type:  surface type
     Orbit_mode:   -1: ascending, 1: decending, 2: both
     SFR:  snowfall rate (unit?)
-    LZ_angle:  local zinath angle (deg)
-    SZ_angle:  solar zinath angle (deg)
+    LZ_angle:  local zenith angle (deg)
+    SZ_angle:  solar zenith angle (deg)
 """
+
+# cspell:ignore Emis, MIRIS, MSPPS, MTIFs, NEDT, Precip, crtm, metob
 
 from geoips.interfaces.class_based.readers import BaseReaderPlugin
 

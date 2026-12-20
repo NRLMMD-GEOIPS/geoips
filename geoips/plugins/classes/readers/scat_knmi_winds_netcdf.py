@@ -3,6 +3,8 @@
 
 """Read derived surface winds from KNMI scatterometer netcdf data."""
 
+# cspell:ignore KNMI, NUMROWS, ical, ufuncs
+
 from geoips.interfaces.class_based.readers import BaseReaderPlugin
 
 # Python Standard Libraries
