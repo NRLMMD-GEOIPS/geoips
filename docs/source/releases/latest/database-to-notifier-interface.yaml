@@ -1,0 +1,46 @@
+enhancement:
+- title: 'Add Reporters interface'
+  description: |
+    Add a Reporters interface to replace the removed Databases interface.
+    This Reporters interface will be used for a broader set of reporting
+    plugins intended to interact with more than just the current GeoIPS
+    database.
+  files:
+    deleted: []
+    moved:
+    - 'geoips/interfaces/class_based/reporters.py'
+    added: []
+    modified:
+    - 'geoips/commandline/ancillary_info/alias_mapping.yaml'
+    - 'geoips/commandline/ancillary_info/cmd_instructions.yaml'
+    - 'geoips/interfaces/__init__.py'
+    - 'geoips/plugins/modules/procflows/single_source.py'
+    - 'geoips/utils/composite.py'
+  related-issue:
+    number: null
+    repo_url: ''
+  date:
+    start: 09-03-2026
+    finish: 12-19-2026
+removal:
+- title: 'Removed the Databases interface'
+  description: |
+    This removes the Databases interface in favor of the more general
+    Reporters interface.
+  files:
+    deleted: []
+    moved:
+    - 'geoips/interfaces/class_based/reporters.py'
+    added: []
+    modified:
+    - 'geoips/commandline/ancillary_info/alias_mapping.yaml'
+    - 'geoips/commandline/ancillary_info/cmd_instructions.yaml'
+    - 'geoips/interfaces/__init__.py'
+    - 'geoips/plugins/modules/procflows/single_source.py'
+    - 'geoips/utils/composite.py'
+  related-issue:
+    number: null
+    repo_url: ''
+  date:
+    start: 09-03-2026
+    finish: 12-19-2026
