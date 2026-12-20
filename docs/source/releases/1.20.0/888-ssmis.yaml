@@ -1,0 +1,15 @@
+bug fix:
+- title: 'Added additional data flag to SSMIS reader.'
+  description: 'Added additional enviromental data flags to SSMIS reader to prevent errors in backus gilbert interpolation. Fixed bug with interpolating lat/lon.'
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/plugins/modules/readers/ssmis_binary.py'
+  date:
+    start: 2026-10-22
+    finish: 2026-10-22

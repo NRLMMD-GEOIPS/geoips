@@ -3,10 +3,6 @@
 
 SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 
-# If this is defined, attempt to switch to this branch after cloning.
-# Do not fail if it doesn't exist.
-switch_to_branch=$GEOIPS_MODIFIED_BRANCH
-
 exit_on_missing="false"
 if [[ "$3" == "exit_on_missing" ]]; then
     exit_on_missing="true"
@@ -123,7 +119,7 @@ if [[ "$1" == "create_environment_files" ]]; then
     env_tag="$2"
     copy_to_final="$3"
 
-    GEOIPS_VERSION=`cat $GEOIPS/.github/versions/tagged_version`
+    GEOIPS_VERSION=`cat $GEOIPS_PACKAGES_DIR/geoips/.github/versions/tagged_version`
     mkdir -p $GEOIPS_PACKAGES_DIR/geoips/environments/${GEOIPS_VERSION}
     pip_file=$GEOIPS_PACKAGES_DIR/geoips/environments/${GEOIPS_VERSION}/${GEOIPS_VERSION}_${env_tag}_pip_envfile_`date -u +%Y%m%d`.txt
     mamba_file=$GEOIPS_PACKAGES_DIR/geoips/environments/${GEOIPS_VERSION}/${GEOIPS_VERSION}_${env_tag}_mamba_envfile_`date -u +%Y%m%d`.yml
@@ -326,9 +322,6 @@ fi
 if [[ "$1" == "settings_repo" ]]; then
     repo_name=$2
     repo_name_string="settings repo $repo_name"
-    if [[ "$switch_to_branch" != "" ]]; then
-        repo_name_string="$repo_name_string, branch $switch_to_branch"
-    fi
     repo_dir=$GEOIPS_PACKAGES_DIR/$repo_name
     repo_url=$GEOIPS_REPO_URL/${repo_name}.git
     ls $repo_dir/* >> $install_log 2>&1
@@ -353,16 +346,6 @@ if [[ "$1" == "settings_repo" ]]; then
             echo "        try deleting directory and re-running"
             exit 1
         fi
-        # Check if current branch exists, and switch to it if so.
-        # Allow branch not existing.
-        if [[ "$switch_to_branch" != "" ]]; then
-            git -C $repo_dir checkout $switch_to_branch
-            if [[ "$?" != "0" ]]; then
-                echo "Branch $switch_to_branch did not exist, staying on current branch"
-            else
-                echo "SUCCESS: successfully switch to branch $switch_to_branch"
-            fi
-        fi
     else
         echo "SUCCESS: $repo_name_string appears to be installed successfully"
         echo "    "`ls -ld $repo_dir`
@@ -372,6 +355,7 @@ fi
 if [[ "$1" == "test_data" || "$1" == "test_data_github" ]]; then
     # Download test data from a known URL into $GEOIPS_TESTDATA_DIR
     test_data_name=$2
+    test_data_branch=$3
     test_data_source_location="cira"
     if [[ "$1" == "test_data_github" ]]; then
         test_data_source_location="github"
@@ -382,8 +366,8 @@ if [[ "$1" == "test_data" || "$1" == "test_data_github" ]]; then
     fi
 
     test_data_name_string="tests data repo $test_data_name"
-    if [[ "$switch_to_branch" != "" ]]; then
-        test_data_name_string="$test_data_name_string, branch $switch_to_branch"
+    if [[ "$test_data_branch" != "" ]]; then
+        test_data_name_string="$test_data_name_string, branch $test_data_branch"
     fi
     test_data_dir=$GEOIPS_TESTDATA_DIR/$test_data_name
     test_data_url="$GEOIPS_REPO_URL/${test_data_name}.git"
@@ -425,16 +409,13 @@ if [[ "$1" == "test_data" || "$1" == "test_data_github" ]]; then
                 echo "        try deleting and re-running"
                 exit 1
             fi
-            # If this is a github repo, then check if current-branch exists
-            # and switch to it if so. Allow branch not existing.
-            if [[ "$switch_to_branch" != "" ]]; then
-                echo "git -C $test_data_dir checkout $switch_to_branch >> $install_log 2>&1"
-                git -C $test_data_dir checkout $switch_to_branch >> $install_log 2>&1
+            if [[ "$test_data_branch" != "" ]]; then
+                git -C $test_data_dir checkout $test_data_branch >> $install_log 2>&1
                 if [[ "$?" != "0" ]]; then
-                    echo "Branch $switch_to_branch did not exist, staying on current branch"
-                else
-                    echo "SUCCESS: successfully switch to branch $switch_to_branch"
+                    echo "FAILED: Could not check out $test_data_branch in $test_data_dir"
+                    exit 1
                 fi
+                echo "SUCCESS: Checked out $test_data_branch"
             fi
             if [[ -e $test_data_dir/uncompress_test_data.sh ]]; then
                 $test_data_dir/uncompress_test_data.sh >> $install_log 2>&1
@@ -474,6 +455,24 @@ if [[ "$1" == "test_data" || "$1" == "test_data_github" ]]; then
                 exit 1
             fi
         fi
+    elif [[ "$test_data_branch" != "" ]]; then
+        echo "Updating $test_data_name_string from $test_data_url"
+        git -C $test_data_dir fetch origin $test_data_branch >> $install_log 2>&1 \
+            && git -C $test_data_dir checkout $test_data_branch >> $install_log 2>&1 \
+            && git -C $test_data_dir merge --ff-only FETCH_HEAD >> $install_log 2>&1
+        if [[ "$?" != "0" ]]; then
+            echo "FAILED: Could not update $test_data_dir to $test_data_branch from $test_data_url"
+            echo "        If it is not a git clone of $test_data_url, delete it and re-run."
+            exit 1
+        fi
+        if [[ -e $test_data_dir/uncompress_test_data.sh ]]; then
+            $test_data_dir/uncompress_test_data.sh >> $install_log 2>&1
+            if [[ "$?" != "0" ]]; then
+                echo "FAILED: Failed to decompress ${test_data_name}. Try deleting and rerunning."
+                exit 1
+            fi
+        fi
+        echo "SUCCESS: Updated $test_data_name_string"
     else
         echo "SUCCESS: $test_data_name_string appears to be installed successfully"
         echo "    "`ls -ld $test_data_dir`
@@ -487,9 +486,6 @@ if [[ "$1" == "source_repo" ]]; then
     fi
 
     repo_name_string="source repo $repo_name"
-    if [[ "$switch_to_branch" != "" ]]; then
-        repo_name_string="$repo_name_string, branch $switch_to_branch"
-    fi
     repo_dir=$GEOIPS_PACKAGES_DIR/$repo_name
     repo_url=$GEOIPS_REPO_URL/${repo_name}.git
     data_path="$repo_dir/tests/*"
@@ -509,16 +505,6 @@ if [[ "$1" == "source_repo" ]]; then
         echo "git clone $repo_url $repo_dir" >> $install_log 2>&1
         git clone $repo_url $repo_dir >> $install_log 2>&1
         clone_retval=$?
-        # Check if current branch exists, and switch to it if so.
-        # Allow branch not existing.
-        if [[ "$switch_to_branch" != "" ]]; then
-            git -C $repo_dir checkout $switch_to_branch >> $install_log 2>&1
-            if [[ "$?" != "0" ]]; then
-                echo "Branch $switch_to_branch did not exist, staying on current branch"
-            else
-                echo "SUCCESS: successfully switch to branch $switch_to_branch"
-            fi
-        fi
         pip_retval=0
         echo "pip install -e $repo_dir -v $pip_arguments" >> $install_log 2>&1
         pip install -e $repo_dir -v $pip_arguments >> $install_log 2>&1

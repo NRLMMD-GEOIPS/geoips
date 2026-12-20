@@ -3,8 +3,8 @@
 
 """Read AMSU-B and MHS passive microwave data files.
 
-This reader is desgined for importing NOAA Advanced Microwave Sounding Unit
-(AMSU)-B/Microwave Humidity Sounder (HMS) and EUMETSAQT MHS data files in hdf
+This reader is designed for importing NOAA Advanced Microwave Sounding Unit
+(AMSU)-B/Microwave Humidity Sounder (HMS) and EUMETSAT MHS data files in hdf
 format, such as
 
 * NPR.MHOP.NP.D20153.S2046.E2230.B5832021.NS (N19),
@@ -19,7 +19,7 @@ Basic information on AMSU-B product file::
     (nscan, npix):
         npix=90 pixels per scan;
         nscan: vary with orbit
-    chan-1 AT:  89 GHz as ch16 anttenna temperature at V-pol   FOV 16km at nadir
+    chan-1 AT:  89 GHz as ch16 antenna temperature at V-pol   FOV 16km at nadir
     chan-2 AT:  150 (157) GHz as ch17 the number in bracket is for MHS from
                                       metops at V-pol, 16km at nadir
     chan-3 AT:  183.31 +-1 GHz as ch18    at H-pol, 16km
@@ -28,14 +28,14 @@ Basic information on AMSU-B product file::
     lat:     -90, 90     deg
     lon:     -180, 180   deg
     RR:  surface rainrate (mm/hr)
-    Snow: surafce snow cover
+    Snow: surface snow cover
     IWP:  ice water path (unit?)
-    SWE:  snow water equvelent  (unit)
+    SWE:  snow water equivalent  (unit)
     Sfc_type:  surface type
     Orbit_mode:   -1: ascending, 1: decending, 2: both
     SFR:  snowfall rate (unit?)
-    LZ_angle:  local zinath angle (deg)
-    SZ_angle:  solar zinath angle (deg)
+    LZ_angle:  local zenith angle (deg)
+    SZ_angle:  solar zenith angle (deg)
 
     Vdata info (definition of AMSU-B date):
     ScanTime_year
@@ -47,6 +47,8 @@ Basic information on AMSU-B product file::
     ScanTime_Jday
     Time
 """
+
+# cspell:ignore Jday, MHOP, MTIFs, Vdata, hdfview, npix, nscan, satid, vstart
 
 from geoips.interfaces.class_based.readers import BaseReaderPlugin
 
@@ -60,12 +62,16 @@ import matplotlib
 import numpy as np
 import pandas as pd
 
-# library for hdf files
-from pyhdf.SD import SD, SDC
-from pyhdf.VS import HC
+if os.getenv("DISABLE_PYHDF_IMPORTS") == "True":
+    print("Skipping pyhdf imports, DISABLE_PYHDF_IMPORTS True.")
+else:
+    # library for hdf files
+    from pyhdf.SD import SD, SDC
+    from pyhdf.VS import HC
 
-# from pyhdf.VS import *
-from pyhdf.HDF import HDF
+    # from pyhdf.VS import *
+    from pyhdf.HDF import HDF
+
 import xarray as xr
 
 matplotlib.use("agg")

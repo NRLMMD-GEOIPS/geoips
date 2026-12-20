@@ -356,9 +356,6 @@ class BaseCliTest(abc.ABC):
             case _ if "linting" in args:
                 # Can't capture linting output using monkeypatch... yet
                 return False
-            case _ if "test" in args and "script" in args:
-                # Can't capture bash script output using monkeypatch... yet
-                return False
             case _ if (
                 "run" in args
                 or "run_procflow" in args
@@ -416,14 +413,21 @@ class BaseCliTest(abc.ABC):
             output, error = prc.communicate()
             output, error = output.decode(), error.decode()
             prc.terminate()
+        # Some commands (e.g. ``geoips test workflow``) emit their output solely via
+        # logging. When such a command is run in-process via monkeypatch, those records
+        # are captured by caplog rather than redirected into stdout/stderr, so use the
+        # captured log records as the command's output if nothing was printed.
+        logged_output = caplog.text if caplog else ""
+        if not len(output) and not len(error) and len(logged_output):
+            output = logged_output
         assert len(output) or len(error)  # assert that some output was created
         # Extract log statements
         if len(error) and (not len(output) or output == "\n"):
             self.check_error(args, error)
         else:
             print(output)
-            # If caplog was provided and logging statements were caught, add those to
-            # output.
-            if caplog and len(caplog.text):
-                output += caplog.text
+            # If caplog was provided and logging statements were caught, and they are
+            # not already part of output, add those to output.
+            if logged_output and output != logged_output:
+                output += logged_output
             self.check_output(args, output)

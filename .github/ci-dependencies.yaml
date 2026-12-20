@@ -1,0 +1,10 @@
+# Test-only dependency overrides, keyed by branch: only the entry of the branch under
+# test applies (see "Testing against other branches or versions" in the geoips_ci README).
+# tests/integration_tests/site_install.sh also applies the entry of the checked-out
+# branch (tests/ansible/scripts/ci-overrides-env.py).
+# NOTE The top level branch MUST equal the current branch. Must be updated with
+#      each PR.
+# NOTE the last thing you should do before merging a PR with specific branch
+#      dependencies include:
+# 1. Update top level branch to the downstream branch.
+# 2. Update all individual repositories appropriately (potentially removing them)

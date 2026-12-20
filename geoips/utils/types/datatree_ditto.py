@@ -1,3 +1,6 @@
+# # # This source code is subject to the license referenced at
+# # # https://github.com/NRLMMD-GEOIPS.
+
 """``DataTreeDitto``: a ``DataTree`` that auto-converts non-xarray payloads.
 
 Extends ``xarray.DataTree`` so that non-xarray objects (numpy arrays, dicts,

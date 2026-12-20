@@ -3,6 +3,8 @@
 
 """Geoips plugin for driving scipy griddata interpolation."""
 
+# cspell:ignore datas, numy
+
 from geoips.interfaces.class_based.interpolators import BaseInterpolatorPlugin
 
 import logging

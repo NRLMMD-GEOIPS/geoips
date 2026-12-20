@@ -3,6 +3,8 @@
 
 """Reporters interface class."""
 
+# cspell:ignore opasses
+
 from geoips.interfaces.class_based_plugin import BaseClassPlugin
 from geoips.interfaces.base import BaseClassInterface
 

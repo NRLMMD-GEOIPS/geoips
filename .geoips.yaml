@@ -1,0 +1,4 @@
+geoips:
+  outdirs: /root/geoips_outdirs  # Base directory for all GeoIPS output.
+  testdata_dir: /root/geoips_testdata  # Directory containing GeoIPS test data. (default: None)
+  packages_dir: /root/geoips_packages  # Directory containing GeoIPS plugin packages. (default: None)
