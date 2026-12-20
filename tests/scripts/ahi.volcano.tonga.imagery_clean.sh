@@ -9,7 +9,7 @@ geoips run single_source \
     --output_formatter imagery_clean \
     --compare_path "$GEOIPS_PACKAGES_DIR/geoips/tests/outputs/ahi.tonga.volcano" \
     --trackfile_parser volc_parser \
-    --trackfiles $GEOIPS/tests/sectors/volc_csv/tonga_trackfile.csv \
+    --trackfiles $GEOIPS_PACKAGES_DIR/geoips/tests/sectors/volc_csv/tonga_trackfile.csv \
     --tc_spec_template volc_tonga
 
 retval=$?

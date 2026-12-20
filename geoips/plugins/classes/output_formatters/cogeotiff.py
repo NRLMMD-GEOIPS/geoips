@@ -3,6 +3,8 @@
 
 """Geotiff image rasterio-based output format."""
 
+# cspell:ignore projectio
+
 from geoips.interfaces.class_based.output_formatters import BaseOutputFormatterPlugin
 
 import os

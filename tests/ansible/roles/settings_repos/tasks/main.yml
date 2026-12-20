@@ -6,5 +6,9 @@
     repo: "{{ (repo_url_map | default({}))[item] | default(geoips_repo_url ~ '/' ~ item ~ '.git') }}"
     dest: "{{ geoips_packages_dir }}/{{ item }}"
     version: "{{ (repo_branch_map | default({}))[item] | default(omit) }}"
+  register: _clone
+  retries: 3
+  delay: 10
+  until: _clone is succeeded
   loop: "{{ settings_repos }}"
   tags: [full, site]

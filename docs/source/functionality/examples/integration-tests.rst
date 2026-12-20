@@ -23,10 +23,10 @@ IMERG Tropical Cyclone Rain Imagery Clean
 
 .. literalinclude:: ./../../import/imerg.tc.Rain.imagery_clean.sh
 
-ABI Config Based Output
------------------------
+Test Config Based Output
+------------------------
 
-.. literalinclude:: ./../../import/abi.config_based_output.sh
+.. literalinclude:: ./../../import/test_config_based.sh
 
 AMSUB MIRS Tropical Cyclone 183-3H Imagery Annotated
 ----------------------------------------------------
@@ -37,11 +37,6 @@ MIMIC Coarse Static TPW CIMSS Imagery Annotated
 -----------------------------------------------
 
 .. literalinclude:: ./../../import/mimic_coarse.static.TPW-CIMSS.imagery_annotated.sh
-
-ABI Config Based Output Low Memory
-----------------------------------
-
-.. literalinclude:: ./../../import/abi.config_based_output_low_memory.sh
 
 ASCAT KNMI Tropical Cyclone Windbarbs Imagery Windbarbs Clean
 -------------------------------------------------------------

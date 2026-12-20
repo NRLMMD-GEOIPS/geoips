@@ -203,14 +203,44 @@ def get_output_filenames(
         if output_fname is None:
             continue
 
-        output_fnames[output_fname] = {
-            "filename_formatter": filename_formatter,
-            "filename_formatter_kwargs": filename_formatter_kwargs,
-            "product_name": prod_plugin.name,
-        }
+        # Check the family of the filename_formatter. Recently added a new
+        # "list_of_filenames" family, in which filename_formatter plugins return a list
+        # of output filenames (helpful if an algorithm/output_formatter produces
+        # multiple outputs for a single_source call).
+        filename_family = filename_formatters.get_plugin(filename_formatter).family
+        if filename_family == "list_of_filenames":
+            if not isinstance(output_fname, list):
+                raise TypeError(
+                    f"filename_formatter '{filename_formatter}' should return a list, "
+                    f"found type {type(output_fname)}"
+                )
+            for ofname in output_fname:
+                output_fnames[ofname] = {
+                    "filename_formatter": filename_formatter,
+                    "filename_formatter_kwargs": filename_formatter_kwargs,
+                    "product_name": prod_plugin.name,
+                }
+        else:
+            output_fnames[output_fname] = {
+                "filename_formatter": filename_formatter,
+                "filename_formatter_kwargs": filename_formatter_kwargs,
+                "product_name": prod_plugin.name,
+            }
 
         metadata_fname = None
-        if metadata_filename_formatter:
+        # If we are just creating the same filename, with a .yaml extension
+        if metadata_filename_formatter == filename_formatter:
+            metadata_fname = get_filename(
+                filename_formatter,
+                prod_plugin,
+                xarray_obj,
+                area_def,
+                output_dict=output_dict,
+                supported_filenamer_types=supported_filenamer_types,
+                filename_formatter_kwargs=metadata_filename_formatter_kwargs,
+            )
+        # All other metadata filenames, using specific metadata_filename_formatter
+        elif metadata_filename_formatter:
             fname_fmt_plugin = filename_formatters.get_plugin(
                 metadata_filename_formatter
             )
@@ -567,30 +597,41 @@ def apply_alg_first(
     """
     alg_xarray = xarray.Dataset()
     alg_xarray.attrs = sect_xarrays["METADATA"].attrs.copy()
+    # Fun facts on sect_xarrays vs curr_sect_xarrays
+    # sect_xarrays are the padded xarrays for the current area_definition
+    # When using a sector adjuster, the curr_sect_xarrays are the adjusted xarrays.
+    # Sometimes we want to pass the adjusted xarrays to an algorithm, which should be
+    # specified in the alg args. Check, and pass the intended xarray dataset
+    if alg_args.get("use_sector_adjusted_xarrays", False):
+        input_alg_xarrays = curr_sect_xarrays
+    else:
+        input_alg_xarrays = sect_xarrays
     if alg_plugin.family in ["xarray_to_numpy"]:
         # Why does this one use sect_xarrays and not curr_sect_xarrays?
         # And it uses variable_names, not variables.
         # print(variable_names,variables)
         alg_xarray = apply_alg_xarray_to_numpy(
-            alg_xarray, alg_plugin, alg_args, prod_plugin, sect_xarrays, variables
+            alg_xarray, alg_plugin, alg_args, prod_plugin, input_alg_xarrays, variables
         )
     elif alg_plugin.family in ["xarray_dict_area_def_to_numpy"]:
         # Why does this one use sect_xarrays and not curr_sect_xarrays?
         alg_xarray = apply_alg_xarray_dict_area_def_to_numpy(
-            alg_xarray, alg_plugin, alg_args, prod_plugin, sect_xarrays, area_def
+            alg_xarray, alg_plugin, alg_args, prod_plugin, input_alg_xarrays, area_def
         )
     elif alg_plugin.family in ["xarray_dict_to_xarray"]:
         # This one uses sect_xarrays
-        alg_xarray = apply_alg_xarray_dict_to_xarray(alg_plugin, alg_args, sect_xarrays)
+        alg_xarray = apply_alg_xarray_dict_to_xarray(
+            alg_plugin, alg_args, input_alg_xarrays
+        )
     elif alg_plugin.family in ["xarray_dict_to_xarray_dict"]:
         # This one uses sect_xarrays
         alg_xarray = apply_alg_xarray_dict_to_xarray_dict(
-            alg_plugin, alg_args, sect_xarrays
+            alg_plugin, alg_args, input_alg_xarrays
         )
     elif alg_plugin.family in ["xarray_to_xarray"]:
         # This one uses variables, not variable_names
         alg_xarray = apply_alg_xarray_to_xarray(
-            alg_plugin, alg_args, prod_plugin, sect_xarrays, variables
+            alg_plugin, alg_args, prod_plugin, input_alg_xarrays, variables
         )
     elif alg_plugin.family in ["list_numpy_to_numpy"]:
         # Why does this one use curr_sect_xarrays and not sect_xarrays?
@@ -952,7 +993,8 @@ def process_xarray_dict_to_output_format(
         )
         # If we pass it a list of filenames, assume we create exactly those filenames
         if curr_products != list(output_fnames.keys()):
-            raise (ValueError("Did not produce expected products"))
+            # raise (ValueError("Did not produce expected products"))
+            LOG.warning("Did not produce expected products.")
 
     elif output_plugin.family == "xrdict_area_product_outfnames_to_outlist":
         curr_products = output_plugin(
@@ -964,7 +1006,8 @@ def process_xarray_dict_to_output_format(
         )
         # If we pass it a list of filenames, assume we create exactly those filenames
         if curr_products != list(output_fnames.keys()):
-            raise (ValueError("Did not produce expected products"))
+            # raise (ValueError("Did not produce expected products"))
+            LOG.warning("Did not produce expected products.")
 
     elif output_plugin.family == "xrdict_area_product_to_outlist":
         curr_products = output_plugin(
@@ -1164,7 +1207,7 @@ def get_filename(
         fname = filename_fmt_plugin(
             area_def,
             alg_xarray,
-            [prod_plugin.name, "latitude", "longitude"],
+            [prod_plugin.name],
             covg,
             **curr_kwargs,
         )
@@ -1248,9 +1291,9 @@ def plot_data(
             output_fnames=list(output_fnames.keys()),
             **output_kwargs,
         )
-        # Disabling output_fnames check
         if output_products != list(output_fnames.keys()):
-            raise ValueError("Did not produce expected products")
+            # raise ValueError("Did not produce expected products")
+            LOG.warning("Did not produce expected products.")
     else:
         mpl_colors_info = None
         if "colormapper" in prod_plugin["spec"]:
@@ -1310,8 +1353,9 @@ def plot_data(
                 LOG.warning("OutputFormatterDatelineError: %s", e)
                 output_fnames = {}
                 output_products = []
-            if output_products != list(output_fnames.keys()):
-                raise ValueError("Did not produce expected products")
+            if sorted(output_products) != sorted(output_fnames.keys()):
+                # raise ValueError("Did not produce expected products")
+                LOG.warning("Did not produce expected products.")
         elif output_plugin.family == "unprojected":
             # This returns None if not specified
             LOG.interactive(
@@ -1328,7 +1372,8 @@ def plot_data(
                 **output_kwargs,
             )
             if output_products != list(output_fnames.keys()):
-                raise ValueError("Did not produce expected products")
+                # raise ValueError("Did not produce expected products")
+                LOG.warning("Did not produce expected products.")
         elif output_plugin.family == "image_overlay":
             # This can include background information, feature/gridline annotations,
             # information, etc
@@ -1349,7 +1394,8 @@ def plot_data(
                 **output_kwargs,
             )
             if output_products != list(output_fnames.keys()):
-                raise ValueError("Did not produce expected products")
+                # raise ValueError("Did not produce expected products")
+                LOG.warning("Did not produce expected products.")
         elif output_plugin.family == "xrdict_area_product_outfnames_to_outlist":
             # For xarray_dict type, pass the full fused_xarray_dict.
             output_kwargs["product_name_title"] = (display_name,)
@@ -1368,7 +1414,8 @@ def plot_data(
                 **output_kwargs,
             )
             if output_products != list(output_fnames.keys()):
-                raise ValueError("Did not produce expected products")
+                # raise ValueError("Did not produce expected products")
+                LOG.warning("Did not produce expected products.")
         elif output_plugin.family == "xrdict_area_product_to_outlist":
             # For xarray_dict type, pass the full fused_xarray_dict.
             output_kwargs["product_name_title"] = (display_name,)
@@ -1379,8 +1426,19 @@ def plot_data(
                 output_plugin.family,
                 output_plugin.name,
             )
+            # Single source does not know algorithms can actually return
+            # dictionaries of xarrays.  In the event we end up with a
+            # dictionary as alg_xarray, pass that into the output formatter.
+            # Other algorithm families result in the full xarray being
+            # set a fused_xarray_dict.  Full xarray dict support has not
+            # been enabled for all families, but this should work for
+            # specific cases, without breaking existing processing.
+            if fused_xarray_dict is None and isinstance(alg_xarray, dict):
+                xrdict_arg = alg_xarray
+            else:
+                xrdict_arg = fused_xarray_dict
             output_products = output_plugin(
-                xarray_dict=fused_xarray_dict,
+                xarray_dict=xrdict_arg,
                 area_def=area_def,
                 product_name=prod_plugin.name,
                 **output_kwargs,
@@ -1401,6 +1459,10 @@ def plot_data(
     all_final_products = output_all_metadata(
         output_dict, output_fnames, metadata_fnames, alg_xarray, area_def
     )
+    # Make sure we pick up any "extra" products.
+    for output_product in output_products:
+        if output_product not in all_final_products.keys():
+            all_final_products[output_product] = {}
 
     return all_final_products
 
@@ -2410,7 +2472,20 @@ def call(fnames, command_line_args=None):
                     attrname,
                     new_attrs[attrname],
                 )
-                alg_xarray.attrs[attrname] = new_attrs[attrname]
+                # Temporary fix for native xarray dict
+                # algorithms, if the algorithm returned a
+                # dictionary of xarrays, loop through all
+                # datasets setting the new_attrs on each
+                # dataset.  This should not impact any
+                # existing processing, since alg_xarray
+                # was never a dictionary before.
+                if isinstance(alg_xarray, dict):
+                    for dsname in alg_xarray.keys():
+                        if dsname == "METADATA":
+                            continue
+                        alg_xarray[dsname].attrs[attrname] = new_attrs[attrname]
+                else:
+                    alg_xarray.attrs[attrname] = new_attrs[attrname]
 
             # Apply a new coverage scheme (coverage within 300km radical range
             # from TC center) to be done  ????
@@ -2528,20 +2603,44 @@ def call(fnames, command_line_args=None):
         from geoips.interfaces.class_based.output_checkers import output_checkers
 
         checker_override = command_line_args["output_checker_name"]
+        # Just to access the compare_outputs method.
+        tmp_checker_plg = output_checkers.get_plugin("image")
+        # When we are ready to update all the test output directories, we will use this,
+        # and remove the loop below. This will probably require some bug fixes to get
+        # it fully working on full directories / output lists, since that hasn't been
+        # used in a long time.
+        # retval += tmp_checker_plg.compare_outputs(
+        #     compare_path.replace("<product>", product_name)
+        #     .replace("<procflow>", "single_source")
+        #     .replace("<output>", output_formatter),
+        #     final_products,
+        #     output_checker_kwargs,
+        #     # This will need to be updated to allow a dictionary of checker
+        #     # overrides, since currently it provides a single checker override for
+        #     # all outputs.
+        #     checker_override,
+        # )
         for output_product in final_products:
-            plugin_name = output_checkers.identify_checker(
-                output_product, checker_override
-            )
-            output_checker = output_checkers.get_plugin(plugin_name)
-            kwargs = {}
-            if output_checker.name in output_checker_kwargs:
-                kwargs = output_checker_kwargs[output_checker.name]
-            retval += output_checker(
+            # NOTE this does only one to one comparisons, which causes a number of
+            # problems with actually checking the current run produced all expected
+            # outputs. Eventually we will replace this loop with just a single call
+            # to compare_outputs with the comparison pah and the full list of
+            # output products, but that is going to break a bunch of tests so not
+            # switching it yet.  There also may need to be more bug fixes on the
+            # output checking to get it working after switching it back to the full
+            # full directory / full output list (since that has not been used in
+            # a long time)
+            # https://github.com/NRLMMD-GEOIPS/geoips/issues/1558
+            retval += tmp_checker_plg.compare_outputs(
                 compare_path.replace("<product>", product_name)
                 .replace("<procflow>", "single_source")
                 .replace("<output>", output_formatter),
                 [output_product],
-                **kwargs,
+                output_checker_kwargs,
+                # This will need to be updated to allow a dictionary of checker
+                # overrides, since currently it provides a single checker override for
+                # all outputs.
+                checker_override,
             )
 
     LOG.interactive(

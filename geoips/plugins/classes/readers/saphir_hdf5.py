@@ -3,6 +3,8 @@
 
 """Read SAPHIR hdf files."""
 
+# cspell:ignore GSFC, edtg, scanqf
+
 from geoips.interfaces.class_based.readers import BaseReaderPlugin
 
 # Python Standard Libraries

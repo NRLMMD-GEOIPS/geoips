@@ -275,8 +275,16 @@ AREA_DEF_TEMPLATE = """
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     subparser = parser.add_subparsers(help="sub-parser help")
-    parser_c = subparser.add_parser("c", help="center help")
-    parser_e = subparser.add_parser("e", help="extent help")
+    parser_c = subparser.add_parser(
+        "c",
+        help="Center help: Specify center lat/lon, width/height, and resolution to "
+        "calculate area extent.",
+    )
+    parser_e = subparser.add_parser(
+        "e",
+        help="Extent help: Specify min/max lat/lon, and resolution to calculate "
+        "center lat/lon, width/height, and area extent",
+    )
     parser_e.add_argument("--max_lat", type=float, required=True)
     parser_e.add_argument("--max_lon", type=float, required=True)
     parser_e.add_argument("--min_lat", type=float, required=True)
@@ -293,7 +301,7 @@ if __name__ == "__main__":
         estimated_extent = estimate_area_extent(
             ARGS.min_lat, ARGS.min_lon, ARGS.max_lat, ARGS.max_lon, ARGS.resolution
         )
-    except argparse.ArgumentError:
+    except (argparse.ArgumentError, AttributeError):
         estimated_extent = esitmate_area_from_center(
             ARGS.lat_0, ARGS.lon_0, ARGS.height, ARGS.width, ARGS.resolution
         )
@@ -315,4 +323,4 @@ if __name__ == "__main__":
             "upper_right_xy": upper_right_xy,
         }
     )
-    LOG.info(populated_template)
+    print(populated_template)

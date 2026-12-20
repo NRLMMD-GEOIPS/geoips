@@ -3,6 +3,8 @@
 
 """Databases interface class."""
 
+# cspell:ignore opasses
+
 from geoips.interfaces.class_based_plugin import BaseClassPlugin
 from geoips.interfaces.base import BaseClassInterface
 
@@ -16,7 +18,7 @@ class BaseDatabasePlugin(BaseClassPlugin, abstract=True):
 
 
 class DatabasesInterface(BaseClassInterface):
-    """Interface for database table writers/quieriers."""
+    """Interface for database table writers/queriers."""
 
     name = "databases"
     plugin_class = BaseDatabasePlugin

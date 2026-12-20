@@ -3,6 +3,8 @@
 
 """Read derived surface winds from REMSS AMSR netcdf data."""
 
+# cspell:ignore gcom
+
 from geoips.interfaces.class_based.readers import BaseReaderPlugin
 
 # Python Standard Libraries
