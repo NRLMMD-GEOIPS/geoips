@@ -1,7 +1,7 @@
 # # # This source code is subject to the license referenced at
 # # # https://github.com/NRLMMD-GEOIPS.
 
-"""Databases interface class."""
+"""Reporters interface class."""
 
 # cspell:ignore opasses
 
@@ -9,19 +9,19 @@ from geoips.interfaces.class_based_plugin import BaseClassPlugin
 from geoips.interfaces.base import BaseClassInterface
 
 
-class BaseDatabasePlugin(BaseClassPlugin, abstract=True):
-    """Base class for GeoIPS database plugins."""
+class BaseReporterPlugin(BaseClassPlugin, abstract=True):
+    """Base class for GeoIPS reporter plugins."""
 
     data_tree = False
 
     pass
 
 
-class DatabasesInterface(BaseClassInterface):
-    """Interface for database table writers/queriers."""
+class ReportersInterface(BaseClassInterface):
+    """Interface for reporter plugins."""
 
-    name = "databases"
-    plugin_class = BaseDatabasePlugin
+    name = "reporters"
+    plugin_class = BaseReporterPlugin
 
     required_args = {
         "xarray_area_def_to_table": ["product_filename", "xarray_obj", "area_def"],
@@ -54,6 +54,7 @@ class DatabasesInterface(BaseClassInterface):
         ],
         "query_overpass_table": ["window_start", "window_end"],
         "query_product_table": ["window_start", "window_end"],
+        "rabbitmq": ["metadata"],
     }
     required_kwargs = {
         "xarray_area_def_to_table": [],
@@ -69,4 +70,4 @@ class DatabasesInterface(BaseClassInterface):
     }
 
 
-databases = DatabasesInterface()
+reporters = ReportersInterface()
