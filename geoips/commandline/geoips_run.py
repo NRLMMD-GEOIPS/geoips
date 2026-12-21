@@ -69,13 +69,11 @@ class GeoipsRunConfigBased(GeoipsExecutableCommand):
         """
         if args.procflow is None and self.legacy:
             err_str = (
-                "Deprecated, Legacy 'run_procflow' call was used and --procflow "
-                "flag wasn't specified. Please either specify which procflow is "
-                "being executed via '--procflow <procflow_name>' or use the "
-                "supported procflow call 'geoips run <procflow_name>'"
-            )  # deprecation-audit: Strictly speaking this is an error of an unsupported
-            # set of arguments rather than a deprecation itself; it suggests the
-            # supported usage of a deprecated procflow call instead.
+                "Unsupported Call: Deprecated legacy 'run_procflow' call was used and "
+                "--procflow flag wasn't specified. Please either specify which "
+                "procflow is being executed via '--procflow <procflow_name>' or use "
+                "the supported procflow call 'geoips run <procflow_name>'"
+            )
             self.parser.error(err_str)
         elif args.procflow is None:
             # If None, set to 'config_based'. We don't want users to have to specify
@@ -107,13 +105,12 @@ class GeoipsRunDataFusion(GeoipsExecutableCommand):
         if data_fusion_installed:
             if args.procflow is None and self.legacy:
                 err_str = (
-                    "Deprecated, Legacy 'data_fusion_procflow' call was used and "
-                    "--procflow flag wasn't specified. Please either specify which "
-                    "procflow is being executed via '--procflow <procflow_name>' or "
-                    "use the supported procflow call 'geoips run <procflow_name>'"
-                )  # deprecation-audit: Strictly speaking this is an error of an
-                # unsupported set of arguments rather than a deprecation itself; it
-                # suggests the supported usage of a deprecated procflow call instead.
+                    "Unsupported Call: Deprecated legacy 'data_fusion_procflow' call "
+                    "was used and --procflow flag wasn't specified. Please either "
+                    "specify which procflow is being executed via '--procflow "
+                    "<procflow_name>' or use the supported procflow call 'geoips run "
+                    "<procflow_name>'"
+                )
                 self.parser.error(err_str)
             elif args.procflow is None:
                 # If None, set to 'data_fusion'. We don't want users to have to specify
@@ -388,13 +385,11 @@ class GeoipsRunSingleSource(GeoipsExecutableCommand):
         """
         if args.procflow is None and self.legacy:
             err_str = (
-                "Deprecated, Legacy 'run_procflow' call was used and --procflow "
-                "flag wasn't specified. Please either specify which procflow is "
-                "being executed via '--procflow <procflow_name>' or use the "
-                "supported procflow call 'geoips run <procflow_name>'"
-            )  # deprecation-audit: Strictly speaking this is an error of an unsupported
-            # set of arguments rather than a deprecation itself; it suggests the
-            # supported usage of a deprecated procflow call instead.
+                "Unsupported Call: Deprecated legacy 'run_procflow' call was used and "
+                "--procflow flag wasn't specified. Please either specify which "
+                "procflow is being executed via '--procflow <procflow_name>' or use "
+                "the supported procflow call 'geoips run <procflow_name>'"
+            )
             self.parser.error(err_str)
         elif args.procflow is None:
             # If None, set to 'single_source'. We don't want users to have to specify
