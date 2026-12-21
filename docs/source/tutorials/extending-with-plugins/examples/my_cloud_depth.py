@@ -1,6 +1,3 @@
-# # # This source code is subject to the license referenced at
-# # # https://github.com/NRLMMD-GEOIPS.
-
 """Cloud depth product.
 
 Difference of cloud top height and cloud base height.

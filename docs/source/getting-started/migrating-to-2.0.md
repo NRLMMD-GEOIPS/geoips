@@ -1,11 +1,3 @@
-    # # # This source code is subject to the license referenced at
-    # # # https://github.com/NRLMMD-GEOIPS.
-
-<!--
-# # # This source code is subject to the license referenced at
-# # # https://github.com/NRLMMD-GEOIPS.
--->
-
 (migrating-1x-to-2x)=
 
 # Migrating from GeoIPS 1.x to 2.0

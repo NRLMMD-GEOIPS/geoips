@@ -1,6 +1,3 @@
-    # # # This source code is subject to the license referenced at
-    # # # https://github.com/NRLMMD-GEOIPS.
-
 # Extending GeoIPS with Plugins
 
 GeoIPS is designed to be easily extended with new plugins. These can either be

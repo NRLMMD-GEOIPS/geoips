@@ -1,11 +1,3 @@
-    # # # This source code is subject to the license referenced at
-    # # # https://github.com/NRLMMD-GEOIPS.
-
-<!--
-# # # This source code is subject to the license referenced at
-# # # https://github.com/NRLMMD-GEOIPS.
--->
-
 (scripting-guide)=
 
 # Scripting with GeoIPS plugins

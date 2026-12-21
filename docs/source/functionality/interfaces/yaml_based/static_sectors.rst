@@ -1,8 +1,3 @@
-.. dropdown:: Distribution Statement
-
- | # # # This source code is subject to the license referenced at
- | # # # https://github.com/NRLMMD-GEOIPS.
-
 .. _static_sectors_functionality:
 
 Static Sectors in GeoIPS

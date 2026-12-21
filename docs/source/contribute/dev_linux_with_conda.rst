@@ -1,8 +1,3 @@
-.. dropdown:: Distribution Statement
-
- | # # # This source code is subject to the license referenced at
- | # # # https://github.com/NRLMMD-GEOIPS.
-
 .. _dev_linux-installation:
 
 Conda-based Installation for Linux

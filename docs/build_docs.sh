@@ -1,6 +1,3 @@
-# # # This source code is subject to the license referenced at
-# # # https://github.com/NRLMMD-GEOIPS.
-
 #!/bin/sh
 if [[ "$1" == "" ]]; then
     echo "Usage: $0 repopath pkgname"

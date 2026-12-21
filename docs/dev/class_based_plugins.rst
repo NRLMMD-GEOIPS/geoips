@@ -1,8 +1,3 @@
-.. dropdown:: Distribution Statement
-
- | # # # This source code is subject to the license referenced at
- | # # # https://github.com/NRLMMD-GEOIPS.
-
 .. _class-based-plugins:
 
 Class-Based Plugins in GeoIPS
@@ -58,9 +53,6 @@ Module-Based ``single_channel`` Algorithm Plugin
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .. code-block:: python
-
-   # # # This source code is subject to the license referenced at
-   # # # https://github.com/NRLMMD-GEOIPS.
 
    """Data manipulation steps for standard "single_channel" algorithm.
 
@@ -265,9 +257,6 @@ Class-Based ``single_channel`` Algorithm Plugin
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .. code-block:: python
-
-   # # # This source code is subject to the license referenced at
-   # # # https://github.com/NRLMMD-GEOIPS.
 
    """Data manipulation steps for standard "single_channel" algorithm.
 

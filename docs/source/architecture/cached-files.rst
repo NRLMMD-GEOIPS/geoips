@@ -1,8 +1,3 @@
-.. dropdown:: Distribution Statement
-
- | # # # This source code is subject to the license referenced at
- | # # # https://github.com/NRLMMD-GEOIPS.
-
 Cache Files Managed by GeoIPS
 *****************************
 GeoIPS manages a number of different cache files. These are produced to speed

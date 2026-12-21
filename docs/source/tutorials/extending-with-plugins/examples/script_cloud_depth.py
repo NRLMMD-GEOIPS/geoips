@@ -1,6 +1,3 @@
-# # # This source code is subject to the license referenced at
-# # # https://github.com/NRLMMD-GEOIPS.
-
 """Scripting example: compute cloud depth from synthetic data.
 
 This is the doc-owned example used by the

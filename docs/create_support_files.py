@@ -1,6 +1,3 @@
-# # # This source code is subject to the license referenced at
-# # # https://github.com/NRLMMD-GEOIPS.
-
 """Create the support files for versioned docs.
 
 This includes:

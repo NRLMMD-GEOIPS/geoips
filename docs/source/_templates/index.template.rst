@@ -1,16 +1,5 @@
-.. dropdown:: Distribution Statement
-
- | # # # This source code is subject to the license referenced at
- | # # # https://github.com/NRLMMD-GEOIPS.
-
-:mod:`PKGNAME` is a free software program, using the NRL Open License Agreement.
-
-.. dropdown:: Distribution Statement
-
-    Distribution Statement A. Approved for public release. Distribution is unlimited.
-    
-    This source code is protected under the license referenced at
-    https://github.com/NRLMMD-GEOIPS.
+.. module:: PKGNAME
+   :noindex:
 
 {% if pkgname == "geoips" %}
 {% set title = "GeoIPS |reg| Documentation" %}
@@ -23,9 +12,6 @@
 
 **Date**: |today| **Version**: |release|
 
-**Previous versions**: Documentation of previous PKGNAME versions are available at
-`github.com/NRLMMD-GEOIPS <https://github.com/NRLMMD-GEOIPS/>`__.
-
 **Useful links**:
 `Source Repository <https://github.com/NRLMMD-GEOIPS/PKGNAME>`__ |
 `GeoIPS License <https://github.com/NRLMMD-GEOIPS/geoips/blob/main/LICENSE>`__ |
@@ -33,10 +19,14 @@
 `NRLMMD <https://www.nrlmry.navy.mil/>`__ |
 `CIRA <https://www.cira.colostate.edu/>`__
 
-{% if pkgname == "geoips" %}
+.. code-block:: text
 
-.. module:: PKGNAME
-   :noindex:
+    Distribution Statement A. Approved for public release. Distribution is unlimited.
+
+    This Computer Software is subject to the license referenced at
+    https://github.com/NRLMMD-GEOIPS.
+
+{% if pkgname == "geoips" %}
 
 Introduction
 ------------

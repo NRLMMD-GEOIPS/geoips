@@ -1,11 +1,3 @@
-    # # # This source code is subject to the license referenced at
-    # # # https://github.com/NRLMMD-GEOIPS.
-
-<!--
-# # # This source code is subject to the license referenced at
-# # # https://github.com/NRLMMD-GEOIPS.
--->
-
 <!-- cspell:ignore eywords rallel -->
 <!-- "eywords"/"rallel" are cspell allowCompoundWords artifacts on the correctly-spelled
      words "Keywords"/"Parallel"; they are not typos. -->
