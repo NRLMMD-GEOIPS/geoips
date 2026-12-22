@@ -69,10 +69,10 @@ class GeoipsRunConfigBased(GeoipsExecutableCommand):
         """
         if args.procflow is None and self.legacy:
             err_str = (
-                "Deprecated, Legacy 'run_procflow' call was used and --procflow "
-                "flag wasn't specified. Please either specify which procflow is "
-                "being executed via '--procflow <procflow_name>' or use the "
-                "supported procflow call 'geoips run <procflow_name>'"
+                "Unsupported Call: Deprecated legacy 'run_procflow' call was used and "
+                "--procflow flag wasn't specified. Please either specify which "
+                "procflow is being executed via '--procflow <procflow_name>' or use "
+                "the supported procflow call 'geoips run <procflow_name>'"
             )
             self.parser.error(err_str)
         elif args.procflow is None:
@@ -105,10 +105,11 @@ class GeoipsRunDataFusion(GeoipsExecutableCommand):
         if data_fusion_installed:
             if args.procflow is None and self.legacy:
                 err_str = (
-                    "Deprecated, Legacy 'data_fusion_procflow' call was used and "
-                    "--procflow flag wasn't specified. Please either specify which "
-                    "procflow is being executed via '--procflow <procflow_name>' or "
-                    "use the supported procflow call 'geoips run <procflow_name>'"
+                    "Unsupported Call: Deprecated legacy 'data_fusion_procflow' call "
+                    "was used and --procflow flag wasn't specified. Please either "
+                    "specify which procflow is being executed via '--procflow "
+                    "<procflow_name>' or use the supported procflow call 'geoips run "
+                    "<procflow_name>'"
                 )
                 self.parser.error(err_str)
             elif args.procflow is None:
@@ -384,10 +385,10 @@ class GeoipsRunSingleSource(GeoipsExecutableCommand):
         """
         if args.procflow is None and self.legacy:
             err_str = (
-                "Deprecated, Legacy 'run_procflow' call was used and --procflow "
-                "flag wasn't specified. Please either specify which procflow is "
-                "being executed via '--procflow <procflow_name>' or use the "
-                "supported procflow call 'geoips run <procflow_name>'"
+                "Unsupported Call: Deprecated legacy 'run_procflow' call was used and "
+                "--procflow flag wasn't specified. Please either specify which "
+                "procflow is being executed via '--procflow <procflow_name>' or use "
+                "the supported procflow call 'geoips run <procflow_name>'"
             )
             self.parser.error(err_str)
         elif args.procflow is None:
