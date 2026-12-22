@@ -1,0 +1,26 @@
+bug fix:
+- title: 'Fix parallel test collection and use tmp_path in unit tests'
+  description: |
+    * ``pytest -n <N> .`` no longer fails with "Different tests were collected". A
+      test ID in ``test_geoips_test_sector.py`` contained ``GEOIPS_OUTDIRS``, which
+      differs for each pytest-xdist worker.
+    * The ``geoips test sector`` unit tests write to ``tmp_path`` and check that the
+      image was created. One case still covers the default output directory.
+    * The command line instructions and cache file unit tests use ``tmp_path``
+      instead of creating and removing their own temporary directories.
+    * ``cache_files.py`` was renamed to ``test_cache_files.py``. Pytest did not
+      collect it under its old name, so its tests were never run.
+  files:
+    moved:
+    - 'tests/unit_tests/utils/cache_files.py -> tests/unit_tests/utils/test_cache_files.py'
+    added:
+    - 'docs/source/releases/latest/use-tmp-path-in-tests.yaml'
+    modified:
+    - 'tests/unit_tests/commandline/test_geoips_test_sector.py'
+    - 'tests/unit_tests/commandline/test_get_commandline_instructions.py'
+  related-issue:
+    number: null
+    repo_url: ''
+  date:
+    start: 2026-12-21
+    finish: 2026-12-21
