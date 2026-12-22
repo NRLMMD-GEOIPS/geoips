@@ -1,0 +1,19 @@
+feature:
+- title: 'Adding the Split Operator Interface'
+  description: |
+    Adds a new split_operators interface. A split operator expands a workflow: it turns one split step into one embedded workflow per branch, and says what is different in each branch, such as which sector to use.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - ''
+  related-issue:
+    number: 1583
+    repo_url: 'https://github.com/NRLMMD-GEOIPS/geoips'
+  date:
+    start: 2026/12/16
+    finish: today

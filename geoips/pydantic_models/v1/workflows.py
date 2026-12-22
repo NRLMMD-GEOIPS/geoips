@@ -58,6 +58,7 @@ from geoips.pydantic_models.v1.filename_formatters import (
 from geoips.pydantic_models.v1.interpolators import InterpolatorArgumentsModel
 from geoips.pydantic_models.v1.output_checkers import OutputCheckerArgumentsModel
 from geoips.pydantic_models.v1.readers import ReaderArgumentsModel
+from geoips.pydantic_models.v1.split_operators import SplitOperatorArgumentsModel
 from geoips.pydantic_models.v1.title_formatters import TitleFormatterArgumentsModel
 from geoips.utils.types.partial_lexeme import Lexeme
 
@@ -262,6 +263,7 @@ _PLUGIN_ARGUMENTS_MODELS: dict[str, type] = {
     "ProductArgumentsModel": ProductArgumentsModel,
     "ReaderArgumentsModel": ReaderArgumentsModel,
     "SectorArgumentsModel": SectorArgumentsModel,
+    "SplitOperatorArgumentsModel": SplitOperatorArgumentsModel,
     "TitleFormatterArgumentsModel": TitleFormatterArgumentsModel,
     "WorkflowArgumentsModel": WorkflowArgumentsModel,
 }
@@ -483,11 +485,14 @@ class WorkflowStepDefinitionModel(FrozenModel):
 
     @model_validator(mode="before")
     def _ensure_xor_name_spec(cls, values):
-        """Ensure that fields 'spec' and 'name' are mutually exclusive.
+        """Ensure that each step defines the correct combination of 'name' and 'spec'.
 
-        Additionally, ensure that only workflow and split steps can define ``spec``.
-        Plugin-backed steps must reference a name and provide arguments as usual.
-        Join steps are scaffold steps and do not resolve a plugin by name.
+        Only workflow, split, and split_operator steps can define ``spec``. These fields
+        are mutually exclusive for workflow steps, while split_operator steps require
+        both: ``name`` is the split operator plugin, and ``spec`` holds the steps to run
+        for each branch. All other plugin-backed steps must reference a name and provide
+        arguments as usual. Join steps are scaffold steps and do not resolve a plugin by
+        name.
 
         Parameters
         ----------
@@ -511,11 +516,19 @@ class WorkflowStepDefinitionModel(FrozenModel):
             if (values.get("name") is None) == (values.get("spec") is None):
                 raise ValueError("Exactly one of name or spec must be provided.")
             values["arguments"] = None
+        # TODO: Remove reference to 'split' once split_operator steps can run (#1583)
         elif values.get("kind") == "split":
             if values.get("name") is not None:
                 raise ValueError("Split steps cannot define a plugin name.")
             if values.get("spec") is None:
                 raise ValueError("Split steps must define an inline spec.")
+        elif values.get("kind") == "split_operator":
+            if values.get("name") is None:
+                raise ValueError("Split Operator steps must define a plugin name.")
+            if values.get("spec") is None:
+                raise ValueError("Split Operator steps must define an inline spec.")
+            if values.get("arguments") is None:
+                raise ValueError("Split Operator steps must define arguments.")
         elif values.get("kind") == "join":
             if values.get("name") is not None:
                 raise ValueError("Join steps cannot define a plugin name.")
@@ -525,7 +538,7 @@ class WorkflowStepDefinitionModel(FrozenModel):
             if values.get("spec"):
                 raise ValueError(
                     "You cannot implement a spec field for any step other than "
-                    "one which is a workflow or split."
+                    "one which is a workflow, split, or split_operator."
                 )
             if values.get("name") is None:
                 raise ValueError(

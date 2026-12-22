@@ -102,6 +102,24 @@ class TestWorkflowStepDefinitionModel:
         )
         assert step.kind == "join"
 
+    def test_split_operator_accepts_name_and_spec(self):
+        """Accept a split_operator step that defines both a name and a spec."""
+        step = WorkflowStepDefinitionModel.model_validate(
+            {
+                "kind": "split_operator",
+                "name": "split_by_channel",
+                "arguments": {"split_on": ["B08BT", "B09BT"]},
+                "spec": {
+                    "steps": {
+                        "algorithm": {"kind": "algorithm", "name": "single_channel"}
+                    }
+                },
+            },
+            context=CTX,
+        )
+        assert step.name == "split_by_channel"
+        assert list(step.spec.steps) == ["algorithm"]
+
 
 class TestWorkflowSpecModel:
     """Tests for WorkflowSpecModel validation and defaults."""

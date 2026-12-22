@@ -20,6 +20,7 @@ from geoips.pydantic_models.v1.output_formatters import OutputFormatterArguments
 from geoips.pydantic_models.v1.output_checkers import OutputCheckerArgumentsModel
 from geoips.pydantic_models.v1.readers import ReaderArgumentsModel
 from geoips.pydantic_models.v1.title_formatters import TitleFormatterArgumentsModel
+from geoips.pydantic_models.v1.split_operators import SplitOperatorArgumentsModel
 from geoips.pydantic_models.v1.workflows import WorkflowSpecModel
 from tests.unit_tests.pydantic_models.v1.utils import (
     PathDict,
@@ -93,6 +94,10 @@ models_available = {
     "colormappers": {
         "good_source": ("fixture", "valid_colormapper_plugin_data"),
         "model": ColormapperArgumentsModel,
+    },
+    "split_operators": {
+        "good_source": ("fixture", "valid_split_operator_arguments"),
+        "model": SplitOperatorArgumentsModel,
     },
 }
 
