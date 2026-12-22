@@ -1,0 +1,31 @@
+bug fix:
+- title: 'Add support for native xarray dict to xarray dict plugins for some families'
+  description: |
+    This is not all encompassing, but provide support for some xarray dict based
+    families for algorithms and output formatters.  This should not break any existing
+    processing (only changes functionality if the xarray_obj in single_source or
+    masked_arrays is a dictionary - which could apparently never have been the case
+    before), but allows for native dictionaries of xarrays to be passed between
+    plugins.  Use with caution - but it did not work at all before and will be replaced
+    shortly by OBP, so implementing for now.
+
+    * Check if xarray passed into masked_arrays is a dictionary, if it is loop through
+      the datasets until you find the required variable.
+    * Check if alg_xarray is a dict before passing to xrdict_area_product_to_outlist
+      family output formatters - if it is, pass it directly, if it is not, pass the
+      fused_xarray_dict.
+    * Also if alg_xarray is a dict, loop through all datasets setting the "new_attrs"
+      on each dataset.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/plugins/modules/coverage_checkers/masked_arrays.py'
+    - 'geoips/plugins/modules/procflows/single_source.py'
+  date:
+    start: 2026-06-16
+    finish: 2026-06-16

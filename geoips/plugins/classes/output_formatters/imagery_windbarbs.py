@@ -3,6 +3,8 @@
 
 """Matplotlib-based windbarb annotated image output."""
 
+# cspell:ignore bkgrnd
+
 from geoips.interfaces.class_based.output_formatters import (
     WindbarbOutputFormatterPlugin,
 )
@@ -27,6 +29,8 @@ class ImageryWindbarbOutputFormatterPlugin(WindbarbOutputFormatterPlugin):
     family = "image_overlay"
     name = "imagery_windbarbs"
 
+    # 1.20.0 reviewers.  All the windbarb plotting code was moved to
+    # base plugin. Did we make any changes to it?
     def call(
         self,
         area_def,

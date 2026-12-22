@@ -1,0 +1,28 @@
+bug fix:
+- title: 'Allow replacing non path env vars in strings'
+  description: |
+    Allow replacing arbitrary env vars within strings rather than only
+    replacing path-based env vars.  Create new 'replace_geoips_env_vars'
+    function in geoips_utils that goes back to just replacing env vars,
+    rather than requiring Path-based replacements.  Start with replacing paths,
+    then go back through replacing any remaining env vars in the string.
+
+    Update calls in config_based.py to use replce_geoips_env_vars rather than
+    replace_geoips_paths.
+
+    Additionally, update check_output_file_list to correctly handle the
+    GEOIPS_REPLACE_OUTPUT_PATHS replcements.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/geoips_utils.py'
+    - 'geoips/plugins/modules/procflows/config_based.py'
+    - 'tests/utils/check_output_file_list.sh'
+  date:
+    start: 2026-10-19
+    finish: 2026-10-19

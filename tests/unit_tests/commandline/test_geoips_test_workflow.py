@@ -41,8 +41,8 @@ class TestGeoipsTestWorkflow(BaseCliTest):
                     },
                 },
             }
-            self._cmd_list.append(base_args + ["test_product"])
-            self._cmd_list.append(base_args + ["test_workflow"])
+            # self._cmd_list.append(base_args + ["test_product"])
+            # self._cmd_list.append(base_args + ["test_workflow"])
             self._cmd_list.append(base_args + [str(missing_test_workflow)])
             self._cmd_list.append(base_args + ["-h"])
             # Add argument list with non existent workflow

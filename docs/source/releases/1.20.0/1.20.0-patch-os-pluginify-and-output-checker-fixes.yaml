@@ -1,0 +1,186 @@
+bug fix:
+- title: 'Fix output checker call signatures'
+  description: |
+    * compare_outputs: output_checker_kwargs and checker_override are now optional.
+    * image: pass threshold via output_checker_kwargs (was a TypeError).
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/interfaces/class_based/output_checkers.py'
+    - 'geoips/plugins/classes/output_checkers/image.py'
+  date:
+    start: 2026-12-11
+    finish: 2026-12-11
+- title: 'Support pluginify 1.0.3'
+  description: |
+    * Procflows are no longer data_tree by default, so module procflows keep their family.
+    * order_based is data_tree; add data_tree required args/kwargs to procflows.
+    * Do not require family for data_tree class plugins.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/interfaces/class_based/procflows.py'
+    - 'geoips/interfaces/class_based_plugin.py'
+    - 'geoips/plugins/modules/procflows/order_based.py'
+  date:
+    start: 2026-12-11
+    finish: 2026-12-11
+- title: 'Fix seviri_hrit race when reading the same scene concurrently'
+  description: |
+    Decompress HRIT segments into a private temporary directory per read and remove it
+    afterwards. Concurrent reads of the same scene shared one scratch directory and read
+    each other's half-written segments ("cannot reshape array ... into shape (464,3712)").
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/plugins/classes/readers/seviri_hrit.py'
+  date:
+    start: 2026-12-14
+    finish: 2026-12-14
+testing:
+- title: 'Tolerate isolated single-pixel image differences'
+  description: |
+    Image comparisons allow isolated mismatched pixels up to threshold / 100 of the
+    image; clustered mismatches keep the threshold / 1000 limit.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - 'tests/unit_tests/plugins/modules/output_checkers/test_image_output_checker.py'
+    modified:
+    - 'geoips/plugins/classes/output_checkers/image.py'
+  date:
+    start: 2026-12-11
+    finish: 2026-12-11
+- title: 'Separate output directory for the low-memory amsr2 overlay test'
+  description: |
+    amsr2_test.yaml and amsr2_test_low_memory.yaml wrote the same global_cylindrical
+    filenames with different backgrounds, so the two tests overwrote each other when run
+    in parallel. The low-memory config now writes under annotated_imagery_low_memory.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'tests/yaml_configs/amsr2_test_low_memory.yaml'
+  date:
+    start: 2026-12-15
+    finish: 2026-12-15
+installation:
+- title: 'Unpin pluginify and markdown-it-py'
+  description: |
+    Remove pins from requirements.txt and the CI pluginify override.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'environments/requirements.txt'
+    - '.github/ci-dependencies.yaml'
+  date:
+    start: 2026-12-11
+    finish: 2026-12-11
+- title: 'Pin cartopy below 0.26'
+  description: |
+    cartopy 0.26 moves annotated image titles by a fraction of a pixel, which shifts a
+    title line by 1px and fails image comparisons against the 0.25 test outputs.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'pyproject.toml'
+  date:
+    start: 2026-12-15
+    finish: 2026-12-15
+continuous integration:
+- title: 'Apply CI dependency overrides and install private plugin repos in the CI image'
+  description: |
+    * Pass REPO_BRANCHES and DISABLED_REPOS (set by geoips_ci from
+      .github/ci-dependencies.yaml) to the ansible install in every Dockerfile stage
+      that runs it, so the overrides actually apply.
+    * Pass the private_repos_token (GEOIPS_PRIVATE_REPOS_TOKEN) to the reusable CI and
+      mount it as a build secret only for the install steps, so the image includes the
+      private plugin repos.
+    * Point the integration tests at geoips_ci#98 (pass CI into the test containers,
+      fail the test data step on errors) until it is merged.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'Dockerfile'
+    - '.github/workflows/integ_test.yaml'
+    - '.github/ci-dependencies.yaml'
+  date:
+    start: 2026-12-13
+    finish: 2026-12-15
+- title: 'Stop installing tc_mint'
+  description: |
+    Remove tc_mint from the plugin repos the CI installs and from the CI overrides
+    and docs.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'tests/ansible/inventory/local.yml'
+    - '.github/ci-dependencies.yaml'
+    - 'docs/source/architecture/ci-infrastructure.rst'
+  date:
+    start: 2026-12-14
+    finish: 2026-12-14
+- title: 'Only list test datasets CI can download'
+  description: |
+    The test data step stopped at its dataset checks, so CI kept using stale data.
+    Comment out the datasets CI cannot download, until they are in the NextCloud
+    catalog (test-data-urls.yaml); their tests report missing data meanwhile.
+
+    * No download source: test_data_fusion_viirs, test_data_tiny, test_data_debra,
+      test_data_viirs_composite, test_data_overcast.
+    * GitHub-only (need git-lfs and credentials): test_data_sgli, test_data_mint,
+      test_data_tomorrowio. test_data_github_datasets now defaults to empty.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'tests/ansible/inventory/local.yml'
+  date:
+    start: 2026-12-14
+    finish: 2026-12-15

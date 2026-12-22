@@ -637,3 +637,15 @@ Extended Pytest Functionality
   - `pytest-flake8 <https://pypi.org/project/pytest-flake8/>`_ - Code style checking
   - `pytest-mypy <https://pypi.org/project/pytest-mypy/>`_ - Type checking integration
   - `pytest-clarity <https://pytest-clarity.readthedocs.io/>`_ - Better assertion output
+
+GeoIPS Specific Interactive Pytest
+----------------------------------
+
+There is an interactive_pytest wrapper script developed within geoips that calls
+pytest with automated log file redirection.  It is called as
+
+interactive_pytest all [repopath] [pytest arguments]
+
+It passes pytest arguments through to the pytest call, and redirects output to
+
+$GEOIPS_OUTDIRS/logs/
