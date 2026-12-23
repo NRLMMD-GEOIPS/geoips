@@ -44,6 +44,7 @@ spec:
       depends_on: [sector, reader]
       arguments:
         coverage_checker.variable_name: tpw
+        interpolator.varlist: [tpw]
     filename_formatter:
       kind: filename_formatter
       name: geoips_fname
