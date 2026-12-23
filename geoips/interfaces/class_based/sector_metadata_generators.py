@@ -79,7 +79,8 @@ class DeckSectorMetaGeneratorPlugin(BaseSectorMetadataGeneratorPlugin, abstract=
         """Return decimal latitude based on N/S specified string."""
         latnodec = lat_str
         latdec = latnodec[:-2] + "." + latnodec[-2:]
-        return latdec[:-1] if latdec[-1] == "N" else "-" + latdec[:-1]
+        latdecsign = latdec[:-1] if (latdec[-1] == "N") else "-" + latdec[:-1]
+        return latdecsign
 
     def lon_to_dec(self, lon_str):
         """Return decimal longitude based on E/W specified string."""
