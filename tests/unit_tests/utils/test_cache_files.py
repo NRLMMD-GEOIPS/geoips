@@ -57,7 +57,7 @@ def test_create_cached_json_from_yaml(tmp_path):
     cache_dir.mkdir()
 
     # Create a temporary YAML file
-   yaml_file = tmp_path/"test.yaml"
+    yaml_file = tmp_path / "test.yaml"
     with open(yaml_file, "w") as f:
         yaml.dump({"key": "value"}, f)
 
