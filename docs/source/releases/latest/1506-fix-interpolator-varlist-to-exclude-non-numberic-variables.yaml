@@ -1,6 +1,6 @@
 bug fix:
-- title: 'Fix interpolator varlist to exclude non-numeric variables'
-  description: 'Drop variables from the varlist that are not numeric (float, int, unsigned int) to prevent errors during interpolation.'
+- title: 'Raise an error when interpolating non-numeric variables'
+  description: 'Raise a TypeError listing any non-numeric variables passed to an interpolator, including when varlist is not specified, and instruct the user to specify varlist without them.'
   files:
     deleted:
     - ''
