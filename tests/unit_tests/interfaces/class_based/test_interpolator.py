@@ -1,4 +1,4 @@
- # # # This source code is subject to the license referenced at
+# # # This source code is subject to the license referenced at
 # # # https://github.com/NRLMMD-GEOIPS.
 
 """Unit test module for interpolator interface preprocessing."""
@@ -62,6 +62,7 @@ dt_with_sector = xr.DataTree.from_dict(
 
 interp_plg = interpolators.get_plugin("interp_nearest")
 
+
 def test_pre_call_interpolator_accepts_explicit_area_def():
     """Interpolator pre-call accepts an explicitly supplied area definition."""
     data, kwargs = interp_plg._pre_call(
@@ -98,6 +99,7 @@ def test_pre_call_interpolator_prepares_legacy_call_kwargs():
     assert kwargs["input_xarray"].attrs["plugin_kind"] == "reader"
     assert isinstance(kwargs["output_xarray"], xr.Dataset)
     assert kwargs["varlist"] == ["temperature", "salinity"]
+
 
 def test_pre_call_interpolator_defaults_varlist_to_all_variables():
     """Interpolator pre-call uses every variable when all of them are numeric."""
@@ -145,6 +147,4 @@ def test_pre_call_interpolator_raises_for_non_numeric(bad_values, varlist):
     )
 
     with pytest.raises(TypeError, match=r"\['bad_var'\].*specify 'varlist'"):
-        interp_plg._pre_call(
-            dt, _obp_initiated=True, area_def="area", varlist=varlist
-        )
+        interp_plg._pre_call(dt, _obp_initiated=True, area_def="area", varlist=varlist)
