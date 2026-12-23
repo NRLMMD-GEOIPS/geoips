@@ -145,8 +145,12 @@ class SectorMetadataGeneratorsInterface(BaseClassInterface):
     name = "sector_metadata_generators"
     plugin_class = BaseSectorMetadataGeneratorPlugin
 
-    required_args = {"tc": ["trackfile_name"], "volc": ["trackfile_name"]}
-    required_kwargs = {"tc": [], "volc": []}
+    required_args = {
+        "tc": ["trackfile_name"],
+        "volc": ["trackfile_name"],
+        "iceberg": ["trackfile_name"],
+    }
+    required_kwargs = {"tc": [], "volc": [], "iceberg": []}
 
 
 sector_metadata_generators = SectorMetadataGeneratorsInterface()

@@ -1,3 +1,6 @@
+# # # This source code is subject to the license referenced at
+# # # https://github.com/NRLMMD-GEOIPS.
+
 # Convenience targets for GeoIPS Docker builds and local Ansible runs.
 #
 #   make build-base
@@ -21,6 +24,8 @@ TESTDATA   ?= $(or $(GEOIPS_TESTDATA_DIR),$(SHARED_DATA)/testdata)
 TESTDATA_IMAGE ?= $(IMAGE_NAME):full-$(TAG)
 EXTRA_PLUGINS ?=
 GEOIPS_USE_PRIVATE_PLUGINS ?= false
+ANSIBLE_VERBOSITY ?= "-v"
+# ANSIBLE_VERBOSITY ?= ""
 
 # --- Docker builds -----------------------------------------------------------
 
@@ -169,28 +174,28 @@ testdata-verify:
 
 ansible-base:
 	cd tests/ansible && ansible-playbook playbooks/install.yml --tags base \
-		-e editable_pip_install=true -v
+		-e editable_pip_install=true $(ANSIBLE_VERBOSITY)
 
 ansible-full:
 	cd tests/ansible && ansible-playbook playbooks/install.yml --tags base,full \
-		-e editable_pip_install=true -v
+		-e editable_pip_install=true $(ANSIBLE_VERBOSITY)
 
 ansible-site:
 	cd tests/ansible && ansible-playbook playbooks/install.yml --tags base,full,site \
 		-e editable_pip_install=true \
 		-e "extra_plugin_packages=$(EXTRA_PLUGINS)" \
-		-e "geoips_use_private_plugins=$(GEOIPS_USE_PRIVATE_PLUGINS)" -v
+		-e "geoips_use_private_plugins=$(GEOIPS_USE_PRIVATE_PLUGINS)" $(ANSIBLE_VERBOSITY)
 
 # Bare-metal test data download (requires geoips already installed)
 ansible-testdata-base:
-	cd tests/ansible && ansible-playbook playbooks/test_data.yml --tags base -v
+	cd tests/ansible && ansible-playbook playbooks/test_data.yml --tags base $(ANSIBLE_VERBOSITY)
 
 ansible-testdata-full:
-	cd tests/ansible && ansible-playbook playbooks/test_data.yml --tags base,full -v
+	cd tests/ansible && ansible-playbook playbooks/test_data.yml --tags base,full $(ANSIBLE_VERBOSITY)
 
 ansible-testdata-site:
 	cd tests/ansible && ansible-playbook playbooks/test_data.yml --tags base,full,site \
-		-e "geoips_use_private_plugins=$(GEOIPS_USE_PRIVATE_PLUGINS)" -v
+		-e "geoips_use_private_plugins=$(GEOIPS_USE_PRIVATE_PLUGINS)" $(ANSIBLE_VERBOSITY)
 
 .PHONY: build-base build-full build-site build-dev build-dev-quick \
         build-production \

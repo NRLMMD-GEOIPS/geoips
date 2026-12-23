@@ -2,6 +2,9 @@
 orphan: true
 ---
 
+    # # # This source code is subject to the license referenced at
+    # # # https://github.com/NRLMMD-GEOIPS.
+
 # Interfaces
 
 GeoIPS plugins are managed, validated, and accessed via plugin interfaces.

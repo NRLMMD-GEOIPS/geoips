@@ -1,3 +1,6 @@
+# # # This source code is subject to the license referenced at
+# # # https://github.com/NRLMMD-GEOIPS.
+
 # Source this (POSIX sh) before cloning GeoIPS repositories in a Docker build.
 #
 # If a GitHub token is given as the BuildKit secret "geoips_private_token", git

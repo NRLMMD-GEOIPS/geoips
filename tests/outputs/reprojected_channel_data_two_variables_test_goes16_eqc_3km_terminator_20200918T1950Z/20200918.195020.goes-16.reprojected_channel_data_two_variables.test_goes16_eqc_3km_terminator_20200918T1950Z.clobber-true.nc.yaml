@@ -1,0 +1,47 @@
+additional_metadata:
+  output_formatter_args:
+    clobber: true
+    compression_kwargs:
+      complevel: 9
+      dtype: float32
+      zlib: true
+    to_netcdf_kwargs:
+      format: NETCDF4_CLASSIC
+    use_compression: true
+bounding_box:
+  image_height: 300
+  image_width: 300
+  maxlat: -3.453197596933111
+  maxlon: -25.95319759693311
+  minlat: -11.546802403066888
+  minlon: -34.046802403066884
+  pixel_height_m: 3000.0
+  pixel_width_m: 3000.0
+  proj4_string: +R=6371228 +lat_0=-7.5 +lat_ts=0 +lon_0=-30 +no_defs +proj=eqc +type=crs
+    +units=m +x_0=0 +y_0=0
+metadata_filename: $GEOIPS_OUTDIRS/preprocessed/algorithms/reprojected_channel_data_two_variables/abi/goes-16/test_goes16_eqc_3km_terminator_20200918T1950Z/20200918/20200918.195020.goes-16.reprojected_channel_data_two_variables.test_goes16_eqc_3km_terminator_20200918T1950Z.clobber-true.nc.yaml
+product_filename: $GEOIPS_OUTDIRS/preprocessed/algorithms/reprojected_channel_data_two_variables/abi/goes-16/test_goes16_eqc_3km_terminator_20200918T1950Z/20200918/20200918.195020.goes-16.reprojected_channel_data_two_variables.test_goes16_eqc_3km_terminator_20200918T1950Z.clobber-true.nc
+region:
+  area: Goes_East
+  city: x
+  continent: Tests
+  country: x
+  state: x
+  subarea: x
+sector_type: area_definition_static
+source_file_names: '["OR_ABI-L1b-RadF-M6C01_G16_s20202621950205_e20202621959513_c20202621959567.nc",
+  "OR_ABI-L1b-RadF-M6C02_G16_s20202621950205_e20202621959513_c20202621959546.nc",
+  "OR_ABI-L1b-RadF-M6C03_G16_s20202621950205_e20202621959513_c20202621959570.nc",
+  "OR_ABI-L1b-RadF-M6C04_G16_s20202621950205_e20202621959513_c20202621959534.nc",
+  "OR_ABI-L1b-RadF-M6C05_G16_s20202621950205_e20202621959513_c20202621959562.nc",
+  "OR_ABI-L1b-RadF-M6C06_G16_s20202621950205_e20202621959518_c20202621959556.nc",
+  "OR_ABI-L1b-RadF-M6C07_G16_s20202621950205_e20202621959524_c20202621959577.nc",
+  "OR_ABI-L1b-RadF-M6C08_G16_s20202621950205_e20202621959513_c20202621959574.nc",
+  "OR_ABI-L1b-RadF-M6C09_G16_s20202621950205_e20202621959518_c20202621959588.nc",
+  "OR_ABI-L1b-RadF-M6C10_G16_s20202621950205_e20202621959524_c20202621959578.nc",
+  "OR_ABI-L1b-RadF-M6C11_G16_s20202621950205_e20202621959513_c20202621959583.nc",
+  "OR_ABI-L1b-RadF-M6C12_G16_s20202621950205_e20202621959518_c20202621959574.nc",
+  "OR_ABI-L1b-RadF-M6C13_G16_s20202621950205_e20202621959525_c20202622000005.nc",
+  "OR_ABI-L1b-RadF-M6C14_G16_s20202621950205_e20202621959513_c20202622000009.nc",
+  "OR_ABI-L1b-RadF-M6C15_G16_s20202621950205_e20202621959518_c20202621959594.nc",
+  "OR_ABI-L1b-RadF-M6C16_G16_s20202621950205_e20202621959524_c20202622000001.nc"]'

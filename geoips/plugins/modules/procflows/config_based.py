@@ -28,7 +28,7 @@ from geoips.xarray_utils.data import (
     combine_preproc_xarrays_with_alg_xarray,
 )
 from geoips.filenames.duplicate_files import remove_duplicates
-from geoips.geoips_utils import replace_geoips_paths
+from geoips.geoips_utils import replace_geoips_env_vars
 from geoips.utils.context_managers import import_optional_dependencies
 
 with import_optional_dependencies(loglevel="info"):
@@ -103,7 +103,9 @@ def update_output_dict_from_command_line_args(output_dict, command_line_args=Non
     final_output_dict = output_dict.copy()
     for cmdline_fld_name in [
         "filename_formatter_kwargs",
+        "output_formatter_kwargs",
         "product_spec_override",
+        "metadata_output_formatter_kwargs",
         "metadata_filename_formatter_kwargs",
     ]:
         # Skip fields that are NOT in command_line_args
@@ -163,6 +165,13 @@ def update_output_dict_from_command_line_args(output_dict, command_line_args=Non
                     "all"
                 ][kwarg_name]
 
+        # If output_fld_val is empty, do NOT replace.
+        elif not output_fld_val:
+            LOG.warning(
+                "NOT REPLACING output_dict '%s' with command_line_args '%s'",
+                output_fld_name,
+                output_fld_val,
+            )
         # Otherwise this is a normal argument, just replace it.
         else:
             LOG.warning(
@@ -994,6 +1003,7 @@ def call(fnames, command_line_args=None):
     #     bg_self_register_source = config_dict["fuse_self_register_source"]
 
     product_db = False
+    store_checkpoint_stats = False
     if command_line_args.get("product_db"):
         product_db = command_line_args["product_db"]
         store_checkpoint_stats = command_line_args["store_checkpoint_statistics"]
@@ -1002,7 +1012,6 @@ def call(fnames, command_line_args=None):
         store_checkpoint_stats = config_dict.get("store_checkpoint_statistics", False)
 
     write_stats_to_json = False
-    store_checkpoint_stats = False
     if command_line_args.get("write_stats_to_json"):
         write_stats_to_json = command_line_args["write_stats_to_json"]
         store_checkpoint_stats = command_line_args["store_checkpoint_statistics"]
@@ -2223,22 +2232,49 @@ def call(fnames, command_line_args=None):
     retval = 0
     failed_compares = {}
     for cpath in final_products:
-        if cpath != "no_comparison":
-            from geoips.interfaces.class_based.output_checkers import output_checkers
+        from geoips.interfaces.class_based.output_checkers import output_checkers
 
-            checker_override = command_line_args["output_checker_name"]
+        checker_override = command_line_args["output_checker_name"]
+        # Just to access the compare_outputs method.
+        tmp_checker_plg = output_checkers.get_plugin("image")
+
+        # When we are ready to update all the test output directories, we will use this,
+        # and remove the loop below. This will probably require some bug fixes to get
+        # it fully working on full directories / output lists, since that hasn't been
+        # used in a long time.
+        # curr_retval = output_checkers.compare_outputs(
+        #     cpath,
+        #     final_products[cpath]["files"],
+        #     output_checker_kwargs,
+        #     # This will need to be updated to allow a dictionary of checker
+        #     # overrides, since currently it provides a single checker override
+        #     # for all outputs.
+        #     checker_override,
+        # )
+        # retval += curr_retval
+        #         if curr_retval != 0:
+        #             failed_compares[cpath] = curr_retval
+
+        if cpath != "no_comparison":
             for output_product in final_products[cpath]["files"]:
-                plugin_name = output_checkers.identify_checker(
-                    output_product, checker_override
-                )
-                output_checker = output_checkers.get_plugin(plugin_name)
-                kwargs = {}
-                if output_checker.name in output_checker_kwargs:
-                    kwargs = output_checker_kwargs[output_checker.name]
-                curr_retval = output_checker(
+                # NOTE this does only one to one comparisons, which causes a number of
+                # problems with actually checking the current run produced all expected
+                # outputs. Eventually we will replace this loop with just a single call
+                # to compare_outputs with the comparison pah and the full list of
+                # output products, but that is going to break a bunch of tests so not
+                # switching it yet.  There also may need to be more bug fixes on the
+                # output checking to get it working after switching it back to the full
+                # full directory / full output list (since that has not been used in
+                # a long time)
+                # https://github.com/NRLMMD-GEOIPS/geoips/issues/1558
+                curr_retval = tmp_checker_plg.compare_outputs(
                     cpath,
                     [output_product],
-                    **kwargs,
+                    output_checker_kwargs,
+                    # This will need to be updated to allow a dictionary of checker
+                    # overrides, since currently it provides a single checker override
+                    # for all outputs.
+                    checker_override,
                 )
                 retval += curr_retval
                 if curr_retval != 0:
@@ -2272,7 +2308,7 @@ def call(fnames, command_line_args=None):
         for filename in final_products[cpath]["files"]:
             LOG.interactive(
                 "    \u001b[34mCONFIGSUCCESS\033[0m %s",
-                replace_geoips_paths(filename, curly_braces=True),
+                replace_geoips_env_vars(filename, curly_braces=True),
             )
             if filename in final_products[cpath]["database writes"]:
                 LOG.interactive("    DATABASESUCCESS %s", filename)
@@ -2298,7 +2334,7 @@ def call(fnames, command_line_args=None):
                     fobj.writelines(
                         "\n".join(
                             [
-                                replace_geoips_paths(fname)
+                                replace_geoips_env_vars(fname)
                                 for fname in final_products[cpath]["files"]
                             ]
                         )
@@ -2361,6 +2397,9 @@ def call(fnames, command_line_args=None):
         sector_type = "static"
     # This procflow_metadata dictionary is passed to the print_mem_usg and
     # checkpoint_usage_stats and written to a json file is write_to_json is True
+    passed_sectors_list = command_line_args.get("sector_list", [])
+    if isinstance(passed_sectors_list, type(None)):
+        passed_sectors_list = []
     procflow_metadata = {
         "procflow": "config_based",
         "platform": xobjs["METADATA"].platform_name.lower(),
@@ -2373,6 +2412,9 @@ def call(fnames, command_line_args=None):
         "num_products_deleted": len(removed_products),
         "output_config": command_line_args["output_config"],
         "procflow_id": procflow_id,
+        "data_start_datetime": xobjs["METADATA"].start_datetime,
+        "data_end_datetime": xobjs["METADATA"].end_datetime,
+        "passed_sectors_list": passed_sectors_list,
     }
     mem_usage_stats = pid_track.print_mem_usg(
         logstr="MEMUSG",
@@ -2395,13 +2437,14 @@ def call(fnames, command_line_args=None):
                 source=procflow_metadata["source"],
                 product="multi",
                 sector_type=procflow_metadata["sector_type"],
-                process_times=procflow_metadata["process_datetimes"],
+                process_times=procflow_metadata["process_times"],
                 num_products_created=procflow_metadata["num_products_created"],
                 num_products_deleted=procflow_metadata["num_products_deleted"],
                 resource_usage_dict=mem_usage_stats,
                 output_config=procflow_metadata["output_config"],
                 procflow_id=procflow_metadata["procflow_id"],
                 checkpoints_resource_usage_dict=checkpoint_stats,
+                procflow_metadata=procflow_metadata,
             )
         except KeyError as e:
             LOG.error("KeyError - could not write stats to database: %s", e)

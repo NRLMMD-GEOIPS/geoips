@@ -1,3 +1,6 @@
+# # # This source code is subject to the license referenced at
+# # # https://github.com/NRLMMD-GEOIPS.
+
 """Verify an ABI infrared scripted OBP-style plugin sequence."""
 
 from __future__ import annotations

@@ -208,6 +208,34 @@ function pipall {
 }
 
 ##############################################################################
+### Convenience function that runs make in all available repos
+##############################################################################
+function makeall {
+  if [[ ! -z $PS1 ]]; then
+    setup_gitall_log
+
+    # Save current directory so they don't end up someplace new.
+    cwd=$PWD
+
+    if [[ -e $GEOIPS_PACKAGES_DIR ]]; then
+        cd $GEOIPS_PACKAGES_DIR
+        mods=`ls`
+        for mod in $mods; do
+            cd $mod
+            # Print directory
+            echo -e "\033[1;35m$GEOIPS_PACKAGES_DIR/$mod:\n\t$@:\033[0m"
+            # Run the ls command on passed arguments
+            make $@ 2>&1 | tee -ai $logf
+            cd ..
+        done
+    fi
+
+    # Go back to where they started!
+    cd $cwd
+  fi
+}
+
+##############################################################################
 ### Convenience function that runs grep in all available repos
 ##############################################################################
 function grepall {

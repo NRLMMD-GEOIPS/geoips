@@ -18,6 +18,9 @@ Output Fields
      XARRAY objectives to hold variables
 """
 
+# cspell:ignore DMSP, ENVIRO, MTIFs, cfnoc, enviroeven, enviroodd, jday, minu, nbytes
+# cspell:ignore nfiller, nscan, nsdr, satid, sdris, tqflag
+
 from geoips.interfaces.class_based.readers import BaseReaderPlugin
 
 # Python Standard Libraries
@@ -51,6 +54,7 @@ class SsmisBinaryReaderPlugin(BaseReaderPlugin):
         chans=None,
         area_def=None,
         self_register=False,
+        bg_flag=False,
     ):
         """Read SSMIS binary data products.
 
@@ -73,6 +77,8 @@ class SsmisBinaryReaderPlugin(BaseReaderPlugin):
             * register all data to the specified dataset id (as specified in the
               return dictionary keys).
             * Read multiple resolutions of data if False.
+        bg_flag : bool, default=False
+            * Implement backus-gilbert resampling on native data
 
         Returns
         -------
@@ -95,7 +101,9 @@ class SsmisBinaryReaderPlugin(BaseReaderPlugin):
         # NOTE chans, area_def, and self_register NOT implemented.
         for fname in fnames:
             xobjs_list += [
-                self.read_ssmis_data_file(fname, metadata_only=metadata_only)
+                self.read_ssmis_data_file(
+                    fname, chans, metadata_only=metadata_only, bg_flag=bg_flag
+                )
             ]
 
         final_xobjs = self.append_xarray_dicts(xobjs_list)
@@ -128,7 +136,7 @@ class SsmisBinaryReaderPlugin(BaseReaderPlugin):
         final_xobjs["METADATA"].attrs["end_datetime"] = max_end_dt
         return final_xobjs
 
-    def read_ssmis_data_file(self, fname, metadata_only=False):
+    def read_ssmis_data_file(self, fname, chans, metadata_only=False, bg_flag=False):
         """Read a single SSMIS data file."""
         data_name = basename(fname).split("_")[-1].split(".")[-1]
 
@@ -144,12 +152,12 @@ class SsmisBinaryReaderPlugin(BaseReaderPlugin):
 
         # ------------------------  Process of dataset ---------------------------
 
+        LOG.info("Requested channels: {}".format(chans))
         f1 = open(fname, "rb")
 
         # READ HEARDER
-        sw_rev = np.frombuffer(f1.read(2), dtype=np.dtype("short")).byteswap()[  # NOQA
-            0
-        ]
+        # Skip sw_rev (2-byte software revision); not used.
+        f1.read(2)
         endian, fileid = np.frombuffer(
             f1.read(2), dtype=np.dtype("int8")
         ).byteswap()  # NOQA
@@ -398,12 +406,14 @@ class SsmisBinaryReaderPlugin(BaseReaderPlugin):
             ch18 = np.zeros((nscan_imager, 180))
             surf = np.zeros((nscan_imager, 180))
             rain = np.zeros((nscan_imager, 180))
+            data_qual = np.zeros((nscan_imager, 180), dtype=np.bool)
             time_imager = np.zeros((nscan_imager, 180))
 
             # IMAGER READ DATA
             for ii in range(nscan_imager):
                 if start_scantime_imager[ii] == -999:
                     LOG.info("value of imager scan is %s", ii)
+                    data_qual[ii] = True
                     continue
                 for jj in range(scenecounts_imager[ii]):
                     imager_lat, imager_lon, imager_scene = np.frombuffer(
@@ -455,6 +465,7 @@ class SsmisBinaryReaderPlugin(BaseReaderPlugin):
                 ch18_pre = ch18
                 surf_pre = surf
                 rain_pre = rain
+                data_qual_pre = data_qual
                 time_imager_pre = time_imager
             else:
                 lt_img = np.vstack((lt_img_pre, lt_img))
@@ -467,6 +478,7 @@ class SsmisBinaryReaderPlugin(BaseReaderPlugin):
                 ch18 = np.vstack((ch18_pre, ch18))
                 surf = np.vstack((surf_pre, surf))
                 rain = np.vstack((rain_pre, rain))
+                data_qual = np.vstack((data_qual_pre, data_qual))
                 time_imager = np.vstack((time_imager_pre, time_imager))
 
             # reset pre_catinated arrays
@@ -480,16 +492,17 @@ class SsmisBinaryReaderPlugin(BaseReaderPlugin):
             ch18_pre = ch18
             surf_pre = surf
             rain_pre = rain
+            data_qual_pre = data_qual
             time_imager_pre = time_imager
 
-            # --------------------------------------------------------------------------
+            # -----------------------------------------------------------------------------------------
             #
             #       for ENVIRONMENTAL Variables
 
             if scenecounts_enviro[0] < 0:
                 LOG.info("ENVIRO is negative")
 
-            # initilization of imager variables
+            # initialization of imager variables
 
             lt_env = np.zeros((nscan_enviro, 90))
             lg_env = np.zeros((nscan_enviro, 90))
@@ -504,6 +517,7 @@ class SsmisBinaryReaderPlugin(BaseReaderPlugin):
             ch18_5x5 = np.zeros((nscan_enviro, 90))
             ch17_5x4 = np.zeros((nscan_enviro, 90))
             ch18_5x4 = np.zeros((nscan_enviro, 90))
+            enviro_data_qual = np.zeros((nscan_enviro, 90), dtype=np.bool)
             time_enviro = np.zeros((nscan_enviro, 90))
 
             # ENVIRO READ DATA
@@ -511,6 +525,7 @@ class SsmisBinaryReaderPlugin(BaseReaderPlugin):
                 if ii % 2 == 0:  # for odd scan numbers
                     if start_scantime_enviro[ii] == -999:
                         LOG.info("value of enviro odd scan is %s", ii)
+                        enviro_data_qual[ii] = True
                         continue
                     for jj in range(scenecounts_enviro[ii]):
                         enviroodd_lat, enviroodd_lon, enviroodd_scene = np.frombuffer(
@@ -576,6 +591,7 @@ class SsmisBinaryReaderPlugin(BaseReaderPlugin):
                     # ch17_5x4, ch18_5x4 ??? need a review)
                     if start_scantime_enviro[ii] == -999:
                         LOG.info("value of enviro even scan is %s", ii)
+                        enviro_data_qual[ii] = True
                         continue
                     for jj in range(scenecounts_enviro[ii]):
                         enviroeven_lat, enviroeven_lon, enviroeven_scene = (
@@ -624,6 +640,7 @@ class SsmisBinaryReaderPlugin(BaseReaderPlugin):
                 ch14_pre = ch14
                 ch15_pre = ch15
                 ch16_pre = ch16
+                enviro_data_qual_pre = enviro_data_qual
                 time_enviro_pre = time_enviro
 
                 ch15_5x5_pre = ch15_5x5
@@ -640,6 +657,7 @@ class SsmisBinaryReaderPlugin(BaseReaderPlugin):
                 ch14 = np.vstack((ch14_pre, ch14))
                 ch15 = np.vstack((ch15_pre, ch15))
                 ch16 = np.vstack((ch16_pre, ch16))
+                enviro_data_qual = np.vstack((enviro_data_qual_pre, enviro_data_qual))
                 time_enviro = np.vstack((time_enviro_pre, time_enviro))
 
                 ch15_5x5 = np.vstack((ch15_5x5_pre, ch15_5x5))
@@ -657,6 +675,7 @@ class SsmisBinaryReaderPlugin(BaseReaderPlugin):
             ch14_pre = ch14
             ch15_pre = ch15
             ch16_pre = ch16
+            enviro_data_qual_pre = enviro_data_qual
             time_enviro_pre = time_enviro
 
             ch15_5x5_pre = ch15_5x5
@@ -995,6 +1014,7 @@ class SsmisBinaryReaderPlugin(BaseReaderPlugin):
         #     "time",
         # ]
 
+        ssmis_data_dict = {}
         # set xarray object for imager variables
         xarray_imager = xr.Dataset()
         xarray_imager["latitude"] = xr.DataArray(lt_img)
@@ -1015,6 +1035,7 @@ class SsmisBinaryReaderPlugin(BaseReaderPlugin):
         xarray_imager["V91"].attrs["channel_number"] = 17
         xarray_imager["H91"] = xr.DataArray(ch18 / 100 + 273.15)
         xarray_imager["H91"].attrs["channel_number"] = 18
+        xarray_imager["data_flag"] = xr.DataArray(data_qual)
         xarray_imager["sfcType"] = xr.DataArray(surf)
         xarray_imager["rain"] = xr.DataArray(rain)
         xarray_imager["time"] = xr.DataArray(
@@ -1023,6 +1044,89 @@ class SsmisBinaryReaderPlugin(BaseReaderPlugin):
             .apply(pd.to_datetime, format="%Y%j%H%M")
         )
 
+        xarray_imager_bg = None
+        # optional backus gilbert interpolation
+        if bg_flag and ("V91" in chans):
+            from geoips.plugins.classes.readers.utils.bg_interp import interp_bg
+
+            # pass the data flag
+            if xarray_imager_bg is None:
+                xarray_imager_bg = xr.Dataset()
+            idx = np.where(data_qual.any(axis=1))[0]
+            v91_data = np.delete(xarray_imager["V91"].data, idx, axis=0)
+            lat_img = np.delete(lt_img, idx, axis=0)
+            lon_img = np.delete(lg_img, idx, axis=0)
+            bg_vbt, bg_lat, bg_lon = interp_bg(
+                v91_data,
+                lat_img,
+                lon_img,
+                "BT91",
+            )
+            base_time = xarray_imager["time"]
+            base_x, base_y = base_time.shape
+            rs_x, rs_y = bg_lat.shape
+
+            # Convert time to int64 for interpolation, then back to datetime64 after.
+            # Ensure we use the correct dtype when converting back.
+            interp_time = (
+                base_time.astype("int64")
+                .interp(
+                    dim_0=np.linspace(0, base_x, rs_x),
+                    dim_1=np.linspace(0, base_y, rs_y),
+                )
+                .astype(base_time.dtype.name)
+            )
+            xarray_imager = xarray_imager.drop_vars(["V91"])
+            # update the data and dims
+            xarray_imager_bg.update(
+                {
+                    "V91": (("dim_0", "dim_1"), bg_vbt),
+                    "latitude": (("dim_0", "dim_1"), bg_lat),
+                    "longitude": (("dim_0", "dim_1"), bg_lon),
+                    "time": (interp_time),
+                }
+            )
+
+        if bg_flag and ("H91" in chans):
+            from geoips.plugins.classes.readers.utils.bg_interp import interp_bg
+
+            # pass the data flag
+            if xarray_imager_bg is None:
+                xarray_imager_bg = xr.Dataset()
+            idx = np.where(data_qual.any(axis=1))[0]
+            h91_data = np.delete(xarray_imager["H91"].data, idx, axis=0)
+            lat_img = np.delete(lt_img, idx, axis=0)
+            lon_img = np.delete(lg_img, idx, axis=0)
+            bg_hbt, bg_lat, bg_lon = interp_bg(
+                h91_data,
+                lat_img,
+                lon_img,
+                "BT91",
+            )
+            base_time = xarray_imager["time"]
+            base_x, base_y = base_time.shape
+            rs_x, rs_y = bg_lat.shape
+
+            # Convert time to int64 for interpolation, then back to datetime64 after.
+            # Ensure we use the correct dtype when converting back.
+            interp_time = (
+                base_time.astype("int64")
+                .interp(
+                    dim_0=np.linspace(0, base_x, rs_x),
+                    dim_1=np.linspace(0, base_y, rs_y),
+                )
+                .astype(base_time.dtype.name)
+            )
+            xarray_imager = xarray_imager.drop_vars(["H91"])
+            # update the data and dims
+            xarray_imager_bg.update(
+                {
+                    "H91": (("dim_0", "dim_1"), bg_hbt),
+                    "latitude": (("dim_0", "dim_1"), bg_lat),
+                    "longitude": (("dim_0", "dim_1"), bg_lon),
+                    "time": (interp_time),
+                }
+            )
         # set xarray object for enviro  variables
         xarray_enviro = xr.Dataset()
         xarray_enviro["latitude"] = xr.DataArray(lt_env)
@@ -1049,12 +1153,94 @@ class SsmisBinaryReaderPlugin(BaseReaderPlugin):
         xarray_enviro["Ch17_5x4"].attrs["channel_number"] = 17
         xarray_enviro["Ch18_5x4"] = xr.DataArray(ch18_5x4 / 100 + 273.15)
         xarray_enviro["Ch18_5x4"].attrs["channel_number"] = 18
+        xarray_enviro["data_flag"] = xr.DataArray(enviro_data_qual)
         xarray_enviro["time"] = xr.DataArray(
             pd.DataFrame(time_enviro)
             .astype(int)
             .apply(pd.to_datetime, format="%Y%j%H%M")
         )
 
+        xarray_enviro_bg = None
+        if bg_flag and ("V37" in chans):
+            from geoips.plugins.classes.readers.utils.bg_interp import interp_bg
+
+            if xarray_enviro_bg is None:
+                xarray_enviro_bg = xr.Dataset()
+
+            idx = np.where(enviro_data_qual.any(axis=1))[0]
+            v37_data = np.delete(xarray_enviro["V37"].data, idx, axis=0)
+            lt_env = np.delete(lt_env, idx, axis=0)
+            lg_env = np.delete(lg_env, idx, axis=0)
+            bg_vbt, bg_lat, bg_lon = interp_bg(
+                v37_data,
+                lt_env,
+                lg_env,
+                "BT37",
+            )
+            xarray_enviro = xarray_enviro.drop_vars(["V37"])
+            base_time = xarray_enviro["time"]
+            base_x, base_y = base_time.shape
+            rs_x, rs_y = bg_lat.shape
+
+            # Convert time to int64 for interpolation, then back to datetime64 after.
+            # Ensure we use the correct dtype when converting back.
+            interp_time = (
+                base_time.astype("int64")
+                .interp(
+                    dim_0=np.linspace(0, base_x, rs_x),
+                    dim_1=np.linspace(0, base_y, rs_y),
+                )
+                .astype(base_time.dtype.name)
+            )
+            # update the data and dims
+            xarray_enviro_bg.update(
+                {
+                    "V37": (("dim_0", "dim_1"), bg_vbt),
+                    "latitude": (("dim_0", "dim_1"), bg_lat),
+                    "longitude": (("dim_0", "dim_1"), bg_lon),
+                    "time": (interp_time),
+                }
+            )
+        if bg_flag and ("H37" in chans):
+            from geoips.plugins.classes.readers.utils.bg_interp import interp_bg
+
+            if xarray_enviro_bg is None:
+                xarray_enviro_bg = xr.Dataset()
+
+            idx = np.where(enviro_data_qual.any(axis=1))[0]
+            h37_data = np.delete(xarray_enviro["H37"].data, idx, axis=0)
+            lt_env = np.delete(lt_env, idx, axis=0)
+            lg_env = np.delete(lg_env, idx, axis=0)
+            bg_hbt, bg_lat, bg_lon = interp_bg(
+                h37_data,
+                lt_env,
+                lg_env,
+                "BT37",
+            )
+            xarray_enviro = xarray_enviro.drop_vars(["H37"])
+            base_time = xarray_enviro["time"]
+            base_x, base_y = base_time.shape
+            rs_x, rs_y = bg_lat.shape
+
+            # Convert time to int64 for interpolation, then back to datetime64 after.
+            # Ensure we use the correct dtype when converting back.
+            interp_time = (
+                base_time.astype("int64")
+                .interp(
+                    dim_0=np.linspace(0, base_x, rs_x),
+                    dim_1=np.linspace(0, base_y, rs_y),
+                )
+                .astype(base_time.dtype.name)
+            )
+            # update the data and dims
+            xarray_enviro_bg.update(
+                {
+                    "H37": (("dim_0", "dim_1"), bg_hbt),
+                    "latitude": (("dim_0", "dim_1"), bg_lat),
+                    "longitude": (("dim_0", "dim_1"), bg_lon),
+                    "time": (interp_time),
+                }
+            )
         # set xarray object for LAS  variables
         xarray_las = xr.Dataset()
         xarray_las["latitude"] = xr.DataArray(lt_las)
@@ -1126,10 +1312,19 @@ class SsmisBinaryReaderPlugin(BaseReaderPlugin):
         xarray_imager.attrs["sensor_scan_angle"] = sensor_scan_angle
         xarray_imager.attrs["satellite_altitude"] = satellite_altitude
 
-        # MTIFs need to be "prettier" for PMW products, so 2km resolution for final
-        # image
+        # MTIFs need to be "prettier" for PMW products, so 2km resolution for final image
         xarray_imager.attrs["sample_distance_km"] = 2
         xarray_imager.attrs["interpolation_radius_of_influence"] = 15000
+
+        # commit to dict
+        ssmis_data_dict["IMAGER"] = xarray_imager
+
+        if bg_flag and any(i for i in chans if i in {"V91", "H91"}):
+            # change interpolation radius
+            xarray_imager_bg.attrs = xarray_imager.attrs
+            xarray_imager_bg.attrs["sample_distance_km"] = 1
+            xarray_imager_bg.attrs["interpolation_radius_of_influence"] = 7500
+            ssmis_data_dict["IMAGER_BG"] = xarray_imager_bg
 
         # for Enviro
         xarray_enviro.attrs["start_datetime"] = start_datetime
@@ -1142,10 +1337,19 @@ class SsmisBinaryReaderPlugin(BaseReaderPlugin):
         xarray_enviro.attrs["sensor_scan_angle"] = sensor_scan_angle
         xarray_enviro.attrs["satellite_altitude"] = satellite_altitude
 
-        # MTIFs need to be "prettier" for PMW products, so 2km resolution for final
-        # image
+        # MTIFs need to be "prettier" for PMW products, so 2km resolution for final image
         xarray_enviro.attrs["sample_distance_km"] = 2
         xarray_enviro.attrs["interpolation_radius_of_influence"] = 50000
+
+        # commit to dict
+        ssmis_data_dict["ENVIRO"] = xarray_enviro
+
+        if bg_flag and any(i for i in chans if i in {"V37", "H37"}):
+            # change interpolation radius
+            xarray_enviro_bg.attrs = xarray_enviro.attrs
+            xarray_enviro_bg.attrs["sample_distance_km"] = 1
+            xarray_enviro_bg.attrs["interpolation_radius_of_influence"] = 25000
+            ssmis_data_dict["ENVIRO_BG"] = xarray_enviro_bg
 
         # for LAS
         xarray_las.attrs["start_datetime"] = start_datetime
@@ -1158,10 +1362,12 @@ class SsmisBinaryReaderPlugin(BaseReaderPlugin):
         xarray_las.attrs["sensor_scan_angle"] = sensor_scan_angle
         xarray_las.attrs["satellite_altitude"] = satellite_altitude
 
-        # MTIFs need to be "prettier" for PMW products, so 2km resolution for final
-        # image
+        # MTIFs need to be "prettier" for PMW products, so 2km resolution for final image
         xarray_las.attrs["sample_distance_km"] = 2
         xarray_las.attrs["interpolation_radius_of_influence"] = 50000
+
+        # commit to dict
+        ssmis_data_dict["LAS"] = xarray_las
 
         # for UAS
         xarray_uas.attrs["start_datetime"] = start_datetime
@@ -1179,13 +1385,18 @@ class SsmisBinaryReaderPlugin(BaseReaderPlugin):
         xarray_uas.attrs["sample_distance_km"] = 2
         xarray_uas.attrs["interpolation_radius_of_influence"] = 50000
 
-        return {
-            "IMAGER": xarray_imager,
-            "ENVIRO": xarray_enviro,
-            "LAS": xarray_las,
-            "UAS": xarray_uas,
-            "METADATA": xarray_imager[[]],
-        }
+        """
+    return {
+        "IMAGER": xarray_imager,
+        "ENVIRO": xarray_enviro,
+        "LAS": xarray_las,
+        "UAS": xarray_uas,
+        "METADATA": xarray_imager[[]],
+    }
+    """
+        ssmis_data_dict["UAS"] = xarray_uas
+        ssmis_data_dict["METADATA"] = xarray_imager[[]]
+        return ssmis_data_dict
 
 
 PLUGIN_CLASS = SsmisBinaryReaderPlugin
