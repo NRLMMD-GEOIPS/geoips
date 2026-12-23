@@ -6,8 +6,6 @@
 See geoips/commandline/ancillary_info/cmd_instructions.yaml for more information.
 """
 
-from os import environ
-
 import pytest
 
 from tests.unit_tests.commandline.cli_top_level_tester import BaseCliTest
@@ -43,9 +41,7 @@ class TestGeoipsTestSector(BaseCliTest):
                 base_args
                 + ["australia", "--overlay", "--gridlines", "--labels", "left"]
             )
-            self._cmd_list.append(
-                base_args + ["japan", "--outdir", f"{environ['GEOIPS_OUTDIRS']}"]
-            )
+            self._cmd_list.append(base_args + ["japan"])
             # Add argument list to retrieve help message
             self._cmd_list.append(base_args + ["-h"])
             # Add argument list with non existent sector
@@ -89,7 +85,7 @@ test_sub_cmd = TestGeoipsTestSector()
     test_sub_cmd.command_combinations,
     ids=test_sub_cmd.generate_id,
 )
-def test_command_combinations(monkeypatch, args):
+def test_command_combinations(monkeypatch, tmp_path, args):
     """Test all 'geoips test sector ...' commands.
 
     This test covers valid combinations of commands for the 'geoips test sector'
@@ -101,4 +97,13 @@ def test_command_combinations(monkeypatch, args):
     args: 2D array of str
         - List of arguments to call the CLI with (ie. ['geoips', 'test', 'sector'])
     """
+    # Write images to tmp_path, except for one case that covers the default output
+    # directory. --outdir is added here instead of in the parametrized args because
+    # test IDs, which are built from them, must be the same on all pytest-xdist workers.
+    outdir = tmp_path / "sector_output"
+    use_outdir = args[3:] not in (["goes_east"], ["-h"], ["non_existent_sector"])
+    if use_outdir:
+        args = args + ["--outdir", str(outdir)]
     test_sub_cmd.test_command_combinations(monkeypatch, args)
+    if use_outdir:
+        assert (outdir / f"{args[3]}.png").is_file()

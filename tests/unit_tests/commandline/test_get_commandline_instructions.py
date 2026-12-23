@@ -7,8 +7,6 @@ import os
 from os.path import dirname, exists
 
 import pytest
-import shutil
-import tempfile
 
 from geoips.utils.cache_files import get_cached_json
 from geoips.commandline.commandline_interface import GeoipsCLI
@@ -24,7 +22,7 @@ def generate_id(dir_name):
 
 
 @pytest.mark.parametrize("dir_name", os.listdir(INSTRUCT_DIR), ids=generate_id)
-def test_instruction_cases(dir_name):
+def test_instruction_cases(tmp_path, dir_name):
     """Check that the instructions found in dir_name pass or raise the correct error.
 
     Parameters
@@ -42,8 +40,7 @@ def test_instruction_cases(dir_name):
     """
     # This will take the place of the user cache directory for the unit tests.
     # This is where the cached JSON files will be stored.
-    # This is a temporary directory that will be deleted when the test is complete.
-    cache_dir = tempfile.mkdtemp()
+    cache_dir = str(tmp_path)
 
     # Path to the directory containing the YAML instructions
     cmd_dir = f"{INSTRUCT_DIR}/{dir_name}"
@@ -66,6 +63,3 @@ def test_instruction_cases(dir_name):
         else:
             with pytest.raises(FileNotFoundError):
                 get_cached_json(cmd_yaml, cache_dir=cache_dir)
-
-    # Clean up
-    shutil.rmtree(cache_dir, ignore_errors=True)
