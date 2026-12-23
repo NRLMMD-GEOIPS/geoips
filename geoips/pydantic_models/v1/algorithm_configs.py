@@ -1,7 +1,7 @@
 # # # This source code is subject to the license referenced at
 # # # https://github.com/NRLMMD-GEOIPS.
 
-"""Pydantic models used to validate GeoIPS feature annotator plugins."""
+"""Pydantic models used to validate GeoIPS RGB recipe plugins."""
 
 from typing import Any, Dict, List, Literal, Optional
 
