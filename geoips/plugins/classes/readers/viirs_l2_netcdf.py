@@ -3,6 +3,8 @@
 
 """VIIRS Level 2 NetCDF reader."""
 
+# cspell:ignore LAADS, dset, dvar, gtimes, pform, tformat
+
 from geoips.interfaces.class_based.readers import BaseReaderPlugin
 
 import logging

@@ -29,6 +29,8 @@ Dataset information::
              }
 """
 
+# cspell:ignore MTIFs, npix, nscan
+
 from geoips.interfaces.class_based.readers import BaseReaderPlugin
 
 # Python Standard Libraries
@@ -252,7 +254,7 @@ class GmiHdf5ReaderPlugin(BaseReaderPlugin):
             source_file_names += [basename(fname)]
             xarray_gmi = self.read_gmi_file(fname, xarray_gmi)
 
-        # setup attributors
+        # setup attributers
         from geoips.xarray_utils.time import (
             get_max_from_xarray_time,
             get_min_from_xarray_time,

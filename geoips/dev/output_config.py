@@ -277,7 +277,7 @@ def get_filename_formatter_kwargs(filename_formatter, output_dict):
         filename_formatter_kwargs = output_dict["filename_formatters_kwargs"][
             filename_formatter
         ]
-    # Command line argument overrides all
+    # Singular Command line argument overrides all
     if "filename_formatter_kwargs" in output_dict:
         filename_formatter_kwargs = output_dict["filename_formatter_kwargs"]
 
@@ -311,6 +311,12 @@ def get_metadata_filename_formatter_kwargs(filename_formatter, output_dict):
         metadata_filename_formatter_kwargs = output_dict[
             "metadata_filename_formatters_kwargs"
         ][filename_formatter]
+
+    # Singular Command line argument overrides all
+    if "metadata_filename_formatter_kwargs" in output_dict:
+        metadata_filename_formatter_kwargs = output_dict[
+            "metadata_filename_formatter_kwargs"
+        ]
 
     metadata_filename_formatter_kwargs["output_dict"] = output_dict
 

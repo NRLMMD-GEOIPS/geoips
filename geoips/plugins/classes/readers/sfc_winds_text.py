@@ -3,6 +3,8 @@
 
 """Read derived surface winds from SAR, SMAP, SMOS, and AMSR text data."""
 
+# cspell:ignore gcom, pydatetime
+
 from geoips.interfaces.class_based.readers import BaseReaderPlugin
 
 # Python Standard Libraries

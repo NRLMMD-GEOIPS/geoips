@@ -6,6 +6,8 @@
 (NRL-Monterey, Oct. 2025)
 """
 
+# cspell:ignore GCOM, JAXA, SGLI, SWIR, dtime, infile
+
 from geoips.interfaces.class_based.readers import BaseReaderPlugin
 
 # Python Standard Libraries
@@ -277,7 +279,7 @@ class SgliL1BHdf5ReaderPlugin(BaseReaderPlugin):
                 and len(list(polo_chans)) == 0
             ):
                 raise ValueError(
-                    "No channels found for SGLI, check requestd channels: {}".format(
+                    "No channels found for SGLI, check requested channels: {}".format(
                         req_chans
                     )
                 )

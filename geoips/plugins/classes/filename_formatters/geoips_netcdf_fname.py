@@ -11,6 +11,12 @@ from geoips.interfaces.class_based.filename_formatters import (
 import logging
 
 from geoips.filenames.base_paths import PATHS as gpaths
+from geoips.plugins.classes.filename_formatters.utils.filename_hashing import (
+    shorten_path_with_tail_hash,
+)
+from geoips.plugins.classes.filename_formatters.utils.filenaming import (
+    get_extra_dict_field,
+)
 from os.path import join as pathjoin
 
 LOG = logging.getLogger(__name__)
@@ -30,17 +36,15 @@ class GeoipsNetcdfFnameFilenameFormatterPlugin(BaseFilenameFormatterPlugin):
         product_names,
         coverage=None,
         output_type="nc",
-        output_type_dir=None,
-        product_dir=None,
-        product_subdir=None,
-        source_dir=None,
         basedir=None,
+        set_subpath=None,
+        extra_dict=None,
     ):
         """Filename formatting for standard GeoIPS-style NetCDF outputs.
 
         This uses the "assemble_geoips_netcdf_fname" function to appropriately
         assemble the filename from a base directory, product name, source
-        name, platform name, sector name, and product time, to allow reuse
+        name, platform nae, sector name, and product time, to allow reuse
         of this basic filename format from multiple filename formatter
         plugins.
         """
@@ -57,6 +61,9 @@ class GeoipsNetcdfFnameFilenameFormatterPlugin(BaseFilenameFormatterPlugin):
             platform_name=xarray_obj.platform_name,
             sector_name=area_id,
             product_datetime=xarray_obj.start_datetime,
+            extra_dict=extra_dict,
+            output_type=output_type,
+            set_subpath=set_subpath,
         )
 
         return ncdf_fname
@@ -71,6 +78,8 @@ class GeoipsNetcdfFnameFilenameFormatterPlugin(BaseFilenameFormatterPlugin):
         product_datetime=None,
         set_subpath=None,
         time_format="%H%M%S",
+        extra_dict=None,
+        output_type="nc",
     ):
         """Produce full output product path from product / sensor specifications.
 
@@ -80,6 +89,8 @@ class GeoipsNetcdfFnameFilenameFormatterPlugin(BaseFilenameFormatterPlugin):
         netcdf filenames are of the format:
             <date{%Y%m%d>.<time{%H%M%S}>.<platform_name>.<product_name>.
               <sector_name>.nc
+            <date{%Y%m%d>.<time{%H%M%S}>.<platform_name>.<product_name>.
+              <sector_name>.<extra>.nc
 
         Parameters
         ----------
@@ -97,7 +108,7 @@ class GeoipsNetcdfFnameFilenameFormatterPlugin(BaseFilenameFormatterPlugin):
             Datetime object - start time of data used to generate product, used
             in filename
         """
-        if set_subpath:
+        if set_subpath is not None:
             path = pathjoin(basedir, set_subpath)
         else:
             path = basedir
@@ -126,9 +137,14 @@ class GeoipsNetcdfFnameFilenameFormatterPlugin(BaseFilenameFormatterPlugin):
             path_parts.extend([product_name])
         if sector_name is not None:
             path_parts.extend([sector_name])
-        fname = ".".join(path_parts + ["nc"])
+        if extra_dict is not None:
+            path_parts.extend([get_extra_dict_field(extra_dict)])
+        fname = ".".join(path_parts + [output_type])
 
-        return pathjoin(path, fname)
+        filepath = pathjoin(path, fname)
+        filepath = shorten_path_with_tail_hash(filepath, extension=f".{output_type}")
+
+        return filepath
 
 
 PLUGIN_CLASS = GeoipsNetcdfFnameFilenameFormatterPlugin

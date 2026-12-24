@@ -26,6 +26,8 @@ Generic, but they are supposed to help make this class and its children interact
 IDE, static analysis tools, and other type checkers correctly.
 """
 
+# cspell:ignore pkind
+
 from __future__ import annotations
 
 import functools
@@ -347,7 +349,7 @@ class BaseClassPlugin(ABC):
             ) from exc
 
     @staticmethod
-    def _extract_child_kwargs(data, kwargs):
+    def _extract_child_kwargs(data, kwargs, interface):
         """Inject conduit-mapped keyword arguments from upstream DataTree children.
 
         Walks each child of *data* (a ``multi_input`` DataTree built by
@@ -400,7 +402,14 @@ class BaseClassPlugin(ABC):
             if val is not None:
                 kwargs[kwarg_name] = val
 
-        _apply_legacy_product_name_rename(kwargs)
+        # The following interfaces expect 'product_name' to be a variable in the
+        # xarray object they are provided.
+        if interface in [
+            "coverage_checkers",
+            "filename_formatters",
+            "output_formatters",
+        ]:
+            _apply_legacy_product_name_rename(kwargs)
 
         return kwargs
 
@@ -518,7 +527,7 @@ class BaseClassPlugin(ABC):
         # receive the accumulated script tree. Both use conduit extraction to
         # translate upstream child nodes into the kwargs this plugin understands.
         if _obp_initiated:
-            new_kwargs = self._extract_child_kwargs(data, new_kwargs)
+            new_kwargs = self._extract_child_kwargs(data, new_kwargs, self.interface)
         if script_mode:
             # Script trees keep history. The plugin call itself should operate
             # on the current data input when one was discovered, while the
@@ -799,8 +808,12 @@ class BaseClassPlugin(ABC):
             cls.__plugin_abstract__ = True
             return
 
+        required_attributes = cls.required_attributes
+        if getattr(cls, "data_tree", False):
+            required_attributes = [a for a in required_attributes if a != "family"]
+
         # Enforce required attributes and run attribute checkers if they exist
-        for attr in cls.required_attributes:
+        for attr in required_attributes:
             # Ensure required attributes are defined
             if not hasattr(cls, attr):
                 raise TypeError(f"{cls.__name__} must define '{attr}' attribute")

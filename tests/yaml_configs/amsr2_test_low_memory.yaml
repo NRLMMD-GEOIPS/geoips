@@ -51,6 +51,11 @@ outputs:
       required_minutes: [0, 20, 40]
     output_formatter: imagery_annotated
     filename_formatters: ['geoips_fname']
+    # Own basedir: amsr2_test.yaml writes the same filenames (over Visible) and
+    # the two tests run in parallel.
+    filename_formatters_kwargs:
+      all:
+        basedir: !ENV ${GEOIPS_OUTDIRS}/preprocessed/annotated_imagery_low_memory
     product_names:
       - 89pct
       - 37pct

@@ -1,0 +1,310 @@
+enhancement:
+- title: 'Add geoips_3d_netcdf reader'
+  description: |
+    Generic 3d netcdf data files containing lat, lon, altitude
+    dimensions.
+  files:
+    added:
+    - 'geoips/plugins/modules/readers/geoips_3d_netcdf.py'
+  date:
+    start: 2026-08-17
+    finish: 2026-08-18
+bug fix:
+- title: 'Allow metadata yaml output for all data and product types'
+  description: |
+    Previously, we could only produce metadata yaml outputs for TC sectors, ensure we
+    can produce YAML metadata for ANY output..
+
+    Literally just removed the check from metadata_default that returned None if the
+    sector_type was "tc"
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/plugins/modules/output_formatters/metadata_default.py'
+  date:
+    start: 2026-08-05
+    finish: 2026-08-07
+- title: 'Allow singular metadata filename formatter kwargs specification'
+  description: |
+    Previously had to specify metadata_filename_formatters_kwargs, while filename
+    formatters supported filename_formatter_kwargs to apply to all. Add support
+    for metadata_filename_formatter_kwargs. NOTE this overrides the individual
+    metadata_filename_formatters_kwargs!
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/dev/output_config.py'
+  date:
+    start: 2026-08-05
+    finish: 2026-08-07
+- title: 'Remove directory-based required kwargs from metadata output format family'
+  description: |
+    metadata_dir and basedir are unused and unneeded for standard_metadata family,
+    since the metadata filename formatter is specified separately.  Remove from
+    required kwargs, and from existing standard_metadata output formatters.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/interfaces/class_based/output_formatters.py'
+    - 'geoips/plugins/modules/output_formatters/metadata_default.py'
+    - 'geoips/plugins/modules/output_formatters/metadata_tc.py'
+  date:
+    start: 2026-08-05
+    finish: 2026-08-07
+- title: 'Allow hashing output filenames if they exceed system filename length limit'
+  description: |
+    To allow including large amounts of metadata in output filenames, add a hashing
+    function to the filename formatter utils. Use it for netcdf filename.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - 'geoips/plugins/modules/filename_formatters/utils/filename_hashing.py'
+    modified:
+    - 'geoips/plugins/modules/filename_formatters/geoips_netcdf_fname.py'
+  date:
+    start: 2026-08-05
+    finish: 2026-08-07
+- title: 'Support extra_dict information in netcdf filename formatter'
+  description: |
+    If requested, included specific information from a provided extra dictionary
+    directly in the filename. In conjunction with shorten_path_with_tail_hash, allows
+    incorporating processing methods in the filenames for differentiation (hashing
+    if we exceed system filename lengths).
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/plugins/modules/filename_formatters/geoips_netcdf_fname.py'
+  date:
+    start: 2026-08-05
+    finish: 2026-08-07
+- title: 'Allow specifying alternate output type for netcdf filename formatter'
+  description: |
+    This allows using the netcdf filename formatter to produce an identically named
+    corresponding YAML output metadata file.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/plugins/modules/filename_formatters/geoips_netcdf_fname.py'
+  date:
+    start: 2026-08-05
+    finish: 2026-08-07
+- title: 'Support explicitly requesting additional information in metadata_default.py output formatter'
+  description: |
+    Previously this output formatter would only include the "default" metadata, and
+    automatically always strip out any other information.  This was used for ensuring
+    consistent metadata YAML outputs with a fixed set of fields for testing purposes.
+    Update metadata_default so additional information can be explicitly requested via
+    arguments, so this is a "default" metadata output formatter to just spit out
+    all information if requested, or the specific "default" metadata if no additional
+    information requested.
+    
+    * include_all_metadata: explicitly request keeping all metadata, and not stripping
+      out the non-default metadata.
+    * extra_dict: explicit extra fields to include in the metadata YAML file (e.g.,
+      processing configuration information when running multiple tests with different
+      configurations)
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/plugins/modules/output_formatters/metadata_default.py'
+  date:
+    start: 2026-08-05
+    finish: 2026-08-07
+- title: 'Update netcdf output formatters to default to clobber True'
+  description: |
+    I do not know why we initially set these to clobber False.  Just clobber unless
+    we request not to.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/plugins/modules/output_formatters/netcdf_full.py'
+    - 'geoips/plugins/modules/output_formatters/netcdf_geoips.py'
+    - 'geoips/plugins/modules/output_formatters/netcdf_xarray.py'
+  date:
+    start: 2026-08-05
+    finish: 2026-08-07
+- title: 'Allow passing additional kwargs for xarray to_netcdf call for netcdf output formatters'
+  description: |
+    In addition to being able to specify the encoding, allow passing in additional
+    arbitrary kwargs to the xarray to_netcdf method call.  Note the encoding is still
+    passed in separately since that argument is defined on a per-variable basis, so
+    whatever arguments are passed in must be applied to each variable separately, so
+    we can't include it in top level "to_netcdf" kwargs.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/plugins/modules/output_formatters/netcdf_full.py'
+    - 'geoips/plugins/modules/output_formatters/netcdf_geoips.py'
+    - 'geoips/plugins/modules/output_formatters/netcdf_xarray.py'
+  date:
+    start: 2026-08-05
+    finish: 2026-08-07
+- title: 'Add support for interpolator only datasets - interpolator/coverage checker and no colormapper/algorithm'
+  description: |
+    Add interpolator_coverage_checker product_default that just defines family 'interpolator'
+    product defaults plugin, with only interpolator and coverage checker defined.
+
+    reprojected_channel_data products use the interpolator_coverage_checker product default,
+    and define source name, variable names, and coverage checker variable for ABI
+    and AHI.
+
+    Include products reprojected_channel_data_two_variables (quick running test), and
+    reprojected_channel_data_all_variables (long running test), for both abi and ahi.
+
+    Note interpolator_coverage_checker can be used with either reprojected data or
+    sectored data (with interpolators being defined either for sectoring or reprojecting).
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/plugins/yaml/product_defaults/interpolator_coverage_checker.yaml'
+    - 'geoips/plugins/yaml/products/reprojected_channel_data.yaml'
+  date:
+    start: 2026-08-05
+    finish: 2026-08-07
+- title: 'Add integration test script that incorporates all of the new stuff.'
+  description: |
+    * Produces tiny sector test dataset with all required channels using reprojected_channel_data,
+      or runs very fast running test on the tiny sector dataset producing only 2 variable reprojected output.
+    * Uses identical kwargs for filename formatter, output formatter, and metadata filename formatter to track exactly
+      which netcdf configurations were used to produce the resulting dataset (e.g., compression
+      levels, netcdf format, output formatter, etc).
+    * Includes metadata output formatter, using the same filename formatter as the
+      netcdf output formatter, to ensure consistent filenames between dataset and YAML metadata.
+    * Use compare path of the tiny sector test dataset to ensure we can reproduce the
+      tiny sector datasets we use for integration tests exactly.
+    * Call full all variables test as "long_running" and two variable tiny sector test
+      as regular 'full' integration test.
+    * Comparison test only with two variable tiny sector output (258KB)
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - 'tests/scripts/reprojected_channel_data.sh'
+    - 'tests/scripts/config_based_reprojected_channel_data.sh'
+    - 'tests/yaml_configs/reprojected_channel_data.yaml'
+    modified:
+    - 'tests/integration_tests/test_integration.py'
+  date:
+    start: 2026-08-05
+    finish: 2026-08-07
+- title: 'Add long_running pytest marker'
+  description: |
+    Mark with both optional and long_running to mark tests to be run only intermittently.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'pytest.ini'
+    - 'tests/integration_tests/test_integration.py'
+  date:
+    start: 2026-08-11
+    finish: 2026-08-12
+- title: 'Update sector schema to use number vs integer for xy specifications'
+  description: |
+    Required for longlat support, so we can use float degrees vs integer.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/schema/sectors/specs/area_definition.yaml'
+  date:
+    start: 2026-08-12
+    finish: 2026-08-13
+- title: 'Replace any spaces in integration test log filesnames with -'
+  description: |
+    Helpful when pytest arguments that get included in the filenames contain spaces.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'tests/integration_tests/test_integration.py'
+  date:
+    start: 2026-08-12
+    finish: 2026-08-13
+- title: 'Remove need for solar_zenith_angle variable in geostationary radiance-to-reflectance functions'
+  description: |
+    The solar_zenith_angle was only ever used for the solar zenith correction, which
+    should be done downstream in an algorithm. The abi_netcdf and seviri_hrit readers
+    did not apply the solar zenith correction, but still took the variable as an
+    input to the radiance-to-reflectance function. This breaks things if
+    solar_zenith_angle is not in the requested variables/channels. The FCI reader
+    DID apply the solar zenith correction, and the fci_netcdf reader was updated
+    to remove that correction. The solar zenith correction is now instead enabled
+    in the Visible product configuration for FCI.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/plugins/modules/readers/abi_netcdf.py'
+    - 'geoips/plugins/modules/readers/fci_netcdf.py'
+    - 'geoips/plugins/modules/readers/seviri_hrit.py'
+    - 'geoips/plugins/yaml/products/fci.yaml'
+  date:
+    start: 2026-08-17
+    finish: 2026-08-18
