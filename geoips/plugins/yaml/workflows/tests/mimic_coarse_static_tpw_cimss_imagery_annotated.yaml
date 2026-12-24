@@ -43,7 +43,7 @@ spec:
       name: [mimic, TPW-CIMSS]
       depends_on: [sector, reader]
       arguments:
-        coverage_checker.variable_name: tpw
+        coverage_checker.variable_name: TPW-CIMSS
         interpolator.varlist: [tpw]
     filename_formatter:
       kind: filename_formatter
