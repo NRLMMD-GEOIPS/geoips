@@ -132,7 +132,7 @@ class YamlPluginValidator:
 
         # This is a temporary fix as we transition to using one top-level schema per
         # interface. As we transition, add more exceptions here.
-        if not validator_id and plugin["interface"] == "sectors":
+        if not validator_id and plugin["interface"] in ["sectors", "dynamic_sectors"]:
             if plugin["family"] == "generated":
                 validator_id = "sectors.generated"
             else:
