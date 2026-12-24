@@ -1,3 +1,6 @@
+    # # # This source code is subject to the license referenced at
+    # # # https://github.com/NRLMMD-GEOIPS.
+
 # GeoIPS Ansible Installation
 
 Ansible roles that replace the legacy `base_install.sh`, `full_install.sh`,
@@ -148,6 +151,6 @@ docker run --rm -v /data/geoips-testdata:/geoips_testdata geoips:full \
 
 The CI workflow has a dedicated `test-data` job that runs in parallel with
 lint/unit tests.  It runs the ansible `test_data.yml` playbook inside the
-Docker container with a host volume, so on self-hosted runners the data is
+Docker container with a host volume, so on self hosted runners the data is
 cached between runs.  The `integration` job depends on `test-data` and
 mounts the same volume.

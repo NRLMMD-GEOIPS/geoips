@@ -1,0 +1,18 @@
+bug fix:
+- title: 'Use latitude vs solar_zenith_angle in abi reader for determining geolocation variable shape'
+  description: |
+    Previously we were using solar zenith angle variable to determine the shape of the
+    geolocation variables, but solar zenith angle is not always defined. Instead use
+    the latitude variable which by definition in the SRS must be defined.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/plugins/classes/readers/abi_netcdf.py'
+  date:
+    start: 2026-11-20
+    finish: 2026-11-20

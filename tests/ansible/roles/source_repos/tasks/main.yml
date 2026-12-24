@@ -18,6 +18,10 @@
     repo: "{{ (repo_url_map | default({}))[repo_name] | default(geoips_repo_url ~ '/' ~ repo_name ~ '.git') }}"
     dest: "{{ geoips_packages_dir }}/{{ repo_name }}"
     version: "{{ (repo_branch_map | default({}))[repo_name] | default(omit) }}"
+  register: _clone
+  retries: 3
+  delay: 10
+  until: _clone is succeeded
   loop: "{{ plugin_repos }}"
   loop_control:
     loop_var: repo_name
@@ -29,6 +33,10 @@
     editable: "{{ editable_pip_install | bool }}"
     extra_args: "{{ pip_extra_args }}"
     state: present
+  register: _pip
+  retries: 3
+  delay: 10
+  until: _pip is succeeded
   loop: "{{ plugin_repos }}"
   loop_control:
     loop_var: repo_name
@@ -51,6 +59,10 @@
     repo: "{{ (repo_url_map | default({}))[repo_name] | default(geoips_repo_url ~ '/' ~ repo_name ~ '.git') }}"
     dest: "{{ geoips_packages_dir }}/{{ repo_name }}"
     version: "{{ (repo_branch_map | default({}))[repo_name] | default(omit) }}"
+  register: _clone
+  retries: 3
+  delay: 10
+  until: _clone is succeeded
   loop: "{{ fortran_repos_ordered }}"
   loop_control:
     loop_var: repo_name
@@ -74,6 +86,10 @@
     editable: "{{ editable_pip_install | bool }}"
     extra_args: "{{ pip_extra_args }}"
     state: present
+  register: _pip
+  retries: 3
+  delay: 10
+  until: _pip is succeeded
   loop: "{{ fortran_repos_ordered }}"
   loop_control:
     loop_var: repo_name
@@ -85,6 +101,10 @@
     repo: "{{ (repo_url_map | default({}))[repo_name] | default(geoips_repo_url ~ '/' ~ repo_name ~ '.git') }}"
     dest: "{{ geoips_packages_dir }}/{{ repo_name }}"
     version: "{{ (repo_branch_map | default({}))[repo_name] | default(omit) }}"
+  register: _clone
+  retries: 3
+  delay: 10
+  until: _clone is succeeded
   loop: "{{ private_plugin_repos }}"
   loop_control:
     loop_var: repo_name
@@ -97,6 +117,10 @@
     editable: "{{ editable_pip_install | bool }}"
     extra_args: "{{ pip_extra_args }}"
     state: present
+  register: _pip
+  retries: 3
+  delay: 10
+  until: _pip is succeeded
   loop: "{{ private_plugin_repos }}"
   loop_control:
     loop_var: repo_name
@@ -109,10 +133,28 @@
     repo: "{{ (repo_url_map | default({}))[repo_name] | default(geoips_repo_url ~ '/' ~ repo_name ~ '.git') }}"
     dest: "{{ geoips_packages_dir }}/{{ repo_name }}"
     version: "{{ (repo_branch_map | default({}))[repo_name] | default(omit) }}"
+  register: _clone
+  retries: 3
+  delay: 10
+  until: _clone is succeeded
   loop: "{{ private_fortran_repos }}"
   loop_control:
     loop_var: repo_name
   when: geoips_use_private_plugins | bool
+  tags: [site]
+
+# The makefiles rebuild incrementally, so stale objects from an earlier build
+# can be linked into the new one. Clean first, as for the public fortran chain.
+- name: "Clean private fortran repos"
+  ansible.builtin.command:
+    cmd: make clean
+    chdir: "{{ geoips_packages_dir }}/{{ repo_name }}"
+  loop: "{{ private_fortran_repos }}"
+  loop_control:
+    loop_var: repo_name
+  when: geoips_use_private_plugins | bool
+  failed_when: false
+  changed_when: false
   tags: [site]
 
 - name: "Pip install private fortran repos"
@@ -121,6 +163,10 @@
     editable: "{{ editable_pip_install | bool }}"
     extra_args: "{{ pip_extra_args }}"
     state: present
+  register: _pip
+  retries: 3
+  delay: 10
+  until: _pip is succeeded
   loop: "{{ private_fortran_repos }}"
   loop_control:
     loop_var: repo_name
@@ -149,6 +195,10 @@
     repo: "{{ (repo_url_map | default({}))[repo_name] | default(geoips_repo_url ~ '/' ~ repo_name ~ '.git') }}"
     dest: "{{ geoips_packages_dir }}/{{ repo_name }}"
     version: "{{ (repo_branch_map | default({}))[repo_name] | default(omit) }}"
+  register: _clone
+  retries: 3
+  delay: 10
+  until: _clone is succeeded
   loop: "{{ extra_plugins_list | default([]) }}"
   loop_control:
     loop_var: repo_name
@@ -161,6 +211,10 @@
     editable: "{{ editable_pip_install | bool }}"
     extra_args: "{{ pip_extra_args }}"
     state: present
+  register: _pip
+  retries: 3
+  delay: 10
+  until: _pip is succeeded
   loop: "{{ extra_plugins_list | default([]) }}"
   loop_control:
     loop_var: repo_name

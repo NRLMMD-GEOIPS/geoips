@@ -3,6 +3,9 @@
 
 """Read derived surface winds from BYU ASCAT UHR NetCDF data."""
 
+# cspell:ignore ASCATUHR, avewr, enddt, hhmn, metopa, metopb, metopc, middt, startdt
+# cspell:ignore wdirs, wspeeds
+
 from geoips.interfaces.class_based.readers import BaseReaderPlugin
 
 # Python Standard Libraries

@@ -3,7 +3,7 @@ auxiliary files: # relative to repo root dir
   - tests/scripts/abi.config_based_exclude_goes17.sh
   - tests/scripts/amsr2_ocean.tc.windspeed.imagery_clean.sh
   - tests/scripts/imerg.tc.Rain.imagery_clean.sh
-  - tests/scripts/abi.config_based_output.sh
+  - tests/scripts/test_config_based.sh
   - tests/scripts/amsua_mhs_mirs.tc.rainrate.imagery.sh
   - tests/scripts/mimic_coarse.static.TPW-CIMSS.imagery_annotated.sh
   - tests/scripts/abi.config_based_output_low_memory.sh
