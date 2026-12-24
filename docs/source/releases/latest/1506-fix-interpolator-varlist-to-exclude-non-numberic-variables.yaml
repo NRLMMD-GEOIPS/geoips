@@ -1,0 +1,20 @@
+bug fix:
+- title: 'Raise an error when interpolating non-numeric variables'
+  description: 'Raise a TypeError listing any non-numeric variables passed to an interpolator, including when varlist is not specified, and instruct the user to specify varlist without them.'
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/interfaces/class_based/interpolators.py'
+    - 'geoips/plugins/yaml/workflows/tests/mimic_coarse_static_tpw_cimss_imagery_annotated.yaml'
+    - 'tests/unit_tests/interfaces/class_based/test_interpolator.py'
+  related-issue:
+    number: 1505
+    repo_url: ''
+  date:
+    start: null
+    finish: null

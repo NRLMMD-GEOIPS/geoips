@@ -76,6 +76,23 @@ class BaseInterpolatorPlugin(BaseClassPlugin, abstract=True):
         if kwargs.get("varlist") is None:
             kwargs["varlist"] = list(input_xarray.variables.keys())
 
+        # Interpolators may stack all variables into a single array, which fails for
+        # mixed numeric and non-numeric dtypes (see issue 1505). Check dtype.kind rather
+        # than np.issubdtype(dtype, np.number), since numpy considers timedelta64 to be
+        # a subtype of np.number. Interpolating timedelta64 is not currently supported;
+        # it would require conversion to float and explicit handling of NaT.
+        non_numeric = [
+            variable
+            for variable in kwargs["varlist"]
+            if input_xarray[variable].dtype.kind not in "iufc"
+        ]
+        if non_numeric:
+            raise TypeError(
+                f"Interpolator plugin '{self.name}' cannot interpolate non-numeric "
+                f"variables: {non_numeric}. Please specify 'varlist' and exclude the "
+                "non-numeric variables."
+            )
+
         return kwargs
 
     @staticmethod
