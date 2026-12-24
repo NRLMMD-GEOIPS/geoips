@@ -84,7 +84,7 @@ ENV GEOIPS_PACKAGES_DIR=/packages \
     GEOIPS_TESTDATA_DIR=/geoips_testdata \
     GEOIPS_ANCILDAT=/geoips_testdata \
     GEOIPS_DEPENDENCIES_DIR=/app/dependencies \
-    GEOIPS_REPO_URL=https://github.com/NRLMMD-GEOIPS/ \
+    GEOIPS_REPO_URL=https://github.com/NRLMMD-GEOIPS \
     CARTOPY_DATA_DIR=/packages \
     PIP_ROOT_USER_ACTION=ignore
 

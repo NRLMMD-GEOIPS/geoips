@@ -9,12 +9,12 @@
 # set of arguments.
 geoips run single_source $GEOIPS_TESTDATA_DIR/test_data_ssmis/data/US058SORB-RAWspp.sdris_f16_d20200519_s084400_e102900_r85579_cfnoc.raw \
           --reader_name ssmis_binary \
+          --reader_kwargs '{"bg_flag" : True}' \
           --product_name color91 \
-          --output_formatter unprojected_image \
+          --output_formatter imagery_clean \
           --filename_formatter geoips_fname \
-          --compare_path "$GEOIPS_PACKAGES_DIR/geoips/tests/outputs/ssmis.color91.unprojected_image" \
-          --self_register_dataset 'IMAGER' \
-          --self_register_source ssmis
+          --compare_path "$GEOIPS_PACKAGES_DIR/geoips/tests/outputs/ssmis.color91.clean_image" \
+          --sector_list test_goeseast_eqc_3km_landocean
 retval=$?
 
 exit $retval

@@ -1,0 +1,287 @@
+testing:
+- title: 'build_docs fixes'
+  description: |
+    * integration-tests.rst: update for actual integration test names.
+    * architecture_interfaces.md and system-requirements.md: Remove distro statement - comments break heading levels.
+    * index.template.rst: no-index not noindex.
+    * release note: fix incorrect indentation.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'docs/source/functionality/examples/integration-tests.rst'
+    - 'docs/source/functionality/interfaces/architecture_interfaces.md'
+    - 'docs/source/getting-started/system-requirements.md'
+    - 'docs/source/_templates/index.template.rst'
+    - 'docs/source/releases/1.19.1/1097-fci-reader-efficiency-improvements.yaml'
+  date:
+    start: 2026-11-23
+    finish: 2026-11-23
+- title: 'flake8 updates'
+  description: |
+    * .flake8: add FROM_XARRY unit test script to exclude list, since this is directly copy/pasted from xarray package and we don't want to change it.
+    * script_cloud_depth.py: remove mod reference, I do not know what it is and neither does flake8
+    * metadata_default.py: remove unused gpaths import, commented out code, probably bad merge.
+    * abi_netcdf.py: remove unused geolocation imports, probably bad merge with move to class-based geolocation functions.
+    * ssmis_binary.py: fix noqa on unused variable line.
+    * test_integration.py: remove duplicate call_cmd import, probably bad merge.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - '.flake8'
+    - 'docs/source/tutorials/extending-with-plugins/examples/script_cloud_depth.py'
+    - 'geoips/plugins/classes/output_formatters/metadata_default.py'
+    - 'geoips/plugins/classes/readers/abi_netcdf.py'
+    - 'geoips/plugins/classes/readers/ssmis_binary.p'
+    - 'tests/integration_tests/test_integration.py'
+  date:
+    start: 2026-11-23
+    finish: 2026-11-23
+- title: 'Update reprojected channel data test output for 1s end datetime diff in attrs, and remove latitude/longitude from filename'
+  description: |
+    Don't know why.
+
+    * output (new) Fri Sep 18 19:59:51 2020
+    * comparison (old) Fri Sep 18 19:59:52 2020
+
+    I fear it is a system difference, since Gwyn just updated this output for the new filename,
+    and Mindy updated it for changed end_datetime.
+  files:
+    deleted:
+    - ''
+    moved:
+    - 'OLD test_data_tiny/data/test_goes16_eqc_3km_terminator_20200918T1950Z/20200918.195020.goes-16.reprojected_channel_data_all_variables_latitude_longitude.test_goes16_eqc_3km_terminator_20200918T1950Z.output_formatter-netcdf_full.to_netcdf_kwargs-format_NETCDF4.compression_kwarg.761c6def.nc'
+    - 'NEW test_data_tiny/data/test_goes16_eqc_3km_terminator_20200918T1950Z/20200918.195020.goes-16.reprojected_channel_data_all_variables.test_goes16_eqc_3km_terminator_20200918T1950Z.clobber-true.nc'
+    added:
+    - ''
+    modified:
+    - 'test_data_tiny/data/test_goes16_eqc_3km_terminator_20200918T1950Z/20200918.195020.goes-16.reprojected_channel_data_all_variables.test_goes16_eqc_3km_terminator_20200918T1950Z.clobber-true.nc'
+    - 'tests/outputs/reprojected_channel_data_two_variables_test_goes16_eqc_3km_terminator_20200918T1950Z/20200918.195020.goes-16.reprojected_channel_data_two_variables.test_goes16_eqc_3km_terminator_20200918T1950Z.clobber-true.nc'
+  date:
+    start: 2026-11-23
+    finish: 2026-11-23
+- title: 'Minor speckling image diff for ami static Visible and viirs static visible'
+  description: |
+    Not visible to eye, minor changes. Looks somewhat structured where the dots are, though.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'tests/outputs/ami.static.Visible.imagery_clean/20231208.030032.GK-2A.ami.Visible.geokompsat.45p56.nmsc.10p0.png'
+    - 'tests/outputs/viirs.static.visible.imagery_clean/20240925.043043.NOAA-21.viirs.Visible.se_asia.7p33.NOAA.1p0.png'
+    - 'tests/outputs/ami.tc.WV.geotiff/20231208_030032_SH032024_ami_GK-2A_WV_115kts_100p00_1p0.tif'
+  date:
+    start: 2026-11-23
+    finish: 2026-11-30
+documentation:
+- title: 'Add notes on ansible testing'
+  description: |
+    * Add repo_branches and disabled_repos options - not only a single modified branch now.
+    * Add docker build command for private repo.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'tests/ansible/README.md'
+  date:
+    start: 2026-11-23
+    finish: 2026-11-23
+installation:
+- title: 'For non-integration pytests called from the pytest-based integration test, do NOT include system markers'
+  description: |
+    * The intent with the non_integ_integ_test_calls in the base test_integration.py script is to allow calling all non-pytest based integration
+      tests (e.g., short unit tests, etc) via a single call, so all pytest outputs are consolidated in a single place.
+    * Initially was excluding integration and disabled markers, but was NOT excluding system markers.
+    * This resulted in clavrx pre-processing attempting to be run via the test grouping intended to be unit-test 
+      only tests.  Since pre-processing is marked with external_preprocessing and system, not integration
+      it was being picked up initially.
+    * Since any tests marked with system should definitely not be considered unit tests,
+      also exclude system markers from the intended unit-test grouping.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - 'tests/integration_tests/test_integration.py'
+    modified:
+    - ''
+  date:
+    start: 2026-11-23
+    finish: 2026-11-23
+- title: 'Set correct branches for individual repos on clone, manually install pluginify, mark sections for pre-ansible, ansible, and post-ansible installs'
+  description: |
+    * Set correct branches for individual repos for current testing, leave commented out section for future use when testing specific branches.
+    * Leave commented out github test dataset list, for potential future use.
+    * Set GEOIPS_TESTDATA_ALL_FROM_GITHUB false for open source.
+    * Remove explicit post-ansible fortran installs, this should work in ansible now.
+    * Keep clavrx install / static ancildata setup.
+    * Add manual pluginify install, since versions are currently incompatible, leave this commented out for potential future use.
+    * Ensure geoips config create-registries is called after post-ansible setup for final registry creation.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - 'tests/integration_tests/site_install.sh'
+    modified:
+    - ''
+  date:
+    start: 2026-11-23
+    finish: 2026-11-23
+- title: 'Set geoips token from geoips token file on disk for authentication'
+  description: |
+    * Source this for container builds to allow authentication for private plugins.
+    * 
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - 'tests/ansible/scripts/github-token-env.sh'
+    modified:
+    - ''
+  date:
+    start: 2026-11-23
+    finish: 2026-11-23
+- title: 'Update ansible devcontainer setup to assume geoips already installed, and make git worktrees usable inside the containers'
+  description: |
+    * Link the .git *file* for worktrees so it is not a standalone file in the container, regular clones do not have a .git file.
+    * Make the workspace a git safe directory. 
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'tests/ansible/scripts/devcontainer-setup.sh'
+  date:
+    start: 2026-11-23
+    finish: 2026-11-23
+- title: 'Add missing test data repos, and allow specifying all repos from github'
+  description: |
+    * Add extra ancillary and private test data repos
+    * Add env var option to determine where to pull test data repos (github or io2).
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'tests/ansible/roles/test_data/defaults/main.yml'
+    - 'tests/ansible/roles/test_data/tasks/main.yml'
+    - 'tests/ansible/roles/test_data/tasks/install_datasets.yml'
+  date:
+    start: 2026-11-23
+    finish: 2026-11-23
+- title: 'Turn fortran repos back on for ansible build, add repo_branches and disabled_repos options, mark currently internal repos'
+  description: |
+    * local.yml: Fortran build working again, turn it back on.
+    * local.yml: Mark test_data wsfm, metop_ahrpt, and goes_hrit as internal for now, need to release still.
+    * test_data.yml/local.yml: Add ability to switch repos between github and io2 via env var.
+    * install.yml/main.yml: Support turning off repos or specifying CLONE branches (does not change branch of already cloned repos)
+    * source_repos/tasks/main.yml: Add make clean in for fortran repos so pip install works.
+    * source_repos/tasks/main.yml: Ensure correct repos were pip installed.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'tests/ansible/inventory/local.yml'
+    - 'tests/ansible/playbooks/install.yml'
+    - 'tests/ansible/playbooks/test_data.yml'
+    - 'tests/ansible/roles/settings_repos/tasks/main.yml'
+    - 'tests/ansible/roles/source_repos/tasks/main.yml'
+  date:
+    start: 2026-11-23
+    finish: 2026-11-23
+- title: 'Add .geoips.yaml file presumably for docker builds?'
+  description: |
+    Gwyn will have to confirm.  Please confirm Gwyn.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - '.geoips.yaml'
+    modified:
+    - ''
+  date:
+    start: 2026-11-23
+    finish: 2026-11-23
+- title: 'Add makeall command to gitall script'
+  description: |
+    Allows running makeall clean, etc. Fun.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'setup/bash_setup/gitall'
+  date:
+    start: 2026-11-23
+    finish: 2026-11-23
+bug fix:
+- title: 'If chans is None, then calculate solar angles'
+  description: |
+    Since chans None means we want all channels, always calculate solar angles if
+    chans is None.  This was failing on any("solar" in x for x in chans) when chans
+    was None - i  do not know how any of this was working.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/plugins/classes/readers/seviri_hrit.py'
+  date:
+    start: 2026-11-23
+    finish: 2026-11-23
+- title: 'BAD MERGE remove latitude and longitude from netcdf file names AGAIN'
+  description: |
+    I had removed these previously then screwed up the merge, so had to remove
+    them again!
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/plugins/modules/procflows/single_source.py'
+  date:
+    start: 2026-11-23
+    finish: 2026-11-23

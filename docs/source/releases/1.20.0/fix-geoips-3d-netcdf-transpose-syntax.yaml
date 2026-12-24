@@ -1,0 +1,18 @@
+bug fix:
+- title: 'Fix syntax for transpose command in geoips_3d_netcdf reader'
+  description: |
+    I don't know if this was always a bug that failed if there were more variables than
+    lat/lon/altitude, or something changed with xarray, but in any case, the ... seems to
+    fix it.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/plugins/modules/readers/geoips_3d_netcdf.py'
+  date:
+    start: 2026-10-20
+    finish: 2026-10-20

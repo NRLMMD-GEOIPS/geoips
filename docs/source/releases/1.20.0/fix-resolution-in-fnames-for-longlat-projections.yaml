@@ -1,0 +1,19 @@
+bug fix:
+- title: 'Fix resolution in geoips_fname for longlat projections'
+  description: |
+    The logic for converting the resolution from degress to km in the geoips_fname
+    file name formatter was not working correctly for longlat projections. Now explicitly
+    check if the projection is "longlat", and convert accordingly. Leaving in the old logic
+    in case if it is needed/works for other projections.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/plugins/modules/filename_formatters/geoips_fname.py'
+  date:
+    start: 2026-10-19
+    finish: 2026-10-19

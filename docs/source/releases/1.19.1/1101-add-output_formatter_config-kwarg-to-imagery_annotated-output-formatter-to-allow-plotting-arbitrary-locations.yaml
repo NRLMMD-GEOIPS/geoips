@@ -1,0 +1,116 @@
+bug fix:
+- title: 'Black and flake8 updates from last PR'
+  description: |
+    Yes.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/plugins/modules/interpolators/sector.py'
+    - 'geoips/plugins/modules/readers/abi_netcdf.py'
+    - 'geoips/plugins/modules/readers/geoips_3d_netcdf.py'
+  date:
+    start: 2026-08-20
+    finish: 2026-08-20
+- title: 'Add TMPDIR env var to config_geoips'
+  description: |
+    To additionally consolidate all geoips related files to GEOIPS_OUTDIRS, put
+    system TMPDIR in $GEOIPS_OUTDIRS/scratch/tmp
+
+    Additionally, reorganize config_geoips to separate system-wide env vars from
+    package-specific env vars
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'setup/config_geoips'
+  date:
+    start: 2026-08-20
+    finish: 2026-08-20
+enhancement:
+- title: 'Add point location plotting in imagery annotated, and example location readers'
+  description: |
+    * imagery_annotated
+
+      * Add plot_point_location function that takes in a point location config and plots
+        the point specified by the geoips location reader name, location file, and plotting
+        parameters specified within the point location config dictionary.
+      * Include both scatter plot specifications and an icon marker plot capability -
+        plot whichever is requested in the config.
+      * point location config is specified within the output_formatter_config yaml
+        file passed into the new output_formatter_config kwarg. This config is
+        specifically formatted to support plotting configurations specifically for
+        the imagery_annotated output formatter, and any configurations included in
+        the yaml must be explicitly supported within the imagery_annotated plugin.
+        Ideally, we would document the supported formatting of the imagery_annotated
+        output formatter config.
+    * location_json.py and location_tle.json
+
+      * Add 2 location specific readers, for use with the output formatter config.
+    * Testing capability, including geoips_logo image, satellite image from google
+      fonts, location json files for x and o markers, location tle file for tle-based
+      markers, and procflow config to pass in the output formatter config to
+      imagery annotated.
+
+    Additionally added test_config_based.sh script to just take procflow config directly
+    from integration test script.
+  files:
+    deleted:
+    - 'tests/scripts/abi.config_based_output.sh'
+    - 'tests/scripts/abi.config_based_output_low_memory_zarr_backend.sh'
+    - 'tests/scripts/abi.config_based_output_low_memory.sh'
+    - 'tests/scripts/abi.config_based_output_full_zarr_cache_backend.sh'
+    moved:
+    - ''
+    added:
+    - 'tests/outputs/config_based/output_formatter_config_imagery_annotated/20200918.195020.goes-16.abi.Infrared-Gray.test_goeseast_eqc_3km_nadir.100p00.noaa.3p0.png'
+    - 'tests/outputs/abi.static.Infrared.imagery_clean.low_memory/20200918.195020.goes-16.abi.Infrared.test_goeseast_longlat_50km_fulldisk.68p07.noaa.0p0.png'
+    - 'tests/yaml_configs/output_formatter_config_imagery_annotated/input_imagery_annotated_config.yaml'
+    - 'tests/yaml_configs/output_formatter_config_imagery_annotated/procflow_config.yaml'
+    - 'tests/yaml_configs/input_files/location_o.json'
+    - 'tests/yaml_configs/input_files/location_x.json'
+    - 'geoips/plugins/modules/readers/location_json.py'
+    - 'geoips/plugins/modules/readers/location_tle.py'
+    - 'tests/yaml_configs/output_formatter_config_imagery_annotated/location_tle_goes-16.txt'
+    - 'icons/geoips_logo.png'
+    - 'icons/google_satellite.png'
+    - 'tests/scripts/test_config_based.sh'
+    modified:
+    - 'geoips/plugins/modules/output_formatters/imagery_annotated.py'
+    - 'tests/integration_tests/test_integration.py'
+  date:
+    start: 2026-08-20
+    finish: 2026-08-20
+- title: 'Include all variables in reprojected_channel_data.yaml'
+  description: |
+    NOTE we are going to want to update the geoips netcdf reader / writer
+    to allow outputting geolocation variables and channel/solar variables to separate
+    data files (so we only need one copy of satellite angles and lat/lon variables
+    for ALL channel data files for a given sector), and we are going to want to
+    come up with a way to calculate Ref and BT from Rad when we read in the data
+    files so we don't have to store Rad, Ref, and BT for all channels. This would
+    make the resulting files MUCH smaller.  We also probably want to store the
+    data as scaled integers rather than floats for further save space.
+
+    * Include satellite zenith and azimuth angle in the output file, to allow creating
+      all possible products.
+  files:
+    deleted:
+    - ''
+    moved:
+    - ''
+    added:
+    - ''
+    modified:
+    - 'geoips/plugins/yaml/products/reprojected_channel_data.yaml'
+  date:
+    start: 2026-08-20
+    finish: 2026-08-20

@@ -1,6 +1,8 @@
 #!/bin/bash
+
 # # # This source code is subject to the license referenced at
 # # # https://github.com/NRLMMD-GEOIPS.
+
 #
 # devcontainer-setup.sh — postCreateCommand for the GeoIPS dev container.
 #

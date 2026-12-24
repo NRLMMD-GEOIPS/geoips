@@ -3,6 +3,8 @@
 
 """Readers interface class."""
 
+# cspell:ignore GEOLL, Rrat, dset, emsg, esun, fnamex, glle, invf, pphgt
+
 import collections
 import logging
 import warnings

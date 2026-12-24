@@ -3,6 +3,8 @@
 
 """Filename formatters interface class."""
 
+# cspell:ignore YYYYMMDDHHMN, startdt
+
 from os.path import join as pathjoin
 
 import xarray as xr
@@ -184,6 +186,7 @@ class FilenameFormattersInterface(BaseClassInterface):
 
     required_args = {
         "standard": ["area_def", "xarray_obj", "product_name"],
+        "list_of_filenames": ["area_def", "xarray_obj", "product_name"],
         "xarray_metadata_to_filename": ["xarray_obj"],
         "data": ["area_def", "xarray_obj", "product_names"],
         "standard_metadata": ["area_def", "xarray_obj", "product_filename"],
@@ -191,6 +194,11 @@ class FilenameFormattersInterface(BaseClassInterface):
     }
     required_kwargs = {
         "standard": [
+            "coverage",
+            "output_type",
+            "basedir",
+        ],
+        "list_of_filenames": [
             "coverage",
             "output_type",
             "basedir",

@@ -127,8 +127,8 @@ class FeatureSettings(BaseModel):
     rebuild_registries: bool = Field(
         True, description="Rebuild plugin registries automatically when needed."
     )
-    operational_user: bool = Field(
-        False, description="Enable operational-user behavior."
+    operational_user: str = Field(
+        "geoips_user", description="Identify operational user name."
     )
     rich_console_output: bool = Field(
         False, description="Enable rich-formatted console output."

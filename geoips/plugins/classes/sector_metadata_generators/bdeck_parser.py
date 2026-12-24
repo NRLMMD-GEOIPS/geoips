@@ -98,6 +98,9 @@ location per line (split between 3 lines each in comments for readability)::
             TEDDY, D, 12, NEQ,  330,  360,  300,  300, genesis-num, 039,
 """
 
+# cspell:ignore ATCF, BBNNYYYY, CARQ, MBAM, OFCL, flatsf, fldf, fndf,
+# cspell:ignore latnodec, lonnodec, onths, tcyear
+
 from geoips.interfaces.class_based.sector_metadata_generators import (
     DeckSectorMetaGeneratorPlugin,
 )
@@ -280,20 +283,18 @@ class BdeckParserSectorMetadataGeneratorPlugin(DeckSectorMetaGeneratorPlugin):
         line : str
             Current line from the deck file including all storm information
 
-            ```
             * AL, 20, 2020091618,   , BEST,   0, 168N,  502W,  85,  973, HU,  64,
-            NEQ,   30,   25,    0,   30, 1010,  180,  20, 105,   0,   L,   0,    ,
-            0,   0,      TEDDY, D, 12, NEQ,  300,  300,  240,  300,
-            genesis-num, 039,
+              NEQ,   30,   25,    0,   30, 1010,  180,  20, 105,   0,   L,   0,    ,
+              0,   0,      TEDDY, D, 12, NEQ,  300,  300,  240,  300,
+              genesis-num, 039,
             * AL, 20, 2020091700,   , BEST,   0, 174N,  511W,  85,  973, HU,  34,
-            NEQ,  220,  100,   80,  170, 1009,  210,  20, 100,   0,   L,   0,    ,
-            0,   0,      TEDDY, D, 12, NEQ,  330,  300,  270,  300,
-            genesis-num, 039,
+              NEQ,  220,  100,   80,  170, 1009,  210,  20, 100,   0,   L,   0,    ,
+              0,   0,      TEDDY, D, 12, NEQ,  330,  300,  270,  300,
+              genesis-num, 039,
             * AL, 20, 2020091700,   , BEST,   0, 174N,  511W,  85,  973, HU,  50,
-            NEQ,   60,   50,   50,   70, 1009,  210,  20, 100,   0,   L,   0,    ,
-            0,   0,      TEDDY, D, 12, NEQ,  330,  300,  270,  300,
-            genesis-num, 039,
-            ```
+              NEQ,   60,   50,   50,   70, 1009,  210,  20, 100,   0,   L,   0,    ,
+              0,   0,      TEDDY, D, 12, NEQ,  330,  300,  270,  300,
+              genesis-num, 039,
 
         Returns
         -------
@@ -312,6 +313,7 @@ class BdeckParserSectorMetadataGeneratorPlugin(DeckSectorMetaGeneratorPlugin):
             len(parts) != 38
             and len(parts) != 28
             and len(parts) != 30
+            and len(parts) != 36
             and len(parts) != 40
             and len(parts) != 42
             and len(parts) != 44
@@ -320,7 +322,7 @@ class BdeckParserSectorMetadataGeneratorPlugin(DeckSectorMetaGeneratorPlugin):
             LOG.interactive(line)
             raise ValueError(
                 "Incorrectly formatted deck file - "
-                "must have either 28, 30, 38, 40, 42, 44 fields, "
+                "must have either 28, 30, 36, 38, 40, 42, 44 fields, "
                 f"had {len(parts)}",
             )
         fields = {}
@@ -337,16 +339,16 @@ class BdeckParserSectorMetadataGeneratorPlugin(DeckSectorMetaGeneratorPlugin):
         fields["synoptic_time"] = datetime.strptime(parts[2], "%Y%m%d%H")
 
         ###########################################################################
-        # Storm start datetime is the first time a position was ever identified for a
-        # given storm.  Note the current deck file may have a different initial entry
-        # than when the storm was first identified, but we need to maintain the original
-        # storm start datetime to ensure a consistent storm ID throughout the life of a
-        # storm when possible. We want to maintain both the storm start datetime stored
-        # in the filename when it exists, as well as the storm start datetime from the
-        # first entry in the current deck file (which will ALWAYS exist) for reference,
-        # and set the actual storm_start_datetime field based on those two values below
-        # (if filename storm start datetime exists, use that, otherwise use the current
-        # deck file storm start datetime).
+        # Storm start datetime is the first time a position was ever identified for
+        # a given storm.  Note the current deck file may have a different initial
+        # entry than when the storm was first identified, but we need to maintain
+        # the original storm start datetime to ensure a consistent storm ID
+        # throughout the life of a storm when possible. We want to maintain both
+        # the storm start datetime stored in the filename when it exists, as well as
+        # the storm start datetime from the first entry in the current deck file
+        # (which will ALWAYS exist) for reference, and set the actual storm_start_datetime
+        # field based on those two values below (if filename storm start datetime exists,
+        # use that, otherwise use the current deck file storm start datetime).
         ###########################################################################
 
         # Some processing systems will set the original storm start datetime
@@ -547,24 +549,24 @@ class BdeckParserSectorMetadataGeneratorPlugin(DeckSectorMetaGeneratorPlugin):
 
         * 20260102T1623Z first invest file created
 
-        * 2026010212 First line in first invest deck file
+          * 2026010212 First line in first invest deck file
         * 20260102T1646Z second invest file created (23 min after first)
 
-        * 2026010118 First line in all subsequent invest deck files
+          * 2026010118 First line in all subsequent invest deck files
         * 20260104T1833Z final invest file created
 
-        * 2026010418 Final storm position time in final invest deck file
+          * 2026010418 Final storm position time in final invest deck file
 
         bsh122026.2026010212.dat
 
         * 2026010118 First line in all numbered storm deck files
         * 20260104T1854Z First numbered storm file created (21 min after final invest)
 
-        * 2026010418 Final storm position time in first numbered storm deck file
+          * 2026010418 Final storm position time in first numbered storm deck file
             (same as final invest)
         * 20260106T1857Z final file created
 
-        * 2026010618 Final line in final numbered storm deck file
+          * 2026010618 Final line in final numbered storm deck file
 
         """
         bdeck_parts = os.path.basename(bdeck_filename).split(".")

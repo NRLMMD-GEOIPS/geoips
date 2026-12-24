@@ -36,6 +36,7 @@ class GeotiffFnameFilenameFormatterPlugin(BaseFilenameFormatterPlugin):
         source_dir=None,
         basedir=gpaths["GEOTIFF_IMAGERY_PATH"],
         output_dict=None,
+        set_subpath=None,
     ):
         """GEOTIFF filename formatter.
 
@@ -60,6 +61,7 @@ class GeotiffFnameFilenameFormatterPlugin(BaseFilenameFormatterPlugin):
             "source_dir": source_dir,
             "basedir": basedir,
             "output_dict": output_dict,
+            "set_subpath": set_subpath,
         }
         fname_kwargs = remove_unsupported_kwargs(fname_fmt_plugin, fname_kwargs)
 
